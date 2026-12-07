@@ -19,6 +19,7 @@ function harness({ language = "es", query, permissions = ["products:view"], api 
         return value.replace(/{{(\w+)}}/g, (_, key) => params[key] ?? "")
     }
     const overrides = {
+        "./duplicateProductModal.component": { DuplicateProductModal: "DuplicateProductModal" },
         react: { ...React, useState: initial => { const index = cursor++; if (!(index in slots)) slots[index] = initial; return [slots[index], value => { slots[index] = value }] } },
         "react-i18next": { useTranslation: () => ({ t, i18n: { language } }) },
         "@tanstack/react-query": { useQuery: options => { queryOptions.push(options); return query } },
@@ -78,7 +79,7 @@ test("switching presentation replaces SKU, logistics and all packaging levels wi
     assert.ok(html.includes("TEST-BOTTLE-42"))
     assert.ok(html.includes("TEST-INTERMEDIATE-44"))
     assert.ok(html.includes("TEST-EXPORT-45"))
-    assert.ok(html.includes("0,25 por caja"))
+    assert.ok(html.includes("0.25 por caja"))
     assert.ok(html.includes("Asociación inactiva"))
     assert.ok(!html.includes("TEST-BAG-40"))
     assert.ok(!html.includes("TEST-PALLET-41"))
@@ -109,7 +110,7 @@ test("modal supports loading, errors, retry and a dedicated read-only scoped que
     let retries = 0
     for (const state of ["loading", "error", "success"]) {
         const h = harness({ query: { isPending: state === "loading", isError: state === "error", data: state === "success" ? { data: fixedProduct } : undefined, refetch: () => { retries++ } }, api: { getFixedProductDetailsAPI: async id => ({ id }) } })
-        const modal = h.component.ProductDetailsModal({ productId: 1, onClose() {} })
+        const modal = all(h.component.ProductDetailsModal({ productId: 1, onClose() {} })).find(node => node.type === "Modal")
         assert.equal(modal.props.size, "wide")
         assert.equal(modal.props.scrollBody, true)
         assert.deepEqual(h.queryOptions[0].queryKey, ["fixedProductDetails", 1])
@@ -159,4 +160,20 @@ test("new translations have matching interpolation and keys", () => {
         }
     }
     verify(resources.es.productDetails, resources.en.productDetails)
+})
+
+
+test("duplicate entry points require products:create and open the selected active product", () => {
+    for (const permissions of [["products:create"], ["products:view"], []]) {
+        const h = harness({ permissions })
+        const { ProductTable } = h.load("src/feature/product/component/productTable.component.tsx")
+        h.begin()
+        const table = all(ProductTable()).find(node => node.type === "PaginatedAdminTable")
+        const duplicate = all(table.props.renderActions({ id: 7, displayName: "Original", isActive: true })).find(node => node.props.children === resources.es.duplication.action)
+        assert.equal(!!duplicate, permissions.includes("products:create"))
+        if (duplicate) {
+            duplicate.props.onClick(); h.begin()
+            assert.ok(all(ProductTable()).some(node => node.type === "DuplicateProductModal" && node.props.productId === 7))
+        }
+    }
 })

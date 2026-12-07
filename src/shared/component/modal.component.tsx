@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from "react"
-import type { ReactNode } from "react"
+import type { ReactNode, RefObject } from "react"
 import { createPortal } from "react-dom"
 import { useTranslation } from "react-i18next"
 
@@ -9,10 +9,11 @@ type ModalProps = {
     children: ReactNode
     size?: "default" | "wide"
     scrollBody?: boolean
+    initialFocusRef?: RefObject<HTMLElement | null>
 }
 
 
-export function Modal({ title, onClose, children, size = "default", scrollBody = false }: Readonly<ModalProps>) {
+export function Modal({ title, onClose, children, size = "default", scrollBody = false, initialFocusRef }: Readonly<ModalProps>) {
     const { t } = useTranslation()
     const titleId = useId()
     const panelRef = useRef<HTMLDivElement>(null)
@@ -27,8 +28,11 @@ export function Modal({ title, onClose, children, size = "default", scrollBody =
         const panel = panelRef.current
         const focusable = () => Array.from(panel?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]') ?? [])
             .filter(element => element.getClientRects().length > 0)
-        focusable()[0]?.focus()
+        const initialFocus = initialFocusRef?.current ?? focusable()[0]
+        initialFocus?.focus()
         function trapFocus(event: KeyboardEvent) {
+            const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]')
+            if (dialogs[dialogs.length - 1] !== panel) return
             if (event.key !== "Tab") return
             const elements = focusable()
             const first = elements[0], last = elements[elements.length - 1]
@@ -42,11 +46,15 @@ export function Modal({ title, onClose, children, size = "default", scrollBody =
             document.body.style.overflow = previousOverflow
             if (previousFocus?.isConnected) previousFocus.focus()
         }
-    }, [scrollBody])
+    }, [scrollBody, initialFocusRef])
 
     useEffect(() => {
         function handleKeyDown(event: KeyboardEvent) {
-            if (event.key === "Escape") onClose()
+            const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]')
+            if (event.key === "Escape" && dialogs[dialogs.length - 1] === panelRef.current) {
+                event.preventDefault()
+                onClose()
+            }
         }
         document.addEventListener("keydown", handleKeyDown)
         return () => document.removeEventListener("keydown", handleKeyDown)
@@ -67,7 +75,7 @@ export function Modal({ title, onClose, children, size = "default", scrollBody =
                         type="button"
                         onClick={onClose}
                         aria-label={t("common.close")}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-action text-xl leading-none text-ink-600 transition-colors hover:bg-canvas hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        className="flex h-control w-control shrink-0 items-center justify-center rounded-action text-xl leading-none text-ink-600 transition-colors hover:bg-canvas hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                         ✕
                     </button>

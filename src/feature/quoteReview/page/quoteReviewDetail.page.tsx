@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { getQuoteReviewTechnicalAPI } from "@/feature/quoteReview/api/quoteReview.api"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useParams } from "react-router-dom"
@@ -16,9 +18,10 @@ import { PageContainer } from "@/shared/component/pageContainer.component"
 import { Card } from "@/shared/component/card.component"
 import { Button } from "@/shared/component/button.component"
 import { Spinner } from "@/shared/component/spinner.component"
+import { numberLocale } from "@/shared/format/number"
 
 function dateTime(value: Date, language: string) {
-    return value.toLocaleString(language, { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" })
+    return value.toLocaleString(numberLocale(language), { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" })
 }
 
 function Field({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
@@ -86,6 +89,9 @@ export function QuoteReviewDetailPage() {
     const detail = review.detail
     const pricing = detail?.review.status === "approved" ? detail.review.pricing : review.preview?.pricing
     const lines = useMemo(() => (detail ? quoteReviewLines(detail.lines, pricing) : []), [detail, pricing])
+    // Tabla detallada de costos (mismas filas que la hoja técnica). Si falla, cada línea muestra su desglose de siempre.
+    const technical = useQuery({ queryKey: ["quoteReviewTechnical", orderId], queryFn: () => getQuoteReviewTechnicalAPI(orderId), enabled: !!orderId, retry: false })
+    const technicalByKey = useMemo(() => new Map((technical.data?.lines ?? []).map(line => [`${line.kind}:${line.quoteId}`, line])), [technical.data])
 
     let content: ReactNode
     if (review.isLoading) {
@@ -113,13 +119,14 @@ export function QuoteReviewDetailPage() {
                     </dl>
                 </Card>
 
-                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)]">
+                <div className="grid grid-cols-1 items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">
                     <section aria-labelledby="quote-review-lines" className="space-y-4">
                         <h2 id="quote-review-lines" className="font-display text-lg font-bold text-ink-900">{t("quoteReview.detail.linesTitle")}</h2>
-                        {lines.map(item => <QuoteReviewLineCard key={item.key} item={item} />)}
+                        {lines.map(item => <QuoteReviewLineCard key={item.key} item={item} technical={technicalByKey.get(item.key) ?? null}
+                            isTechnicalLoading={technical.isPending} defaultExpanded={lines.length === 1} />)}
                     </section>
 
-                    <div className="lg:sticky lg:top-6">
+                    <div className="2xl:sticky 2xl:top-6">
                         {info.status === "approved" && info.pricing ? (
                             <Card>
                                 <h2 className="mb-1 font-display text-lg font-bold text-ink-900">{t("quoteReview.detail.approvedTitle")}</h2>

@@ -1,51 +1,16 @@
 import type { ReactNode } from "react"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { Check, ArrowLeft, ArrowRight, Package, LoaderCircle } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/shared/component/button.component"
 
-const catalogSteps = ["category", "subCategory", "presentation", "mix", "packaging", "result"] as const
-export type CatalogStep = typeof catalogSteps[number]
-
-function stepCircleClasses(index: number, current: number): string {
-    if (index < current) return "bg-brand-700 text-white"
-    if (index === current) return "bg-surface text-brand-700 ring-2 ring-brand-500 shadow-[0_0_0_6px_var(--color-customize-mint)] dark:text-brand-500"
-    return "bg-canvas text-ink-600 ring-1 ring-line"
-}
-
-export function CatalogQuoteStepper({ step }: Readonly<{ step: CatalogStep }>) {
-    const { t } = useTranslation()
-    const current = catalogSteps.indexOf(step)
-    const listRef = useRef<HTMLOListElement>(null)
-    useEffect(() => {
-        const list = listRef.current
-        const active = list?.children[current] as HTMLElement | undefined
-        if (list && active) list.scrollLeft += active.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - active.clientWidth) / 2
-    }, [current])
-    return <nav aria-label={t("catalogQuote.ui.progress")} className="mb-8 border-b border-line pb-6">
-        <p className="mb-3 text-sm font-medium text-brand-700 dark:text-brand-500 md:hidden">{t("catalogQuote.ui.stepCount", { current: current + 1, total: catalogSteps.length })} · {t(`catalogQuote.ui.stepper.${step}`)}</p>
-        <ol ref={listRef} className="flex overflow-x-auto pb-2">
-            {catalogSteps.map((item, index) => <li key={item} aria-current={item === step ? "step" : undefined} className="relative flex min-w-24 flex-1 flex-col items-center gap-2 text-center text-xs md:min-w-0">
-                {index > 0 && <span aria-hidden="true" className={`absolute right-1/2 top-4 h-0.5 w-full ${index <= current ? "bg-brand-700" : "bg-line"}`} />}
-                <span className={`relative z-10 flex size-8 items-center justify-center rounded-full font-semibold transition-all duration-200 ${stepCircleClasses(index, current)}`}>
-                    {index < current ? <Check size={16} aria-label={t("catalogQuote.ui.completed")} /> : index + 1}
-                </span>
-                <span className={index === current ? "rounded-full bg-customize-mint px-2 font-semibold text-brand-700 dark:text-brand-500" : "text-ink-600"}>{t(`catalogQuote.ui.stepper.${item}`)}</span>
-            </li>)}
-        </ol>
-    </nav>
-}
-
-export type AccentTone = "green" | "sky" | "coral"
-// Icon tiles share the product hero's soft mint -> peach wash with a brand-green icon; `tone` only nudges the
-// gradient's far end so the accents stay a hint, never a block of colour.
+type AccentTone = "green" | "sky" | "coral"
 const ACCENT_TILE: Record<AccentTone, string> = {
     green: "bg-linear-to-br from-customize-mint via-surface to-accent-coral-bg text-brand-700 ring-1 ring-line dark:text-brand-500",
     sky: "bg-linear-to-br from-customize-mint via-surface to-accent-sky-bg text-brand-700 ring-1 ring-line dark:text-brand-500",
     coral: "bg-linear-to-br from-customize-mint via-surface to-accent-coral-bg text-brand-700 ring-1 ring-line dark:text-brand-500",
 }
 type SelectionOption = { value: number | string; text: string; subtitle?: string; icon?: ReactNode; imageUrl?: string | null; disabled?: boolean; tone?: AccentTone }
-// The image replaces the icon tile; if it is missing or fails to load, the icon tile is shown instead.
 function SelectionMedia({ option }: Readonly<{ option: SelectionOption }>) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null)
     if (option.imageUrl && failedSrc !== option.imageUrl) return <span className="-mx-5 -mt-5 mb-4 block h-40 overflow-hidden rounded-t-2xl bg-canvas sm:h-48">
@@ -73,21 +38,12 @@ export function CatalogQuoteNavigation({ onBack, onNext, disabled, pending, subm
     </div>
 }
 
-// Section titles are plain ink text with a short bar; the tone only colours that bar (a quiet hint, not a band).
-// "cream" is kept as an alias of coral for existing callers.
 const SECTION_TONE = {
     mint: "from-brand-500 to-brand-300",
     sky: "from-accent-sky to-brand-300",
     coral: "from-accent-coral to-brand-300",
-    cream: "from-accent-coral to-brand-300",
 } as const
 export type SectionTone = keyof typeof SECTION_TONE
 export function CatalogQuoteSection({ title, children, tone = "mint" }: Readonly<{ title: string; children: ReactNode; tone?: SectionTone }>) {
     return <section className="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-panel sm:p-6"><h3 className="mb-4 flex items-center gap-2.5 text-base font-semibold text-ink-900"><span aria-hidden="true" className={`h-5 w-1 shrink-0 rounded-full bg-linear-to-b ${SECTION_TONE[tone]}`} />{title}</h3>{children}</section>
-}
-
-export function CatalogQuoteContext({ category, subCategory }: Readonly<{ category?: { displayName: string }; subCategory?: { displayName: string } }>) {
-    const { t } = useTranslation()
-    if (!category) return null
-    return <nav aria-label={t("catalogQuote.context")} className="mb-4 text-sm text-ink-600"><ol className="flex flex-wrap items-center gap-2"><li>{category.displayName}</li>{subCategory && <><li aria-hidden="true" className="text-ink-400">/</li><li className="text-brand-700">{subCategory.displayName}</li></>}</ol></nav>
 }

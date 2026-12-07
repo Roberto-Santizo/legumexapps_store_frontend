@@ -61,10 +61,12 @@ test("representative fixed catalog is keyed by customer and is unavailable befor
     assert.ok(!prospect.some(node => node.type === "QuoteWizardContent")); assert.equal(queries.at(-1).enabled, false)
     assert.ok(prospect.some(node => node.type === "Link" && node.props.to === "/solicitud/a-la-medida"))
 })
-test("customer selector offers only assigned customers and confirms before discarding an order", () => {
+test("customer selector offers only assigned customers and confirms before discarding an order", async () => {
     const selected = [], changes = [], resets = []
+    let approve = false
     const nodes = tree => !tree || typeof tree !== "object" ? [] : [tree, ...[].concat(tree.props?.children ?? []).flat(Infinity).flatMap(nodes)]
     const Component = loader({
+        "@/shared/hook/useConfirm": { useConfirm: () => async () => approve },
         react: { useState: () => [true, () => {}] },
         "react-i18next": { useTranslation: () => ({ t: key => key }) },
         "@tanstack/react-query": { useQuery: () => ({ data: { data: [{ id: 11, name: "Walmart" }, { id: 12, name: "HEB", email: "compras@heb.com" }] }, isLoading: false, isError: false }) },
@@ -75,29 +77,31 @@ test("customer selector offers only assigned customers and confirms before disca
         "../api/quote.api": { getQuoteClientsAPI: () => {} },
     })("src/feature/quote/component/quoteOrderClient.component.tsx").QuoteOrderClient
     const props = { name: "Walmart", clientId: 11, email: "", selected: true, hasLines: true, onEmailChange: () => {}, onSelect: (...args) => selected.push(args), onChange: name => changes.push(name), onReset: () => resets.push(true) }
-    const previousWindow = globalThis.window
-    try {
+    {
         const select = nodes(Component(props)).find(node => node.type === "Select")
-        assert.deepEqual(select.props.options.map(option => option.value), [11, 12, 0])
+        // "Cliente nuevo" es un botón aparte, no una opción al final de la lista.
+        assert.deepEqual(select.props.options.map(option => option.value), [11, 12])
+        const newClientButton = nodes(Component(props)).find(node => node.type === "button" && node.props["aria-pressed"] !== undefined)
         assert.equal(select.props.isSearchable, undefined) // react-select searches by default.
-        globalThis.window = { confirm: () => false }
-        select.props.onChange({ value: 12, label: "HEB" })
+        await select.props.onChange({ value: 12, label: "HEB" })
         assert.equal(selected.length, 0); assert.equal(resets.length, 0)
-        globalThis.window.confirm = () => true
-        select.props.onChange({ value: 12, label: "HEB" })
-        select.props.onChange({ value: 0, label: "New" })
+        approve = true
+        await select.props.onChange({ value: 12, label: "HEB" })
+        await newClientButton.props.onClick()
+        await new Promise(resolve => setImmediate(resolve))
         // El correo registrado del cliente precarga el del pedido; un prospecto empieza sin correo.
         assert.deepEqual(selected, [[12, "HEB", "compras@heb.com"], [null, "", ""]]); assert.equal(resets.length, 2)
         assert.ok(!nodes(Component(props)).some(node => node.type === "Input"))
         const input = nodes(Component({ ...props, clientId: null, name: "", hasLines: false })).find(node => node.type === "Input")
         input.props.onChange({ target: { value: "New prospect" } }); assert.deepEqual(changes, ["New prospect"])
-    } finally { globalThis.window = previousWindow }
+    }
 })
 
-test("customer form collapses after selection or completing a prospect name and can be reopened", () => {
+test("customer form collapses after selection or completing a prospect name and can be reopened", async () => {
     let editing = false
     const nodes = tree => !tree || typeof tree !== "object" ? [] : [tree, ...[].concat(tree.props?.children ?? []).flat(Infinity).flatMap(nodes)]
     const Component = loader({
+        "@/shared/hook/useConfirm": { useConfirm: () => async () => true },
         react: { useState: () => [editing, value => { editing = value }] },
         "react-i18next": { useTranslation: () => ({ t: key => key }) },
         "@tanstack/react-query": { useQuery: () => ({ data: { data: [{ id: 11, name: "Walmart" }] } }) },
@@ -111,13 +115,15 @@ test("customer form collapses after selection or completing a prospect name and 
     const render = () => nodes(Component(props))
     assert.ok(render().some(node => node.type === "Select"))
     render().find(node => node.type === "Select").props.onChange({ value: 11, label: "Walmart" })
+    await new Promise(resolve => setImmediate(resolve))
     assert.ok(!render().some(node => node.type === "Select" || node.type === "Field"))
     // The collapsed summary shows who the order is for; only prospects get the "new customer" badge.
     assert.ok(render().some(node => node.props?.children === "Walmart"))
     assert.ok(!render().some(node => node.props?.children === "quote.clientSelection.newClientBadge"))
     render().find(node => node.type === "button").props.onClick()
     assert.ok(render().some(node => node.type === "Select"))
-    render().find(node => node.type === "Select").props.onChange({ value: 0, label: "New" })
+    await render().find(node => node.type === "button" && node.props["aria-pressed"] !== undefined).props.onClick()
+    await new Promise(resolve => setImmediate(resolve))
     const input = render().find(node => node.type === "Input")
     input.props.onBlur({ target: { value: " " } }); assert.ok(render().some(node => node.type === "Input"))
     input.props.onChange({ target: { value: "Prospect" } })
@@ -313,7 +319,9 @@ function wizardHarness(previewAPI, confirmAPI, mode = "customer", order) {
     overrides["@/feature/quote/component/quoteResultCard.component"] = { QuoteResultCard: "CostBreakdown" }
     for (const [name,exports] of [["optionCards","OptionCards"],["input","Input"],["button","Button"],["card","Card"],["spinner","Spinner"]]) overrides[`@/shared/component/${name}.component`]={[exports]:exports}
     overrides["@/feature/quote/component/quoteWizardBackButton.component"]={QuoteWizardBackButton:"Back"}
-    overrides["@/shared/component/catalogQuoteUi.component"]={CatalogQuoteContext:"Context",CatalogQuoteStepper:"Stepper",CatalogQuoteSelectionCards:"OptionCards",CatalogQuoteNavigation:"Navigation",CatalogQuoteSection:"Section"}
+    overrides["@/shared/component/catalogQuoteUi.component"]={CatalogQuoteSelectionCards:"OptionCards",CatalogQuoteNavigation:"Navigation",CatalogQuoteSection:"Section"}
+    overrides["./catalogQuoteStepper.component"]={CatalogQuoteStepper:"Stepper"}
+    overrides["./catalogQuoteContext.component"]={CatalogQuoteContext:"Context"}
     overrides["./catalogQuoteMixBuilder.component"]={CatalogQuoteMixBuilder:"MixBuilder"}
     overrides.timers={set:(callback)=>{timers.set(++timerId,callback);return timerId},clear:id=>timers.delete(id)}
     const component=loader(overrides)("src/feature/customQuote/component/catalogQuoteWizard.component.tsx").CatalogQuoteWizard
@@ -458,9 +466,9 @@ test("calculator selector opens customizable admin and preserves fixed preview s
     const useState=initial=>{const index=cursor++;if(!(index in slots))slots[index]=typeof initial==="function"?initial():initial;return[slots[index],value=>{slots[index]=typeof value==="function"?value(slots[index]):value}]}
     const useRef=initial=>{const index=cursor++;if(!(index in slots))slots[index]={current:initial};return slots[index]}
     const setAdminOrderPricingAPI=async(_orderId,amount)=>({data:{profitPerPound:Number(amount),lines:[70,71].map(quoteId=>({kind:"fixed",quoteId,finalPrice:quoteId}))}})
-    const order={wizardStep:"product",quotedLines:[],currentResult:null,formResetKey:0,clearCurrentResult:()=>calls.push("clear"),addQuotedLine:()=>{},handleClearOrder:()=>calls.push("clear-order")}
-    const overrides={react:{...React,useState,useRef},"react-i18next":{useTranslation:()=>({t:key=>key})},"react-router-dom":{useSearchParams:()=>[params,next=>{params=next}]},"@tanstack/react-query":{useQuery:()=>({data:{data:[]}}),useQueryClient:()=>({invalidateQueries:({queryKey})=>calls.push(["invalidate",queryKey])}),useMutation:options=>{const key=typeof options.mutationFn==="string"?options.mutationFn:options.mutationFn.name==="saveLine"?"save":"pricing";mutations[key]=options;return {isPending:false,mutate:input=>calls.push([key,input])}}},sonner:{toast:{success:message=>calls.push(["toast",message])}},"@/feature/quote/api/adminQuote.api":{previewAdminQuoteAPI:"fixed-preview",saveAdminQuoteAPI,sendAdminQuotePdfEmailAPI,setAdminOrderPricingAPI},"@/feature/quote/hook/useQuoteOrder":{useQuoteOrder:()=>order},"@/shared/component/pageContainer.component":{PageContainer:"Container"},"@/shared/component/button.component":{Button:"Button"}}
-    for(const [file,name] of [["quoteCalculatorForm","QuoteCalculatorForm"],["quoteWizardContent","QuoteWizardContent"],["quoteResultCard","QuoteResultCard"],["quotedOrderSummary","QuotedOrderSummary"],["quotePdfButton","QuotePdfButton"]])overrides[`@/feature/quote/component/${file}.component`]={ [name]:name }
+    const order={wizardStep:"product",quotedLines:[],currentResult:null,formResetKey:0,clearCurrentResult:()=>calls.push("clear"),addQuotedLine:()=>{},previousSessionLine:()=>null,handleClearOrder:()=>calls.push("clear-order")}
+    const overrides={react:{...React,useState,useRef},"react-i18next":{useTranslation:()=>({t:key=>key})},"react-router-dom":{useSearchParams:()=>[params,next=>{params=next}]},"@tanstack/react-query":{useQuery:()=>({data:{data:[]}}),useQueryClient:()=>({invalidateQueries:({queryKey})=>calls.push(["invalidate",queryKey])}),useMutation:options=>{const key=typeof options.mutationFn==="string"?options.mutationFn:options.mutationFn.name==="saveLine"?"save":"pricing";mutations[key]=options;return {isPending:false,mutate:input=>calls.push([key,input])}}},sonner:{toast:{success:message=>calls.push(["toast",message]),warning:message=>calls.push(["warning",message])}},"@/feature/quote/api/adminQuote.api":{previewAdminQuoteAPI:"fixed-preview",saveAdminQuoteAPI,sendAdminQuotePdfEmailAPI,setAdminOrderPricingAPI},"@/feature/quote/hook/useQuoteOrder":{useQuoteOrder:()=>order},"@/shared/component/pageContainer.component":{PageContainer:"Container"},"@/shared/component/button.component":{Button:"Button"}}
+    for(const [file,name] of [["quoteCalculatorForm","QuoteCalculatorForm"],["quoteWizardContent","QuoteWizardContent"],["quoteResultCard","QuoteResultCard"],["quotedOrderSummary","QuotedOrderSummary"],["quotePdfButton","QuotePdfButton"],["technicalSheetButton","TechnicalSheetButton"]])overrides[`@/feature/quote/component/${file}.component`]={ [name]:name }
     const Page=loader(overrides)("src/feature/quote/page/adminQuoteCalculator.page.tsx").AdminQuoteCalculatorPage
     const nodes=tree=>!tree||typeof tree!=="object"?[]:[tree,...[].concat(tree.props?.children??[]).flat(Infinity).flatMap(nodes)]
     const fixed=nodes(Page({customizableCalculator:"CustomAdmin"})).find(row=>row.type?.name==="FixedAdminQuoteCalculatorPage")
@@ -488,12 +496,16 @@ test("calculator selector opens customizable admin and preserves fixed preview s
     const pending={totalCost:30}
     mutations["fixed-preview"].onSuccess({data:pending},{productVariantId:11,requestedPallets:1})
     order.quotedLines=[result,pending]
-    assert.equal(render().props.orderSummary.props.pdfAction,undefined)
+    // pdfAction = [PDF solo con ganancia, hoja técnica de costos siempre (el botón decide por permiso)].
+    const actions=()=>[].concat(render().props.orderSummary.props.pdfAction.props.children).filter(Boolean)
+    assert.equal(actions().some(node=>node.type==="QuotePdfButton"),false)
+    const sheet=actions().find(node=>node.type==="TechnicalSheetButton")
+    assert.deepEqual(sheet.props.lines.map(line=>line.input),[{productVariantId:10,requestedPallets:2},{productVariantId:11,requestedPallets:1}])
     // Aplicar la ganancia guarda la línea pendiente (la guardada no se repite) y habilita el PDF con precios finales.
     mutations.pricing.onSuccess(await mutations.pricing.mutationFn("0.5"))
     assert.equal(saves.length,2)
     // El PDF del admin lleva el mismo aviso de "cotización de referencia" que el del representante y pide el destinatario.
-    const pdf=render().props.orderSummary.props.pdfAction
+    const pdf=actions().find(node=>node.type==="QuotePdfButton")
     assert.deepEqual(pdf.props.lines.map(line=>line.finalPrice),[70,71])
     assert.equal(pdf.type,"QuotePdfButton")
     assert.equal(pdf.props.showReferenceDisclaimer,true)
@@ -752,7 +764,7 @@ test("pallet rules form saves a default and client exception without a SKU setti
     const Rules = loader({ react: React, "react-i18next": { useTranslation: () => ({ t: key => key }) },
         "@/shared/component/card.component": { Card: "Card" }, "@/shared/component/select.component": { Select: "Select" }, "@/shared/component/button.component": { Button: "Button" },
     })("src/feature/palletKit/component/palletKitRules.component.tsx").PalletKitRules
-    const props = { kit: { types: [{ type: "TARIMA", materials: [{ id: 1, displayName: "Taco", code: "A" }, { id: 2, displayName: "10 lb", code: "B" }] }] }, clients: [{ id: 77, name: "HEB" }], busy: false, onSave: rule => saved.push(rule) }
+    const props = { kit: { types: [{ type: "TARIMA", materials: [{ id: 1, displayName: "Taco", code: "A" }, { id: 2, displayName: "10 lb", code: "B" }] }] }, clients: [{ id: 77, name: "HEB" }], canEdit: true, busy: false, onSave: rule => saved.push(rule) }
     function all(tree) { if (!tree || typeof tree !== "object") return []; return [tree, ...[].concat(tree.props?.children ?? []).flat(Infinity).flatMap(all)] }
     function render() { cursor = 0; return all(Rules(props)) }
     const select = (id, value) => render().find(n => n.props.id === id).props.onChange({ target: { value } })
@@ -764,4 +776,34 @@ test("pallet rules form saves a default and client exception without a SKU setti
     assert.equal(save.props.disabled, false)
     save.props.onClick()
     assert.deepEqual(saved, [{ defaultPackagingId: 1, overrides: [{ clientId: 77, packagingId: 2 }] }])
+})
+
+
+test("saved pallet rules stay listed for everyone, and pending changes are marked until saved", () => {
+    let slots = [], cursor = 0
+    const React = { useState: initial => { const index = cursor++; if (!(index in slots)) slots[index] = initial; return [slots[index], value => { slots[index] = typeof value === "function" ? value(slots[index]) : value }] } }
+    const Rules = loader({ react: React, "react-i18next": { useTranslation: () => ({ t: key => key }) },
+        "@/shared/component/card.component": { Card: "Card" }, "@/shared/component/select.component": { Select: "Select" }, "@/shared/component/button.component": { Button: "Button" },
+    })("src/feature/palletKit/component/palletKitRules.component.tsx").PalletKitRules
+    const kit = { types: [{ type: "TARIMA", materials: [{ id: 1, displayName: "Taco", code: "A" }, { id: 2, displayName: "10 lb", code: "B" }] }],
+        palletRules: { defaultPackagingId: 1, overrides: [{ clientId: 77, packagingId: 2, clientName: "HEB" }] } }
+    function all(tree) { if (!tree || typeof tree !== "object") return []; return [tree, ...[].concat(tree.props?.children ?? []).flat(Infinity).flatMap(all)] }
+    const strings = tree => [].concat(tree).flat(Infinity).flatMap(node => node && typeof node === "object" ? strings(node.props?.children ?? []) : [node]).filter(node => typeof node === "string")
+    // Solo lectura: sin permiso de editar se ve la regla guardada con el nombre del cliente, sin controles.
+    cursor = 0
+    const viewer = Rules({ kit, clients: [], canEdit: false, busy: false, onSave: () => {} })
+    const viewerText = strings(viewer).join("|")
+    assert.match(viewerText, /HEB/)
+    assert.match(viewerText, /10 lb/)
+    assert.match(viewerText, /Taco/)
+    assert.ok(!all(viewer).some(node => node.props?.id === "kit-default-pallet"))
+    // Editor: quitar una regla guardada la marca "se quita al guardar" (con Deshacer) hasta guardar.
+    slots = []; cursor = 0
+    const props = { kit, clients: [{ id: 77, name: "HEB" }], canEdit: true, busy: false, onSave: () => {} }
+    all(Rules(props)).find(node => node.type === "Button" && node.props.children === "palletKit.rules.remove").props.onClick()
+    cursor = 0
+    const after = strings(Rules(props)).join("|")
+    assert.match(after, /palletKit\.rules\.state\.removed/)
+    assert.match(after, /palletKit\.rules\.undo/)
+    assert.match(after, /palletKit\.rules\.unsaved/)
 })

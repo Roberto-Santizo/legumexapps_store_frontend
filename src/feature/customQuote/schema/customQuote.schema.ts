@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { DELIVERY_TERMS } from "@/feature/product/constant/deliveryTerm.constant"
 import { quoteLineSchema, representativeQuoteLineSchema } from "@/feature/quote/schema/quote.schema"
 import { catalogSnapshotSchema } from "./catalogSnapshot.schema"
 
@@ -16,6 +17,7 @@ const packagingConfigurationSchema = z.object({
 })
 
 export const customQuoteConfigurationSchema = z.object({
+    deliveryTerm: z.enum(DELIVERY_TERMS).optional(),
     snapshot: catalogSnapshotSchema.optional(),
     subCategoryId: z.number().int(),
     presentationId: z.number().int(),
@@ -52,4 +54,3 @@ export const representativeCustomQuoteCalculationSchema = representativeQuoteLin
 export const customQuoteCalculationSchema = quoteLineSchema.extend(customQuoteFields)
 
 export type RepresentativeCustomQuoteCalculation = z.infer<typeof representativeCustomQuoteCalculationSchema>
-export type CustomQuoteCalculation = z.infer<typeof customQuoteCalculationSchema>

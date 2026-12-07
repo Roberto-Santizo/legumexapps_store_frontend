@@ -3,14 +3,20 @@ import { useTranslation } from "react-i18next"
 import { ChevronDown, ChevronUp } from "lucide-react"
 import { QuoteResultCard } from "@/feature/quote/component/quoteResultCard.component"
 import type { QuoteReviewLine } from "@/feature/quoteReview/util/quoteReviewLines"
+import type { QuoteReviewTechnicalLine } from "@/feature/quoteReview/schema/quoteReview.schema"
+import { QuoteCostTable } from "@/feature/quote/component/quoteCostTable.component"
+import { Spinner } from "@/shared/component/spinner.component"
 import { Card } from "@/shared/component/card.component"
 import { formatCurrency } from "@/shared/format/currency"
 
-// Una línea del pedido: resumen (costo y, si ya hay ganancia, precio final) y, al abrirla, el desglose
-// admin completo con las filas de ganancia al final.
-export function QuoteReviewLineCard({ item }: Readonly<{ item: QuoteReviewLine }>) {
+// Una línea del pedido: resumen (costo y, si ya hay ganancia, precio final) y, al abrirla, la tabla detallada
+// de costos (mismas filas que la hoja técnica) con costo → ganancia → precio final al final. Si la línea es
+// antigua y no se puede desglosar, se muestra el desglose de siempre.
+type Props = { item: QuoteReviewLine; technical?: QuoteReviewTechnicalLine | null; isTechnicalLoading?: boolean; defaultExpanded?: boolean }
+
+export function QuoteReviewLineCard({ item, technical, isTechnicalLoading = false, defaultExpanded = false }: Readonly<Props>) {
     const { t } = useTranslation()
-    const [isExpanded, setIsExpanded] = useState(false)
+    const [isExpanded, setIsExpanded] = useState(defaultExpanded)
     const { line, profit } = item
     const detailId = `quote-review-line-${item.key.replace(":", "-")}`
 
@@ -45,7 +51,13 @@ export function QuoteReviewLineCard({ item }: Readonly<{ item: QuoteReviewLine }
             </button>
             {isExpanded && line && (
                 <div id={detailId} className="border-t border-line p-4 sm:p-6">
-                    <QuoteResultCard result={line} isPending={false} showCostBreakdown profit={profit} />
+                    {technical?.rows
+                        ? <QuoteCostTable technical={{ ...technical, rows: technical.rows }} profit={profit} />
+                        : isTechnicalLoading ? <Spinner />
+                            : <>
+                                <QuoteResultCard result={line} isPending={false} showCostBreakdown profit={profit} />
+                                <p role="status" className="mt-2 text-xs text-warning-fg">{t("quote.costTable.loadError")}</p>
+                            </>}
                 </div>
             )}
         </Card>

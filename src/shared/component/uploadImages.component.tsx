@@ -21,6 +21,8 @@ export function UploadImages({ onClose, onSave, allowedMimeTypes }: Readonly<Pro
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [preview, setPreview] = useState<string | null>(null)
     const [isCameraUnavailable, setIsCameraUnavailable] = useState(false)
+    // La cámara solo se enciende si la persona la pide: abrir el diálogo nunca activa la webcam.
+    const [isCameraOn, setIsCameraOn] = useState(false)
 
     const capture = useCallback(() => {
         const image = webcamRef.current?.getScreenshot()
@@ -85,7 +87,12 @@ export function UploadImages({ onClose, onSave, allowedMimeTypes }: Readonly<Pro
                     </>
                 ) : (
                     <>
-                        {isCameraUnavailable ? (
+                        {!isCameraOn ? (
+                            <button type="button" onClick={() => fileInputRef.current?.click()} className="flex h-56 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line bg-canvas px-4 text-center text-sm text-ink-600 sm:h-72">
+                                <Upload size={28} aria-hidden="true" />
+                                {t("common.imageUpload.chooseFileHint")}
+                            </button>
+                        ) : isCameraUnavailable ? (
                             <div className="flex h-56 w-full items-center justify-center rounded-lg border border-line bg-surface px-4 text-center text-sm text-ink-600 sm:h-72">
                                 {t("common.imageUpload.cameraUnavailable")}
                             </div>
@@ -104,16 +111,22 @@ export function UploadImages({ onClose, onSave, allowedMimeTypes }: Readonly<Pro
                         <input ref={fileInputRef} type="file" accept={allowedMimeTypes?.join(",") ?? "image/*"} className="hidden" onChange={handleFileSelect} />
 
                         <div className="mt-4 flex flex-wrap justify-center gap-3">
-                            {!isCameraUnavailable && (
+                            <Button type="button" variant={isCameraOn ? "secondary" : "primary"} onClick={() => fileInputRef.current?.click()}>
+                                <Upload size={16} />
+                                {t("common.imageUpload.uploadFile")}
+                            </Button>
+                            {!isCameraOn && (
+                                <Button type="button" variant="secondary" onClick={() => setIsCameraOn(true)}>
+                                    <Camera size={16} />
+                                    {t("common.imageUpload.useCamera")}
+                                </Button>
+                            )}
+                            {isCameraOn && !isCameraUnavailable && (
                                 <Button type="button" onClick={capture}>
                                     <Camera size={16} />
                                     {t("common.imageUpload.takePhoto")}
                                 </Button>
                             )}
-                            <Button type="button" variant="secondary" onClick={() => fileInputRef.current?.click()}>
-                                <Upload size={16} />
-                                {t("common.imageUpload.uploadFile")}
-                            </Button>
                             <Button type="button" variant="secondary" onClick={onClose}>
                                 {t("common.cancel")}
                             </Button>

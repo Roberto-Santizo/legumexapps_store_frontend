@@ -7,28 +7,14 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { updateRawMaterialSchema } from "@/feature/rawMaterial/schema/rawMaterial.schema"
-import type { RawMaterialResponse, UpdateRawMaterialInput } from "@/feature/rawMaterial/schema/rawMaterial.schema"
+import type { UpdateRawMaterialInput } from "@/feature/rawMaterial/schema/rawMaterial.schema"
+import { toRawMaterialFormValues } from "@/feature/rawMaterial/util/rawMaterialForm"
 import { getRawMaterialByIdAPI, updateRawMaterialAPI } from "@/feature/rawMaterial/api/rawMaterial.api"
 import { RawMaterialForm } from "@/feature/rawMaterial/component/rawMaterialForm.component"
 import { PageContainer } from "@/shared/component/pageContainer.component"
 import { Card } from "@/shared/component/card.component"
 import { Button } from "@/shared/component/button.component"
 import { buttonClassName } from "@/shared/utils/buttonClassName"
-
-// Partial: costPerUnit es requerido para guardar, pero un registro antiguo puede tener null; se
-// precarga vacío para que el admin lo complete. costUnitId lo fija el backend (libra).
-function toFormValues(rawMaterial: RawMaterialResponse): Partial<UpdateRawMaterialInput> {
-    const englishTranslation = rawMaterial.translations.find((translation) => translation.language === "en")
-    return {
-        code: rawMaterial.code,
-        displayName: rawMaterial.displayName,
-        ingredientType: rawMaterial.ingredientType,
-        costPerUnit: rawMaterial.costPerUnit ?? undefined,
-        translations: {
-            en: { displayName: englishTranslation?.displayName ?? "" },
-        },
-    }
-}
 
 export function EditRawMaterialPage() {
     const { t } = useTranslation()
@@ -47,6 +33,8 @@ export function EditRawMaterialPage() {
         register,
         handleSubmit,
         reset,
+        watch,
+        setValue,
         formState: { errors },
     } = useForm<UpdateRawMaterialInput>({
         resolver: zodResolver(updateRawMaterialSchema),
@@ -54,7 +42,7 @@ export function EditRawMaterialPage() {
 
     useEffect(() => {
         if (rawMaterialQuery.data) {
-            reset(toFormValues(rawMaterialQuery.data.data))
+            reset(toRawMaterialFormValues(rawMaterialQuery.data.data))
         }
     }, [rawMaterialQuery.data, reset])
 
@@ -89,7 +77,7 @@ export function EditRawMaterialPage() {
 
                 {rawMaterialQuery.data && (
                     <form onSubmit={onSubmit}>
-                        <RawMaterialForm register={register} errors={errors} managedTransformationId={rawMaterialQuery.data.data.transformation?.id} />
+                        <RawMaterialForm register={register} errors={errors} watch={watch} setValue={setValue} managedTransformationId={rawMaterialQuery.data.data.transformation?.id} />
                         <Button type="submit" disabled={updateRawMaterialMutation.isPending}>
                             {updateRawMaterialMutation.isPending ? t("common.saving") : t("common.save")}
                         </Button>

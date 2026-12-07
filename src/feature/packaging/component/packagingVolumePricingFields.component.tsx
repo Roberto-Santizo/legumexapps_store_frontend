@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { parseExactNumber } from "@/shared/form/parseExactNumber"
 import type { FieldError, FieldErrors, Path, PathValue, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import type { UpdatePackagingInput } from "../schema/packaging.schema"
@@ -9,6 +10,7 @@ import { Button } from "@/shared/component/button.component"
 import { getFieldErrorMessage } from "@/shared/i18n/getFieldErrorMessage"
 import { toOptionalNumber } from "@/shared/form/toOptionalNumber"
 import { DEFAULT_PACKAGING_VOLUME_LIMITS } from "../schema/packagingVolumePricing.schema"
+import { numberLocale } from "@/shared/format/number"
 
 type Props<T extends UpdatePackagingInput> = {
     register: UseFormRegister<T>
@@ -20,7 +22,8 @@ type Props<T extends UpdatePackagingInput> = {
     preserveExisting?: boolean
 }
 
-const nullableNumber = (value: string | number | null | undefined) => value === "" || value == null ? null : Number(value)
+// Texto con más dígitos de los que se conservan exactos → NaN (el esquema lo rechaza con un mensaje), nunca recortado.
+const nullableNumber = (value: string | number | null | undefined) => value === "" || value == null ? null : typeof value === "string" ? parseExactNumber(value) : value
 
 function PackagingQuantityEditor({ value, onChange, id, tier, error, minimum, nullable }: Readonly<{
     value: string
@@ -40,7 +43,7 @@ function PackagingQuantityEditor({ value, onChange, id, tier, error, minimum, nu
         <div className="mb-3 flex min-h-11 items-center justify-between gap-2">
             {showInput ? <Input id={id} aria-label={t("packaging.volumePricing.maximum")} aria-describedby={error ? `${id}-error` : undefined}
                 type="number" min="0.01" max="99999999.99" step="0.01" value={value} hasError={!!error} className="min-w-0"
-                onChange={event => onChange(event.target.value)} /> : <p className="text-sm text-ink-600">{value === "" ? t("packaging.volumePricing.unbounded") : t(minimum ? "packaging.volumePricing.range" : "packaging.volumePricing.upTo", { minimum, maximum: Number(value).toLocaleString(i18n.language, { maximumFractionDigits: 2 }), quantity: Number(value).toLocaleString(i18n.language, { maximumFractionDigits: 2 }) })}</p>}
+                onChange={event => onChange(event.target.value)} /> : <p className="text-sm text-ink-600">{value === "" ? t("packaging.volumePricing.unbounded") : t(minimum ? "packaging.volumePricing.range" : "packaging.volumePricing.upTo", { minimum, maximum: Number(value).toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 2 }), quantity: Number(value).toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 2 }) })}</p>}
             <Button variant="secondary" className="shrink-0 px-2 text-xs sm:px-2" aria-expanded={showInput} aria-controls={id}
                 aria-label={t("packaging.volumePricing.editLimitFor", { tier: t(`packaging.volumePricing.${tier}`) })}
                 onClick={() => setEditing(!editing)}>
@@ -74,7 +77,7 @@ export function PackagingVolumePricingFields<T extends UpdatePackagingInput>({ r
     const quantityLabel = (value: unknown) => {
         const quantity = Number(value)
         return value != null && Number.isFinite(quantity) && quantity > 0
-            ? quantity.toLocaleString(i18n.language, { maximumFractionDigits: 2 }) : "—"
+            ? quantity.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 2 }) : "—"
     }
     const lowMaximum = watch("lowVolumeMaximumQuantity" as Path<T>) ?? DEFAULT_PACKAGING_VOLUME_LIMITS.low
     const mediumMaximum = watch("mediumVolumeMaximumQuantity" as Path<T>) ?? DEFAULT_PACKAGING_VOLUME_LIMITS.medium

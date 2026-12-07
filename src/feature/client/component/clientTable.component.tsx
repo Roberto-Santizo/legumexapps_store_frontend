@@ -1,3 +1,5 @@
+import { permanentlyDeleteClientAPI } from "../api/client.api"
+import { PermanentDeleteButton } from "@/shared/component/permanentDeleteButton.component"
 import { useTranslation } from "react-i18next"
 import { getClientsPaginatedAPI, updateClientStatusAPI } from "@/feature/client/api/client.api"
 import type { ClientResponse } from "@/feature/client/schema/client.schema"
@@ -21,6 +23,7 @@ export function ClientTable() {
             emptyMessage={t("client.table.empty")}
             renderActions={(client) => (
                 <div className="flex items-center gap-4">
+                    {!client.isActive && hasPermission("clients:delete") && <PermanentDeleteButton name={client.name} onDelete={() => permanentlyDeleteClientAPI(client.id)} queryKeys={["clients"]} />}
                     <EditLink to={`/admin/clients/${client.id}/edit`} permission="clients:edit" />
                     {hasPermission("clients:edit") && (
                         <StatusToggleButton

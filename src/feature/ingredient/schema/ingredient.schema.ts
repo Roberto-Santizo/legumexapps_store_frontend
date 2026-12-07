@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { baseCatalogSchema } from "@/shared/schema/baseCatalog.schema"
+import { costAmountSchema } from "@/shared/schema/costPrecision"
 
 const ingredientTranslationInputSchema = z.object({
     displayName: z.string().trim().max(120).optional(),
@@ -11,7 +12,7 @@ const ingredientTranslationInputSchema = z.object({
 export const createIngredientSchema = z.object({
     code: z.string().trim().min(1).max(60),
     displayName: z.string().trim().min(1).max(120),
-    costPerUnit: z.number().nonnegative(),
+    costPerUnit: costAmountSchema,
     translations: z.object({ en: ingredientTranslationInputSchema.optional() }).optional(),
 })
 

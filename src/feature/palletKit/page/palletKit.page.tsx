@@ -41,11 +41,13 @@ export function PalletKitPage() {
             {t(kit.data.complete ? "palletKit.complete" : "palletKit.incomplete")}
         </p>
         <div className="grid gap-5 lg:grid-cols-3">
-            {kit.data.types.map(({ type, materials }) => <PalletKitTypeCard key={type} type={type} materials={materials} automaticPallet={type === "TARIMA" && kit.data.palletRules?.defaultPackagingId != null} canEdit={canEdit} busy={busy}
+            {kit.data.types.map(({ type, materials }) => <PalletKitTypeCard key={type} type={type} materials={materials} automaticPallet={type === "TARIMA" && kit.data.palletRules?.defaultPackagingId != null} palletRules={type === "TARIMA" ? kit.data.palletRules : undefined} canEdit={canEdit} busy={busy}
                 candidates={(candidates.data ?? []).filter(material => material.materialType === type)}
                 onAdd={packagingId => void run(() => addPalletKitMaterialAPI(packagingId))}
                 onRemove={material => void run(() => removePalletKitMaterialAPI(material.id))} />)}
         </div>
-        {canEdit && (ruleClients.isError ? <p role="alert">{t("common.loadError")}</p> : <PalletKitRules key={JSON.stringify(kit.data.palletRules)} kit={kit.data} clients={ruleClients.data ?? []} busy={busy || ruleClients.isLoading} onSave={rules => void run(() => savePalletRulesAPI(rules))} />)}
+        {/* Reglas vigentes visibles para todos; solo quien edita ve los controles. */}
+        {canEdit && ruleClients.isError ? <p role="alert">{t("common.loadError")}</p>
+            : <PalletKitRules key={JSON.stringify(kit.data.palletRules)} kit={kit.data} clients={ruleClients.data ?? []} canEdit={canEdit} busy={busy || (canEdit && ruleClients.isLoading)} onSave={rules => void run(() => savePalletRulesAPI(rules))} />}
     </PageContainer>
 }

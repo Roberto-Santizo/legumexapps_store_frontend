@@ -52,15 +52,22 @@ const EditRawMaterialPage = lazyWithRetry(() =>
 const RawMaterialTransformationListPage = lazyWithRetry(() =>
     import("@/feature/rawMaterialTransformation/page/rawMaterialTransformationList.page").then((module) => ({ default: module.RawMaterialTransformationListPage }))
 )
+const UnprocessedRawMaterialsPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/unprocessedRawMaterials.page").then(module => ({ default: module.UnprocessedRawMaterialsPage })))
+const EditUnprocessedRawMaterialPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/editUnprocessedRawMaterial.page").then(module => ({ default: module.EditUnprocessedRawMaterialPage })))
 const LaborTemplatesPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/laborTemplates.page").then(module => ({ default: module.LaborTemplatesPage })))
+const TransformationConfigurationsPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/transformationConfigurations.page").then(module => ({ default: module.TransformationConfigurationsPage })))
+const EditTransformationConfigurationPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/editTransformationConfiguration.page").then(module => ({ default: module.EditTransformationConfigurationPage })))
+const LineCapacitiesPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/lineCapacities.page").then(module => ({ default: module.LineCapacitiesPage })))
+const EditLineCapacityPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/editLineCapacity.page").then(module => ({ default: module.EditLineCapacityPage })))
+const TransformationExchangeRatePage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/transformationExchangeRate.page").then(module => ({ default: module.TransformationExchangeRatePage })))
 const EditLaborTemplatePage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/editLaborTemplate.page").then(module => ({ default: module.EditLaborTemplatePage })))
 const LaborTemplateDetailPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/laborTemplateDetail.page").then(module => ({ default: module.LaborTemplateDetailPage })))
 const LaborLinesPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/laborLines.page").then(module => ({ default: module.LaborLinesPage })))
-const CreateRawMaterialTransformationPage = lazyWithRetry(() =>
-    import("@/feature/rawMaterialTransformation/page/createRawMaterialTransformation.page").then((module) => ({ default: module.CreateRawMaterialTransformationPage }))
-)
 const RawMaterialTransformationDetailPage = lazyWithRetry(() =>
     import("@/feature/rawMaterialTransformation/page/rawMaterialTransformationDetail.page").then((module) => ({ default: module.RawMaterialTransformationDetailPage }))
+)
+const CreateRawMaterialTransformationPage = lazyWithRetry(() =>
+    import("@/feature/rawMaterialTransformation/page/createRawMaterialTransformation.page").then((module) => ({ default: module.CreateRawMaterialTransformationPage }))
 )
 const EditRawMaterialTransformationPage = lazyWithRetry(() =>
     import("@/feature/rawMaterialTransformation/page/editRawMaterialTransformation.page").then((module) => ({ default: module.EditRawMaterialTransformationPage }))
@@ -232,6 +239,17 @@ const routes = [
     { path: "raw-materials/create", component: CreateRawMaterialPage, permission: "rawMaterials:create" },
     { path: "raw-materials/:rawMaterialId/edit", component: EditRawMaterialPage, permission: "rawMaterials:edit" },
     { path: "raw-material-transformations", component: RawMaterialTransformationListPage, permission: "rawMaterialTransformations:view" },
+    { path: "raw-material-transformations/configurations", component: () => <Navigate to="/admin/production-parameters" replace />, permission: "transformationSettings:view" },
+    { path: "production-parameters", component: TransformationConfigurationsPage, permission: "transformationSettings:view" },
+    { path: "production-parameters/create", component: EditTransformationConfigurationPage, permission: "transformationSettings:create" },
+    { path: "production-parameters/:configurationId/edit", component: EditTransformationConfigurationPage, permission: "transformationSettings:edit" },
+    { path: "production-parameters/exchange-rate", component: TransformationExchangeRatePage, permission: "transformationSettings:view" },
+    { path: "line-capacities", component: LineCapacitiesPage, permission: "transformationSettings:view" },
+    { path: "line-capacities/create", component: EditLineCapacityPage, permission: "transformationSettings:create" },
+    { path: "line-capacities/:capacityId/edit", component: EditLineCapacityPage, permission: "transformationSettings:edit" },
+    { path: "raw-material-sources", component: UnprocessedRawMaterialsPage, permission: "rawMaterialTransformations:view" },
+    { path: "raw-material-sources/create", component: EditUnprocessedRawMaterialPage, permission: "rawMaterialTransformations:create" },
+    { path: "raw-material-sources/:sourceId/edit", component: EditUnprocessedRawMaterialPage, permission: "rawMaterialTransformations:edit" },
     { path: "labor-templates", component: LaborTemplatesPage, permission: "laborTemplates:view" },
     { path: "labor-templates/lines", component: LaborLinesPage, permission: "laborTemplates:view" },
     { path: "labor-templates/create", component: EditLaborTemplatePage, permission: "laborTemplates:create" },

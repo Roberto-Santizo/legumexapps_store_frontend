@@ -1,7 +1,8 @@
+import { apiMessageResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { getBulkImportTemplate, postBulkImportFile } from "@/shared/api/bulkImport.api"
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { responseClientSchema } from "@/feature/client/schema/client.schema"
 import type { CreateClientInput, UpdateClientInput } from "@/feature/client/schema/client.schema"
 
@@ -69,3 +70,8 @@ export async function updateClientStatusAPI(id: number, isActive: boolean) {
 
 export const downloadClientImportTemplateAPI = () => getBulkImportTemplate("/admin/clients/bulk-import/template")
 export const bulkImportClientsAPI = (file: File) => postBulkImportFile("/admin/clients/bulk-import", file)
+
+export async function permanentlyDeleteClientAPI(id: number) {
+    try { return apiMessageResponseSchema.parse((await api.delete(`/clients/${id}/permanent`)).data) }
+    catch (error) { handleApiError(error) }
+}

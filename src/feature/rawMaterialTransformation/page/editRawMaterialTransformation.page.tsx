@@ -10,9 +10,13 @@ import { TransformationPageHeader } from "@/feature/rawMaterialTransformation/co
 import { PageContainer } from "@/shared/component/pageContainer.component"
 import { buttonClassName } from "@/shared/utils/buttonClassName"
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
+import { operationFromSnapshot } from "@/feature/rawMaterialTransformation/util/transformationOperation"
 
 function toFormValues(detail: TransformationDetail): DefaultValues<TransformationFormValues> {
     return {
+        inputQuantityPounds: detail.quantitySnapshot?.inputQuantityPounds,
+        expectedRevision: detail.revision ?? 0,
+        operation: detail.operationSnapshot ? operationFromSnapshot(detail.operationSnapshot, detail.id) : null,
         unprocessedCode: detail.unprocessedCode,
         unprocessedName: detail.unprocessedName,
         processedCode: detail.processedCode,
@@ -61,7 +65,6 @@ export function EditRawMaterialTransformationPage() {
 
     return (
         <PageContainer wide>
-            {/* Más angosto que wide (7xl): un formulario de dos columnas a todo el ancho se ve estirado. */}
             <div className="mx-auto max-w-5xl">
             <TransformationPageHeader
                 title={t("rawMaterialTransformation.edit.title")}
@@ -76,9 +79,11 @@ export function EditRawMaterialTransformationPage() {
                     defaultValues={toFormValues(detail)}
                     submitLabel={t("rawMaterialTransformation.form.submitUpdate")}
                     isSubmitting={mutation.isPending}
-                    onSubmit={(values) => mutation.mutate(values)}
+                    onSubmit={(values) => mutation.mutateAsync(values)}
                     cancelTo={`/admin/raw-material-transformations/${detail.id}`}
                     currentSourceId={detail.unprocessedRawMaterialId}
+                    currentTransformationId={detail.id}
+                    savedSnapshot={detail.operationSnapshot}
                 />
             )}
             </div>

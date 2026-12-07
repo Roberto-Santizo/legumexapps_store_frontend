@@ -7,25 +7,15 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { updateProcessingCostSchema } from "@/feature/processingCost/schema/processingCost.schema"
-import type { ProcessingCostResponse, UpdateProcessingCostInput } from "@/feature/processingCost/schema/processingCost.schema"
+import type { UpdateProcessingCostInput } from "@/feature/processingCost/schema/processingCost.schema"
+import { toProcessingCostFormValues } from "../util/processingCostForm"
 import { getProcessingCostByIdAPI, updateProcessingCostAPI } from "@/feature/processingCost/api/processingCost.api"
+import { ProcessingCostHistory } from "../component/processingCostHistory.component"
 import { ProcessingCostForm } from "@/feature/processingCost/component/processingCostForm.component"
 import { PageContainer } from "@/shared/component/pageContainer.component"
 import { Card } from "@/shared/component/card.component"
 import { Button } from "@/shared/component/button.component"
 import { buttonClassName } from "@/shared/utils/buttonClassName"
-
-function toFormValues(processingCost: ProcessingCostResponse): UpdateProcessingCostInput {
-    const englishTranslation = processingCost.translations.find((translation) => translation.language === "en")
-    return {
-        displayName: processingCost.displayName,
-        value: Number(processingCost.value),
-        calculationType: processingCost.calculationType,
-        translations: {
-            en: { displayName: englishTranslation?.displayName ?? "" },
-        },
-    }
-}
 
 export function EditProcessingCostPage() {
     const { t } = useTranslation()
@@ -45,6 +35,7 @@ export function EditProcessingCostPage() {
         handleSubmit,
         reset,
         watch,
+        setValue,
         formState: { errors },
     } = useForm<UpdateProcessingCostInput>({
         resolver: zodResolver(updateProcessingCostSchema),
@@ -52,7 +43,7 @@ export function EditProcessingCostPage() {
 
     useEffect(() => {
         if (processingCostQuery.data) {
-            reset(toFormValues(processingCostQuery.data.data))
+            reset(toProcessingCostFormValues(processingCostQuery.data.data))
         }
     }, [processingCostQuery.data, reset])
 
@@ -60,6 +51,8 @@ export function EditProcessingCostPage() {
         mutationFn: (formData: UpdateProcessingCostInput) => updateProcessingCostAPI(processingCostId, formData),
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ["processingCosts"] })
+            queryClient.invalidateQueries({ queryKey: ["processingCost", processingCostId] })
+            queryClient.invalidateQueries({ queryKey: ["processingCostRevisions", processingCostId] })
             toast.success(data.message)
             navigate("/admin/processing-costs")
         },
@@ -87,13 +80,14 @@ export function EditProcessingCostPage() {
 
                 {processingCostQuery.data && (
                     <form onSubmit={onSubmit}>
-                        <ProcessingCostForm register={register} errors={errors} watch={watch} />
+                        <ProcessingCostForm showStatus register={register} errors={errors} watch={watch} setValue={setValue} />
                         <Button type="submit" disabled={updateProcessingCostMutation.isPending}>
                             {updateProcessingCostMutation.isPending ? t("common.saving") : t("common.save")}
                         </Button>
                     </form>
                 )}
             </Card>
+            {processingCostQuery.data && <div className="mt-6"><ProcessingCostHistory processingCostId={processingCostId} /></div>}
         </PageContainer>
     )
 }

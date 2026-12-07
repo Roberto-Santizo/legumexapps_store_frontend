@@ -4,11 +4,12 @@ import type { QuoteReview } from "@/feature/quoteReview/schema/quoteReview.schem
 import { QuoteReviewStatusBadge } from "@/feature/quoteReview/component/quoteReviewStatusBadge.component"
 import { Table, TableBody, TableContainer, TableEmpty, TableHead, TableRow, Td, Th } from "@/shared/component/table.component"
 import { formatCurrency, formatUnitAmount } from "@/shared/format/currency"
+import { numberLocale } from "@/shared/format/number"
 
 const COLUMN_COUNT = 7
 
 function dateTime(value: Date, language: string) {
-    return value.toLocaleString(language, { timeZone: "America/Guatemala", dateStyle: "short", timeStyle: "short" })
+    return value.toLocaleString(numberLocale(language), { timeZone: "America/Guatemala", dateStyle: "short", timeStyle: "short" })
 }
 
 export function QuoteReviewTable({ reviews }: Readonly<{ reviews: QuoteReview[] }>) {

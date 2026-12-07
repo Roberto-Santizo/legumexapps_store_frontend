@@ -3,7 +3,7 @@ import { getRawMaterialsPaginatedAPI } from "@/feature/rawMaterial/api/rawMateri
 import type { RawMaterialResponse } from "@/feature/rawMaterial/schema/rawMaterial.schema"
 import { PaginatedAdminTable } from "@/shared/component/paginatedAdminTable.component"
 import { EditLink } from "@/shared/component/editLink.component"
-import { formatCurrency } from "@/shared/format/currency"
+import { formatUnitCost } from "@/shared/format/currency"
 import { formatDateTime } from "@/shared/format/date"
 import { catalogDisplayName } from "@/shared/utils/catalogDisplayName"
 
@@ -26,11 +26,16 @@ export function RawMaterialTable() {
                     render: (rawMaterial) => t(`rawMaterial.form.ingredientTypeOptions.${rawMaterial.ingredientType}`),
                 },
                 {
+                    key: "origin",
+                    header: t("rawMaterial.form.origin"),
+                    render: (rawMaterial) => t(`rawMaterial.table.originShort.${rawMaterial.origin}`),
+                },
+                {
                     key: "costPerUnit",
                     header: t("rawMaterial.form.costPerUnit"),
                     render: (rawMaterial) => (
                         <span className="inline-flex flex-wrap items-center gap-2">
-                            {rawMaterial.costPerUnit != null ? formatCurrency(rawMaterial.costPerUnit) : "—"}
+                            {rawMaterial.costPerUnit != null ? formatUnitCost(rawMaterial.costPerUnit) : "—"}
                             {rawMaterial.transformation && (
                                 <span className="rounded-chip border border-info-border bg-info-bg px-2 py-0.5 text-xs font-medium text-ink-900">
                                     {t("rawMaterial.table.transformed")}

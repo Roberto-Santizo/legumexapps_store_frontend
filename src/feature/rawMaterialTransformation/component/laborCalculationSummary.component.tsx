@@ -1,13 +1,14 @@
 import { useTranslation } from "react-i18next"
 import { formatGtq } from "@/feature/rawMaterialTransformation/util/laborTemplateForm"
 import type { LaborCalculationResult } from "@/feature/rawMaterialTransformation/schema/laborTemplate.schema"
+import { numberLocale } from "@/shared/format/number"
 
 type Props = { result?: LaborCalculationResult; daysPerYear: number; weeklyHours: number; isCalculating?: boolean }
 
 export function LaborCalculationSummary({ result, daysPerYear, weeklyHours, isCalculating }: Readonly<Props>) {
     const { t, i18n } = useTranslation()
     const calculationDays = result?.daysPerYear ?? daysPerYear
-    const numberLabel = (value: number | undefined) => value !== undefined && Number.isFinite(value) ? value.toLocaleString(i18n?.language, { maximumFractionDigits: 8 }) : "—"
+    const numberLabel = (value: number | undefined) => value !== undefined && Number.isFinite(value) ? value.toLocaleString(numberLocale(i18n?.language), { maximumFractionDigits: 8 }) : "—"
     const moneyRow = (key: "monthlyGtq" | "annualGtq" | "weeklyGtq" | "hourlyGtq") => (["salary", "benefits", "bonus", "total"] as const).map(section => result ? formatGtq(result[section][key], key === "hourlyGtq" ? 4 : 2) : "—")
     const rows = [
         { label: t("laborTemplate.monthly"), formula: t("laborTemplate.monthlyFormula"), cells: moneyRow("monthlyGtq") },

@@ -46,6 +46,12 @@ export function DashboardOverviewSummary({ overview, previous, comparisonRange }
                         {heroChange && <MetricChange change={heroChange} />}
                         {heroChange && <span aria-hidden="true">{t("dashboard.comparison.versusPrevious")}</span>}
                     </p>
+                    {/* Costo interno y ganancia aparte del precio; lo pendiente de aprobación aún no tiene precio. */}
+                    <dl className="grid gap-1 text-sm text-ink-600">
+                        <div className="flex flex-wrap justify-between gap-x-3"><dt>{t("dashboard.overview.totalCost")}</dt><dd className="font-medium text-ink-900 proportional-nums">{formatCurrency(overview.totalCost)}</dd></div>
+                        <div className="flex flex-wrap justify-between gap-x-3"><dt>{t("dashboard.overview.totalProfit")}</dt><dd className="font-medium text-ink-900 proportional-nums">{formatCurrency(overview.totalProfit)}</dd></div>
+                        {overview.pendingQuotes > 0 && <div className="flex flex-wrap justify-between gap-x-3"><dt>{t("dashboard.overview.pendingQuotes")}</dt><dd className="font-medium text-ink-900 proportional-nums">{formatNumber(overview.pendingQuotes)}</dd></div>}
+                    </dl>
                 </div>
 
                 <dl className="grid grid-cols-2 gap-px border-t border-line bg-line lg:border-l lg:border-t-0">

@@ -34,7 +34,6 @@ export function CategoryForm<T extends UpdateCategoryInput>({
                         onChange={field.onChange}
                         initialImageUrl={currentImageUrl}
                         errorMessage={getFieldErrorMessage(t, errors.image as FieldError | undefined)}
-                        required={currentImageUrl === undefined}
                     />
                 )}
             />

@@ -1,6 +1,6 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { responseDestinationSchema } from "@/feature/destination/schema/destination.schema"
 import type { CreateDestinationInput, UpdateDestinationInput } from "@/feature/destination/schema/destination.schema"
 

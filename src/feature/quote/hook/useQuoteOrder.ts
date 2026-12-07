@@ -13,11 +13,21 @@ export function useQuoteOrder<Line extends RepresentativeQuoteLine = QuoteCalcul
     const [wizardStep, setWizardStep] = useState<QuoteWizardStep>("mode")
     const [formResetKey, setFormResetKey] = useState(0)
 
-    const addQuotedLine = (line: Line) => {
+    // Línea calculada en esta pasada del asistente (hasta "Cotizar otro producto"): volver con "Editar" y
+    // recalcular puede reemplazarla en vez de sumar otra (solo en el pedido local del admin, sin guardar).
+    const [sessionLine, setSessionLine] = useState<Line | null>(null)
+    const addQuotedLine = (line: Line, replacePrevious = false) => {
+        const previous = sessionLine
+        setSessionLine(line)
         setCurrentResult(line)
+        if (replacePrevious && previous && !sharedOrder) {
+            setQuotedLines((lines) => lines.map((item) => item === previous ? line : item))
+            return
+        }
         setQuotedLines((lines) => [...lines, line])
         sharedOrder?.addLine(line)
     }
+    const previousSessionLine = () => sessionLine
 
     const clearCurrentResult = () => setCurrentResult(null)
 
@@ -29,6 +39,7 @@ export function useQuoteOrder<Line extends RepresentativeQuoteLine = QuoteCalcul
     }
 
     const handleQuoteAnother = () => {
+        setSessionLine(null)
         setCurrentResult(null)
         setWizardStep("mode")
         setFormResetKey((key) => key + 1)
@@ -47,6 +58,7 @@ export function useQuoteOrder<Line extends RepresentativeQuoteLine = QuoteCalcul
         wizardStep,
         formResetKey,
         addQuotedLine,
+        previousSessionLine,
         clearCurrentResult,
         handleStepChange,
         handleQuoteAnother,

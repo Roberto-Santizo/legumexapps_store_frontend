@@ -10,7 +10,7 @@ import { CUSTOM_QUOTE_STATUSES } from "@/feature/customQuote/schema/adminCustomQ
 import type { AdminCustomQuoteDetail, CustomQuoteStatus } from "@/feature/customQuote/schema/adminCustomQuote.schema"
 import { CustomQuoteStatusBadge } from "@/feature/customQuote/component/customQuoteStatusBadge.component"
 import { CustomQuoteSpecification } from "@/feature/customQuote/component/customQuoteSpecification.component"
-import { QuoteResultCard } from "@/feature/quote/component/quoteResultCard.component"
+import { AdminQuoteCostView } from "@/feature/quote/component/adminQuoteCostView.component"
 import { QuotePdfButton } from "@/feature/quote/component/quotePdfButton.component"
 import { QuoteProductionButton } from "@/feature/quote/component/quoteProductionButton.component"
 import { sendAdminQuotePdfEmailAPI } from "@/feature/quote/api/adminQuote.api"
@@ -145,15 +145,10 @@ export function AdminCustomQuoteDetailPage() {
                         </ReadOnlyField>
                     </Card>
 
-                    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+                    {/* Especificación arriba y la tabla detallada de costos a todo el ancho. */}
+                    <div className="space-y-6">
                         <CustomQuoteSpecification customQuote={customQuote} />
-                        <QuoteResultCard
-                            result={customQuote}
-                            isPending={false}
-                            showCostBreakdown
-                            showTransport={customQuote.destinationId !== null}
-                            profit={customQuote.profit}
-                        />
+                        <AdminQuoteCostView result={customQuote} isPending={false} profit={customQuote.profit} />
                     </div>
                 </div>
             )}

@@ -9,6 +9,10 @@ import type { ProductDetails, ProductDetailsVariant, ProductDetailsPackaging } f
 import { Modal } from "@/shared/component/modal.component"
 import { Button } from "@/shared/component/button.component"
 import { StatusBadge } from "@/shared/component/statusBadge.component"
+import { numberLocale } from "@/shared/format/number"
+
+import { usePermission } from "@/shared/auth/usePermission"
+import { DuplicateProductModal } from "./duplicateProductModal.component"
 
 function Section({ title, icon, children }: Readonly<{ title: string; icon: ReactNode; children: ReactNode }>) {
     return <section className="min-w-0 rounded-panel border border-line bg-surface p-4 sm:p-5">
@@ -36,13 +40,13 @@ function Activity({ associationActive, materialActive }: Readonly<{ associationA
 function MaterialCost({ cost, unit, label }: Readonly<{ cost: number | null | undefined; unit?: string; label?: string }>) {
     const { t, i18n } = useTranslation()
     if (cost == null) return null
-    const formatted = new Intl.NumberFormat(i18n.language, { style: "currency", currency: "USD", maximumFractionDigits: 4 }).format(cost)
+    const formatted = new Intl.NumberFormat(numberLocale(i18n.language), { style: "currency", currency: "USD", maximumFractionDigits: 4 }).format(cost)
     return <p className="mt-2 break-words text-xs text-ink-600">{label ?? t("productDetails.unitCost")}: {formatted}{unit ? ` / ${unit}` : ""}</p>
 }
 
 function Recipe({ product }: Readonly<{ product: ProductDetails }>) {
     const { t, i18n } = useTranslation()
-    const format = (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(value)
+    const format = (value: number) => new Intl.NumberFormat(numberLocale(i18n.language), { maximumFractionDigits: 3 }).format(value)
     return <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Section title={t("productDetails.rawMaterials")} icon={<Leaf size={19} aria-hidden="true" />}>
             {!product.productRawMaterials.length && <p className="text-sm text-ink-600">{t("productDetails.noRecipe")}</p>}
@@ -96,7 +100,7 @@ function PackagingRow({ material, quantity, group, isDefault, isActive }: Readon
 
 function VariantDetails({ variant }: Readonly<{ variant: ProductDetailsVariant }>) {
     const { t, i18n } = useTranslation()
-    const format = (value: number | null | undefined) => value == null ? t("productDetails.unavailable") : new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 3 }).format(value)
+    const format = (value: number | null | undefined) => value == null ? t("productDetails.unavailable") : new Intl.NumberFormat(numberLocale(i18n.language), { maximumFractionDigits: 3 }).format(value)
     const hasPackaging = variant.unitMaterials.length + variant.intermediateMaterials.length + variant.palletMaterials.length > 0
     return <div className="min-w-0 space-y-4">
         <div className="rounded-panel border border-line bg-linear-to-br from-customize-mint via-surface to-accent-coral-bg p-4 sm:p-5">
@@ -155,10 +159,13 @@ export function ProductDetailsContent({ product }: Readonly<{ product: ProductDe
 
 export function ProductDetailsModal({ productId, onClose }: Readonly<{ productId: number; onClose: () => void }>) {
     const { t } = useTranslation()
+    const { hasPermission } = usePermission()
+    const [duplicating, setDuplicating] = useState(false)
     const query = useQuery({ queryKey: ["fixedProductDetails", productId], queryFn: () => getFixedProductDetailsAPI(productId), retry: false })
-    return <Modal title={t("productDetails.title")} size="wide" scrollBody onClose={onClose}>
+    return <><Modal title={t("productDetails.title")} size="wide" scrollBody onClose={onClose}>
         {query.isPending && <div className="space-y-4 py-4" role="status"><p className="text-sm text-ink-600">{t("common.loading")}</p><div className="h-44 rounded-panel bg-canvas" /><div className="grid gap-4 sm:grid-cols-2"><div className="h-56 rounded-panel bg-canvas" /><div className="h-56 rounded-panel bg-canvas" /></div></div>}
         {query.isError && <div className="rounded-panel border border-danger-border bg-danger-bg p-5" role="alert"><AlertCircle className="mb-3 text-danger" aria-hidden="true" /><p className="text-danger">{t("productDetails.loadError")}</p><Button variant="secondary" className="mt-4" onClick={() => { void query.refetch() }}>{t("productDetails.retry")}</Button></div>}
+        {query.data?.data.isActive && hasPermission("products:create") && <Button className="mb-4" variant="secondary" onClick={() => setDuplicating(true)}>{t("duplication.action")}</Button>}
         {query.data && <ProductDetailsContent key={productId} product={query.data.data} />}
-    </Modal>
+    </Modal>{duplicating && <DuplicateProductModal productId={productId} onClose={() => setDuplicating(false)} />}</>
 }

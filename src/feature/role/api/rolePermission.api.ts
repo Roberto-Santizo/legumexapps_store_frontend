@@ -1,6 +1,6 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiListResponseSchema, apiMutationResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiListResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { responsePermissionSchema } from "@/feature/permission/schema/permission.schema"
 import type { SyncRolePermissionsInput } from "@/feature/role/schema/rolePermission.schema"
 

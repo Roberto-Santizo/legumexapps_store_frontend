@@ -103,9 +103,10 @@ type SectionProps = {
     canAdd: boolean
     onAdd: () => void
     onRemove: (index: number) => void
+    notice?: ReactNode
 }
 
-export function TransformationCostSection({ category, icon, rows, control, register, errors, subtotalUsd, lineUsd, canAdd, onAdd, onRemove }: Readonly<SectionProps>) {
+export function TransformationCostSection({ category, icon, rows, control, register, errors, subtotalUsd, lineUsd, canAdd, onAdd, onRemove, notice }: Readonly<SectionProps>) {
     const { t } = useTranslation()
     return (
         <Card>
@@ -125,6 +126,7 @@ export function TransformationCostSection({ category, icon, rows, control, regis
                     </div>
                 }
             />
+            {notice}
             {rows.length === 0 ? (
                 <p className="rounded-control border border-dashed border-line px-4 py-6 text-center text-sm text-ink-600">{t("rawMaterialTransformation.form.emptyCategory")}</p>
             ) : (

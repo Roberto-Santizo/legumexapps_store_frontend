@@ -153,8 +153,8 @@ for (const language of ["es", "en"]) {
         const props = { register: name => ({ name }), watch: name => values[name], setValue() {}, errors: {} }
         const tree = PackagingVolumePricingFields(props)
         const content = JSON.stringify(tree)
-        assert.ok(content.includes((30000).toLocaleString(language)))
-        assert.ok(content.includes((6000).toLocaleString(language)))
+        assert.ok(content.includes((30000).toLocaleString(language === "en" || String(language).startsWith("en") ? "en-US" : "es-GT")))
+        assert.ok(content.includes((6000).toLocaleString(language === "en" || String(language).startsWith("en") ? "en-US" : "es-GT")))
         assert.doesNotMatch(content, /{{low}}|{{medium}}|25,000|5,000/)
         const invalidProps = { ...props, errors: { mediumVolumeMaximumQuantity: { type: "custom", message: "errors.packaging_volume_pricing_order" } } }
         const limit = nodes(PackagingVolumePricingFields(invalidProps)).find(node => node.props?.tier === "medium")
@@ -170,8 +170,8 @@ for (const language of ["es", "en"]) {
         const column = table.props.columns.find(column => column.key === "unitCost")
         const material = { classification: "specific", unitCost: 3, lowVolumeMaximumQuantity: 6000, mediumVolumeMaximumQuantity: 30000, mediumVolumeMinimumQuantity: 25000, mediumVolumeUnitCost: 0, highVolumeUnitCost: 0.123456789012 }
         const text = JSON.stringify(column.render(material))
-        assert.ok(text.includes((6000).toLocaleString(language)))
-        assert.ok(text.includes((30000).toLocaleString(language)))
+        assert.ok(text.includes((6000).toLocaleString(language === "en" || String(language).startsWith("en") ? "en-US" : "es-GT")))
+        assert.ok(text.includes((30000).toLocaleString(language === "en" || String(language).startsWith("en") ? "en-US" : "es-GT")))
         assert.ok(text.includes("$0.00"))
         assert.ok(text.includes("$0.123456789012"))
         assert.doesNotMatch(text, /25[,.]000/)
@@ -433,4 +433,35 @@ for (const language of ["es", "en"]) test("legacy edit keeps its open-ended thir
     assert.ok(JSON.stringify(fourth).includes(resources[language].packaging.volumePricing.configurePrevious))
     const editor = quantityEditor(h, h.render(() => third.type(third.props)))
     assert.ok(JSON.stringify(editor).includes(resources[language].packaging.volumePricing.unbounded))
+})
+
+// Forma de surtido (PCT / desde bodega): el admin ve la ruta usada y la mano de obra de reempaque como línea propia
+// dentro de costos adicionales; el representante nunca ve el monto, y las cotizaciones anteriores se leen sin ruta.
+for (const language of ["es", "en"]) test(`fulfillment route and repacking labor show only in the admin breakdown (${language})`, () => {
+    const h = harness(language)
+    const { quoteLineSchema, representativeQuoteLineSchema } = h.load("src/feature/quote/schema/quote.schema.ts")
+    const { QuoteResultCard } = h.load("src/feature/quote/component/quoteResultCard.component.tsx")
+    const render = result => require("react-dom/server").renderToStaticMarkup(React.createElement(QuoteResultCard, { result, isPending: false }))
+    const t = resources[language].site.quoteRequest.result
+    const line = { destinationId: null, productDisplayName: "Product", variantLabel: "SKU", requestedPallets: 1, totalUnits: 1000,
+        rawMaterialCost: 0, unitPackagingCost: 0, intermediatePackagingCost: 0, palletMaterialCost: 0, transportCost: 0, processingCostTotal: 25.974, totalCost: 25.974,
+        breakdown: { rawMaterials: [], palletMaterials: [], transport: { destinationId: null, displayName: "", baseCost: 0 }, processingCosts: [],
+            fulfillment: { route: "warehouse", source: "imported", hasImportedRawMaterial: true },
+            repacking: { capacityId: 3, capacityRevision: 1, presentationId: null, isProvisional: true, templateId: 7, templateCode: "REEMPAQUE", templateName: "Reempaque", templateRevision: 1,
+                hourlyCostGtq: 200, capacityLbPerHour: 1000, gtqPerUsd: 7.7, rateDate: "2026-11-27", value: 0.02597403, totalWeightPounds: 1000, lineTotal: 25.974 } } }
+    const markup = render(quoteLineSchema.parse(line))
+    assert.ok(markup.includes(t.repacking))
+    assert.ok(markup.includes(t.provisional))
+    assert.ok(markup.includes(t.fulfillment.source.imported))
+    assert.ok(markup.includes(resources[language].productVariant.form.fulfillmentRouteOptions.warehouse))
+    assert.ok(markup.includes("REEMPAQUE"))
+    const representative = render(representativeQuoteLineSchema.parse(line))
+    assert.ok(!representative.includes(t.repacking))
+    assert.doesNotMatch(representative, /25\.974/)
+    const historical = structuredClone(line)
+    delete historical.breakdown.fulfillment
+    delete historical.breakdown.repacking
+    const old = render(quoteLineSchema.parse(historical))
+    assert.ok(!old.includes(t.repacking))
+    assert.ok(!old.includes(t.fulfillment.title + ":"))
 })

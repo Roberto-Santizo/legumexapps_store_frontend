@@ -23,10 +23,11 @@ export function CreateProcessingCostPage() {
         register,
         handleSubmit,
         watch,
+        setValue,
         formState: { errors },
     } = useForm<CreateProcessingCostInput>({
         resolver: zodResolver(createProcessingCostSchema),
-        defaultValues: { calculationType: "per_weight" },
+        defaultValues: { calculationType: "per_weight", currency: "USD", costType: "manufacturing", code: "" },
     })
 
     const createProcessingCostMutation = useMutation({
@@ -56,7 +57,7 @@ export function CreateProcessingCostPage() {
 
             <Card>
                 <form onSubmit={onSubmit}>
-                    <ProcessingCostForm register={register} errors={errors} watch={watch} />
+                    <ProcessingCostForm register={register} errors={errors} watch={watch} setValue={setValue} />
                     <Button type="submit" disabled={createProcessingCostMutation.isPending}>
                         {createProcessingCostMutation.isPending ? t("common.saving") : t("common.save")}
                     </Button>

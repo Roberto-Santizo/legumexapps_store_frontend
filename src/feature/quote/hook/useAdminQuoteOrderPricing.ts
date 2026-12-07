@@ -23,6 +23,10 @@ export function useAdminQuoteOrderPricing(quotedLines: QuoteCalculation[]) {
     // Por línea calculada (identidad de objeto): con qué datos se calculó, su id guardado y su guardado en curso.
     const inputs = useRef(new WeakMap<QuoteCalculation, CalculateQuoteInput>())
     const savedIds = useRef(new Map<QuoteCalculation, number>())
+    // El servidor recalcula al guardar: si el catálogo o la tasa cambiaron desde la vista previa, lo guardado
+    // (y lo que revisa gerencia) es ESTE cálculo. La pantalla y el PDF muestran siempre lo guardado, nunca la
+    // vista previa vieja junto a un precio final nuevo (auditoría 2026-11-30, A6).
+    const savedCalculations = useRef(new Map<QuoteCalculation, QuoteCalculation>())
     const pendingSaves = useRef(new Map<QuoteCalculation, Promise<SavedLine>>())
     const [, setSavedVersion] = useState(0)
     const [pricing, setPricing] = useState<QuoteOrderPricing | null>(null)
@@ -42,6 +46,9 @@ export function useAdminQuoteOrderPricing(quotedLines: QuoteCalculation[]) {
         const save = saveAdminQuoteAPI({ ...input, orderId }).then(response => {
             if (!response) throw new FrontendI18nError("common.loadError", () => t("common.loadError"))
             savedIds.current.set(line, response.data.id)
+            const { id: _id, createdAt: _createdAt, ...saved } = response.data
+            savedCalculations.current.set(line, saved)
+            if (saved.totalCost !== line.totalCost) toast.warning(t("adminQuoteCalculator.costChangedOnSave", { previous: line.totalCost, saved: saved.totalCost }))
             setSavedVersion(version => version + 1)
             return { id: response.data.id, message: response.message }
         }).finally(() => pendingSaves.current.delete(line))
@@ -93,11 +100,14 @@ export function useAdminQuoteOrderPricing(quotedLines: QuoteCalculation[]) {
     }
     const isPricingStale = pricing !== null && quotedLines.some(line => !profitOf(line))
     const isPriced = pricing !== null && !isPricingStale && quotedLines.length > 0
+    const current = <T extends QuoteCalculation | null>(line: T): T => (line ? savedCalculations.current.get(line) ?? line : line) as T
 
     return {
         orderId,
         // Datos con los que se calculó cada línea (para guardarla después).
         trackInput: (line: QuoteCalculation, input: CalculateQuoteInput) => inputs.current.set(line, input),
+        // Datos con los que se calculó una línea (hoja técnica de costos: se recalcula igual en el servidor).
+        inputOf: (line: QuoteCalculation) => inputs.current.get(line),
         isSaved: (line: QuoteCalculation | null) => !!line && savedIds.current.has(line),
         save: (line: QuoteCalculation) => saveMutation.mutate(line),
         isSaving: saveMutation.isPending,
@@ -106,8 +116,10 @@ export function useAdminQuoteOrderPricing(quotedLines: QuoteCalculation[]) {
         applyProfit: (amount: string) => pricingMutation.mutate(amount),
         isApplyingProfit: pricingMutation.isPending,
         profitOf: (line: QuoteCalculation | null) => (line && !isPricingStale ? profitOf(line) ?? null : null),
+        // Cálculo que se muestra de una línea: el guardado si existe (puede diferir de la vista previa).
+        current,
         // Con la ganancia vigente, las líneas con su precio final (pantalla y PDF); si no, tal cual.
-        pricedLines: isPriced ? quotedLines.map(line => ({ ...line, finalPrice: profitOf(line)!.finalPrice })) : quotedLines,
+        pricedLines: quotedLines.map(line => isPriced ? { ...current(line), finalPrice: profitOf(line)!.finalPrice } : current(line)),
         // El PDF para el cliente solo con precios finales vigentes: nunca el costo interno.
         canSendClientDocument: isPriced,
         sendEmailAndRecord,

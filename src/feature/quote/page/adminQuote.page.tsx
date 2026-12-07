@@ -10,7 +10,7 @@ import { Card } from "@/shared/component/card.component"
 import { Input } from "@/shared/component/input.component"
 import { Spinner } from "@/shared/component/spinner.component"
 import { getAllQuotesAPI } from "@/feature/quote/api/adminQuote.api"
-import { QuoteResultCard } from "@/feature/quote/component/quoteResultCard.component"
+import { AdminQuoteCostView } from "@/feature/quote/component/adminQuoteCostView.component"
 import { formatCurrency } from "@/shared/format/currency"
 import { QuoteProductionButton } from "../component/quoteProductionButton.component"
 
@@ -131,7 +131,7 @@ export function AdminQuoteListPage({ embedded = false, dateRange, onDateChange }
                                             </ul>
                                         </section>
                                     )}
-                                    <QuoteResultCard result={quote} isPending={false} showCostBreakdown profit={quote.profit} />
+                                    <AdminQuoteCostView result={quote} isPending={false} profit={quote.profit} />
                                     <div className="mt-4"><QuoteProductionButton lines={[quote]} clientName={quote.breakdown.order?.clientName ?? ""} orderId={`fixed-${quote.id}`} salespersonName={authorName(quote)} quoteDate={quote.createdAt} /></div>
                                 </div>
                             )}

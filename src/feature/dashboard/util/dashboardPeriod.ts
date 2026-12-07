@@ -46,7 +46,7 @@ export function continuousTrend(points: DashboardTrendPoint[], granularity: "day
     const byBucket = new Map(points.map(point => [point.bucketStart, point]))
     const filled: DashboardTrendPoint[] = []
     for (let bucket = first; bucket <= last; bucket = shiftIsoDate(bucket, step)) {
-        filled.push(byBucket.get(bucket) ?? { bucketStart: bucket, count: 0, revenue: 0 })
+        filled.push(byBucket.get(bucket) ?? { bucketStart: bucket, count: 0, revenue: 0, cost: 0 })
     }
     // Un bucketStart que no cae en la cuadrícula (no debería pasar) se conserva igual.
     for (const point of points) if (!filled.includes(point)) filled.push(point)

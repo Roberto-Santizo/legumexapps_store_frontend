@@ -1,6 +1,6 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiListResponseSchema, apiMessageResponseSchema, apiMutationResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiListResponseSchema, apiMessageResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { responseProductVariantIntermediateMaterialSchema } from "@/feature/product/schema/productVariantIntermediateMaterial.schema"
 import type {
     CreateProductVariantIntermediateMaterialInput,

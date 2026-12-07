@@ -1,4 +1,5 @@
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
+import { parseExactNumber } from "@/shared/form/parseExactNumber"
 import { TranslatedMessage } from "@/shared/i18n/translatedMessage.component"
 import { useId } from "react"
 import { Controller, useForm } from "react-hook-form"
@@ -48,7 +49,8 @@ function percentageToUnits(percentage: number): number {
 function parseNumberInput(value: unknown, nullable: boolean | undefined): number | null | undefined {
     if (value === "") return nullable ? null : undefined
     if (value === null) return null
-    return Number(value)
+    // Texto con más dígitos de los que se conservan exactos → NaN (rechazado con mensaje), nunca recortado.
+    return typeof value === "string" ? parseExactNumber(value) : Number(value)
 }
 
 export function JuiceForm({ fields, schema, responseSchema, path, row, fixed = {}, readOnly = false, references = [], mixBaseUnits, layout = "grid", onSaved }: Readonly<Props>) {

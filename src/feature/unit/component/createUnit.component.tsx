@@ -45,7 +45,6 @@ export function CreateUnitForm({ register, errors, watch }: Readonly<CreateUnitF
                 </Select>
             </FormField>
 
-            {/* Solo informativo: se muestran para confirmar la unidad elegida antes de guardar. */}
             {selectedEntry && (
                 <p className="mb-5 -mt-3 text-sm text-ink-600">
                     {t("unit.form.autoFillHint", {

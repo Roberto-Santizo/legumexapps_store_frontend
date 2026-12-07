@@ -4,8 +4,9 @@ import type { TransformationPreviewResult } from "@/feature/rawMaterialTransform
 import { formatUsdPerPound } from "@/feature/rawMaterialTransformation/constant/rawMaterialTransformation.constant"
 import { SectionHeading } from "@/feature/rawMaterialTransformation/component/transformationGeneralSection.component"
 import { Card } from "@/shared/component/card.component"
+import { TransformationQuantitySummary } from "@/feature/rawMaterialTransformation/component/transformationQuantitySummary.component"
 
-type Totals = Pick<TransformationPreviewResult, "rawMaterialCostUsd" | "directLaborCostUsd" | "packagingCostUsd" | "otherCostUsd" | "processedCostUsd" | "catalogCostPerPound">
+type Totals = Pick<TransformationPreviewResult, "quantitySnapshot" | "rawMaterialCostUsd" | "directLaborCostUsd" | "packagingCostUsd" | "otherCostUsd" | "processedCostUsd" | "catalogCostPerPound">
 
 type Props = {
     totals?: Totals
@@ -41,6 +42,8 @@ export function TransformationSummary({ totals, isCalculating = false, isComplet
 
             {!isComplete && <p className="mb-4 text-sm text-ink-600">{t("rawMaterialTransformation.summary.incomplete")}</p>}
             {isComplete && hasError && <p className="mb-4 text-sm text-danger">{t("rawMaterialTransformation.summary.error")}</p>}
+
+            {totals && <TransformationQuantitySummary snapshot={totals.quantitySnapshot} />}
 
             <dl className="divide-y divide-line">
                 {rows.map(([label, amount]) => (

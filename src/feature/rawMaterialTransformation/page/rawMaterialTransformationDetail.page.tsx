@@ -19,6 +19,8 @@ import { buttonClassName } from "@/shared/utils/buttonClassName"
 import { Table, TableBody, TableContainer, TableHead, TableRow, Td, Th } from "@/shared/component/table.component"
 import { formatDateTime } from "@/shared/format/date"
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
+import { OperationSummary } from "@/feature/rawMaterialTransformation/component/operationSummary.component"
+import { TransformationHistory } from "@/feature/rawMaterialTransformation/component/transformationHistory.component"
 
 const CATEGORY_ICONS: Record<TransformationCostCategory, ReactNode> = {
     direct_labor: <HandCoins size={20} />,
@@ -151,7 +153,6 @@ export function RawMaterialTransformationDetailPage() {
 
     return (
         <PageContainer wide>
-            {/* Más angosto que wide (7xl): un formulario de dos columnas a todo el ancho se ve estirado. */}
             <div className="mx-auto max-w-5xl">
             <TransformationPageHeader
                 title={detail ? `${detail.unprocessedCode} → ${detail.processedCode}` : t("rawMaterialTransformation.title")}
@@ -176,6 +177,7 @@ export function RawMaterialTransformationDetailPage() {
             {detail && (
                 <div className="space-y-6">
                     <TraceabilityCard detail={detail} />
+                    {detail.operationSnapshot && <Card><h2 className="mb-4 text-lg font-semibold text-ink-900">{t("transformationOperation.title")}</h2><OperationSummary snapshot={detail.operationSnapshot} /></Card>}
                     <Card>
                         <dl className="grid gap-5 sm:grid-cols-3">
                             <Item label={t("rawMaterialTransformation.form.yieldPercentage")}>{detail.yieldPercentage}%</Item>
@@ -183,10 +185,11 @@ export function RawMaterialTransformationDetailPage() {
                             <Item label={t("common.updatedAt")}>{formatDateTime(detail.updatedAt, i18n.language)}</Item>
                         </dl>
                     </Card>
-                    {TRANSFORMATION_COST_CATEGORIES.map((category) => <CostsCard key={category} detail={detail} category={category} />)}
+                    {TRANSFORMATION_COST_CATEGORIES.filter(category => category !== "direct_labor" || !detail.operationSnapshot).map((category) => <CostsCard key={category} detail={detail} category={category} />)}
                     <TransformationSummary
                         totals={{ ...detail, catalogCostPerPound: detail.catalogCostPerPound ?? 0 }}
                     />
+                    <TransformationHistory transformationId={detail.id} />
                 </div>
             )}
             </div>

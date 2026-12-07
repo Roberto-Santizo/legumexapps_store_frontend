@@ -1,6 +1,6 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { responseSubCategorySchema } from "@/feature/category/schema/subCategory.schema"
 import type { CreateSubCategoryInput, UpdateSubCategoryInput } from "@/feature/category/schema/subCategory.schema"
 

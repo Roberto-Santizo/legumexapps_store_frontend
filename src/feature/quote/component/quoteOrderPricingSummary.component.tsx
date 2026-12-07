@@ -1,13 +1,14 @@
 import { useTranslation } from "react-i18next"
 import type { QuoteOrderPricing } from "@/feature/quote/schema/quoteOrderReview.schema"
 import { formatCurrency, formatUnitAmount } from "@/shared/format/currency"
+import { numberLocale } from "@/shared/format/number"
 
 // Totales del pedido con su ganancia por libra (calculados por el backend): libras netas, costo,
 // ganancia y precio final.
 export function QuoteOrderPricingSummary({ pricing }: Readonly<{ pricing: QuoteOrderPricing }>) {
     const { t, i18n } = useTranslation()
     const rows = [
-        { label: t("quote.profit.netPoundsTotal"), value: pricing.netPounds.toLocaleString(i18n.language, { maximumFractionDigits: 2 }) },
+        { label: t("quote.profit.netPoundsTotal"), value: pricing.netPounds.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 2 }) },
         { label: t("quote.profit.totalCost"), value: formatCurrency(pricing.totalCost) },
         { label: t("quote.profit.perPound", { amount: formatUnitAmount(pricing.profitPerPound) }), value: formatCurrency(pricing.profitTotal) },
     ]

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { AlertTriangle, Plus, Trash2 } from "lucide-react"
-import type { PalletKitMaterial } from "../schema/palletKit.schema"
+import type { PalletKitMaterial, PalletRules } from "../schema/palletKit.schema"
 import { Card } from "@/shared/component/card.component"
 import { Select } from "@/shared/component/select.component"
 import { Button } from "@/shared/component/button.component"
@@ -13,13 +13,18 @@ type Props = {
     candidates: PalletKitMaterial[]
     canEdit: boolean
     automaticPallet?: boolean
+    // Solo Tarima: para mostrar en cada tarima si es la predeterminada o a qué clientes aplica.
+    palletRules?: PalletRules
     busy: boolean
     onAdd: (packagingId: number) => void
     onRemove: (material: PalletKitMaterial) => void
 }
 
+// Consumo fijo por pallet del kit (mismo que el backend): el stretch se cuesta por metro.
+const KIT_QUANTITY_PER_PALLET: Record<PalletKitMaterial["materialType"], number> = { TARIMA: 1, ESQUINERO: 4, STRETCH: 93.3 }
+
 // One kit type: its fixed quantity per pallet and its materials (several = the representative chooses one).
-export function PalletKitTypeCard({ type, materials, candidates, canEdit, busy, onAdd, onRemove, automaticPallet }: Readonly<Props>) {
+export function PalletKitTypeCard({ type, materials, candidates, canEdit, busy, onAdd, onRemove, automaticPallet, palletRules }: Readonly<Props>) {
     const { t } = useTranslation()
     const [selected, setSelected] = useState("")
     return <Card className={materials.length ? "" : "border-warning-border bg-warning-bg"}>
@@ -32,7 +37,11 @@ export function PalletKitTypeCard({ type, materials, candidates, canEdit, busy, 
             {materials.map(material => <li key={material.id} className="flex items-center justify-between gap-3 rounded-xl bg-canvas p-3 text-sm">
                 <span className="min-w-0">
                     <span className="block break-words font-medium text-ink-900">{material.displayName}</span>
-                    <span className="block text-ink-600">{material.code} · {formatCurrency(material.unitCost)}</span>
+                    <span className="block text-ink-600">{material.code} · {formatCurrency(material.unitCost)}{type === "STRETCH" ? ` ${t("palletKit.perMeter")}` : ""}</span>
+                    <span className="block text-xs text-ink-600">{t("palletKit.perPallet", { value: formatCurrency(Number(material.unitCost) * KIT_QUANTITY_PER_PALLET[type]) })}</span>
+                    {palletRules && palletRules.defaultPackagingId === material.id && <span className="mt-1 block text-xs font-medium text-success">{t("palletKit.rules.usedByDefault")}</span>}
+                    {palletRules && palletRules.overrides.some(row => row.packagingId === material.id) && <span className="mt-1 block text-xs font-medium text-focus">
+                        {t("palletKit.rules.usedBy", { clients: palletRules.overrides.filter(row => row.packagingId === material.id).map(row => row.clientName ?? `#${row.clientId}`).join(", ") })}</span>}
                 </span>
                 {canEdit && <button type="button" disabled={busy} aria-label={t("palletKit.remove", { name: material.displayName })} onClick={() => onRemove(material)}
                     className="flex size-11 shrink-0 items-center justify-center rounded-control text-danger transition-colors hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-40"><Trash2 size={18} aria-hidden="true" /></button>}

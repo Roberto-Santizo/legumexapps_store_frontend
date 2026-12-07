@@ -6,9 +6,9 @@ Font.registerHyphenationCallback((word) => [word])
 
 // Mismos tokens de marca que src/index.css (@theme) -- react-pdf no puede leer variables CSS,
 // así que se repiten acá como constantes. Si la paleta cambia allá, hay que replicarlo acá.
-export const BRAND_900 = "#044e27"
+const BRAND_900 = "#044e27"
 export const BRAND_700 = "#0a6b38"
-export const BRAND_500 = "#6eac19"
+const BRAND_500 = "#6eac19"
 const MINT = "#eef5ec"
 const MINT_STRONG = "#d6e8d0"
 const INK_900 = "#1a2b22"
@@ -21,9 +21,6 @@ const CORAL = "#e3a189"
 const DANGER_FG = "#b3261e"
 const DANGER_BG = "#fcefeb"
 const DANGER_BD = "#eac5be"
-
-// Alias conservado para quotePdfPackaging.component.tsx (trazo de los íconos).
-export const VERDE_PROFUNDO = BRAND_700
 
 export const quotePdfStyles = StyleSheet.create({
     page: {
@@ -42,9 +39,6 @@ export const quotePdfStyles = StyleSheet.create({
     topBandLeaf: { flex: 3, backgroundColor: BRAND_500 },
     topBandWarm: { flex: 1, backgroundColor: CORAL },
 
-    // ===============================
-    // Encabezado
-    // ===============================
     headerRow: {
         flexDirection: "row",
         alignItems: "center",
@@ -73,9 +67,6 @@ export const quotePdfStyles = StyleSheet.create({
         color: BRAND_900,
     },
 
-    // ===============================
-    // Datos generales (cliente / fechas)
-    // ===============================
     infoBox: {
         flexDirection: "row",
         backgroundColor: MINT,
@@ -126,9 +117,6 @@ export const quotePdfStyles = StyleSheet.create({
         color: BRAND_900,
     },
 
-    // ===============================
-    // Línea cotizada (una por producto)
-    // ===============================
     lineCard: {
         borderWidth: 1,
         borderColor: LINE,
@@ -349,9 +337,6 @@ export const quotePdfStyles = StyleSheet.create({
         height: 12,
     },
 
-    // ===============================
-    // Total del pedido
-    // ===============================
     orderTotalRow: {
         flexDirection: "row",
         alignItems: "center",
@@ -376,9 +361,7 @@ export const quotePdfStyles = StyleSheet.create({
         color: SURFACE,
     },
 
-    // ===============================
     // Aviso "cotización de referencia" (solo cliente)
-    // ===============================
     disclaimerBox: {
         borderWidth: 0.75,
         borderColor: DANGER_BD,
@@ -397,9 +380,7 @@ export const quotePdfStyles = StyleSheet.create({
         color: DANGER_FG,
     },
 
-    // ===============================
     // Restricciones
-    // ===============================
     restrictionsBox: {
         borderLeftWidth: 3,
         borderLeftColor: BRAND_500,
@@ -422,9 +403,7 @@ export const quotePdfStyles = StyleSheet.create({
         color: INK_600,
     },
 
-    // ===============================
     // Pie de página (fijo en cada página)
-    // ===============================
     footer: {
         position: "absolute",
         left: 34,

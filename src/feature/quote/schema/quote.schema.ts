@@ -1,6 +1,8 @@
 import { z } from "zod"
+import { DELIVERY_TERMS } from "@/feature/product/constant/deliveryTerm.constant"
 import { responseDestinationSchema } from "@/feature/destination/schema/destination.schema"
 import { approvedQuoteProfitSchema } from "@/feature/quote/schema/quoteOrderReview.schema"
+import { FULFILLMENT_ROUTES } from "@/feature/product/constant/fulfillmentRoute.constant"
 
 // Grupos de opciones: `id` es el id de la FILA del join
 // (ProductVariantUnitMaterial/IntermediateMaterial/PalletMaterial), el mismo que
@@ -23,6 +25,7 @@ const quotableMaterialOptionGroupSchema = z.object({
 })
 
 const quotableVariantSchema = z.object({
+    defaultDeliveryTerm: z.enum(DELIVERY_TERMS).catch("exw"),
     id: z.number().int(),
     boxesPerPallet: z.number().int(),
     bagsPerBox: z.number().int(),
@@ -65,7 +68,7 @@ export const quotableProductSchema = z.object({
     variants: z.array(quotableVariantSchema),
 })
 
-export const quoteDestinationSchema = responseDestinationSchema
+const quoteDestinationSchema = responseDestinationSchema
 
 export const calculateQuoteSchema = z.object({
     productVariantId: z.number().int().positive(),
@@ -79,11 +82,12 @@ export const calculateQuoteSchema = z.object({
     selectedPalletMaterialIds: z.array(z.number().int().positive()).max(50).optional(),
     // Pallet kit type with several materials (e.g. corner board type): which one, never the quantity.
     palletKitSelections: z.array(z.object({ type: z.enum(["TARIMA", "ESQUINERO", "STRETCH"]), packagingId: z.number().int().positive() })).max(3).optional(),
+    deliveryTerm: z.enum(DELIVERY_TERMS).optional(),
 })
 
 // Solo el wizard del representante: draftKey identifica el intento de cotización en curso para el
 // seguimiento de cotizaciones sin finalizar. El cotizador del admin nunca lo manda.
-const salespersonQuoteSchema = calculateQuoteSchema.extend({
+const salespersonQuoteSchema = calculateQuoteSchema.omit({ deliveryTerm: true }).extend({
     draftKey: z.string().uuid().optional(),
     order: z.object({ id: z.string().uuid(), clientName: z.string().trim().min(1).max(150), clientId: z.number().int().positive().nullable().optional() }).optional(),
 })
@@ -170,7 +174,14 @@ const intermediateMaterialLineSchema = intermediateMaterialQuantitySchema.extend
     lineTotal: z.number(),
 })
 
+const processingCostClassificationShape = {
+    code: z.string().nullable().optional(),
+    // No fallback: old saved quotes must stay unclassified.
+    costType: z.enum(["manufacturing", "distribution", "sales", "other"]).nullable().optional(),
+}
+
 const processingCostLineSchema = z.object({
+    ...processingCostClassificationShape,
     processingCostId: z.number().int(),
     displayName: z.string(),
     value: z.number(),
@@ -178,7 +189,36 @@ const processingCostLineSchema = z.object({
     lineTotal: z.number(),
 })
 
+// Forma de surtido usada y la mano de obra de reempaque (solo si salió desde bodega; incluida en
+// processingCostTotal). Opcionales: las cotizaciones anteriores no las tienen y se leen como PCT.
+const fulfillmentLineSchema = z.object({
+    route: z.enum(FULFILLMENT_ROUTES),
+    source: z.enum(["sku", "quote", "imported", "automatic"]).catch("sku"),
+    hasImportedRawMaterial: z.boolean().catch(false),
+})
+
+const repackingLineSchema = z.object({
+    templateCode: z.string(),
+    templateName: z.string(),
+    presentationId: z.number().int().nullable(),
+    isProvisional: z.boolean(),
+    hourlyCostGtq: z.number(),
+    capacityLbPerHour: z.number(),
+    gtqPerUsd: z.number(),
+    value: z.number(),
+    totalWeightPounds: z.number(),
+    lineTotal: z.number(),
+})
+
+const perPalletCostLineSchema = z.object({
+    ...processingCostClassificationShape,
+    processingCostId: z.number().int(), displayName: z.string(), currency: z.enum(["USD", "GTQ"]),
+    valueGtq: z.number().optional(), gtqPerUsd: z.number().optional(), rateDate: z.string().optional(),
+    value: z.number(), pallets: z.number(), lineTotal: z.number(),
+})
+
 const percentageCostLineSchema = z.object({
+    ...processingCostClassificationShape,
     processingCostId: z.number().int(),
     displayName: z.string(),
     value: z.number(),
@@ -216,6 +256,8 @@ const adjustmentLineSchema = z.object({
 })
 
 const representativeBreakdownSchema = z.object({
+    // Missing on old snapshots: never infer EXW when reading history.
+    deliveryTerm: z.enum(DELIVERY_TERMS).optional(),
     order: z.object({ id: z.string().uuid(), clientName: z.string(), clientId: z.number().int().positive().nullable().optional() }).optional(),
     production: z.object({ productId: z.number().int().optional(), skuCode: z.string().optional(), kind: z.enum(["fixed", "customizable"]).optional(), boxesPerPallet: z.number(), bagsPerBox: z.number(), netWeightGrams: z.number().nullable() }).optional(),
     rawMaterials: z.array(rawMaterialQuantitySchema),
@@ -261,6 +303,7 @@ export const quoteLineSchema = representativeQuoteLineSchema.extend({
     intermediatePackagingCost: z.coerce.number(),
     // Opcional: no existe en cotizaciones guardadas antes de este campo.
     processingCostTotal: z.coerce.number().optional(),
+    palletCostTotal: z.coerce.number().nullable().optional(),
     palletMaterialCost: z.coerce.number(),
     // Opcional: no existe en cotizaciones guardadas antes de este campo.
     percentageCostTotal: z.coerce.number().optional(),
@@ -275,6 +318,9 @@ export const quoteLineSchema = representativeQuoteLineSchema.extend({
         intermediateMaterials: z.array(intermediateMaterialLineSchema).optional(),
         // Opcional: no existe en cotizaciones guardadas antes de este campo.
         processingCosts: z.array(processingCostLineSchema).optional(),
+        palletCosts: z.array(perPalletCostLineSchema).optional(),
+        fulfillment: fulfillmentLineSchema.optional(),
+        repacking: repackingLineSchema.nullable().optional(),
         palletMaterials: z.array(palletMaterialLineSchema),
         // Opcional: no existe en cotizaciones guardadas antes de este campo.
         percentageCosts: z.array(percentageCostLineSchema).optional(),

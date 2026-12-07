@@ -1,6 +1,6 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
 import {
     adminCustomQuoteDetailSchema,
     adminCustomQuoteListItemSchema,

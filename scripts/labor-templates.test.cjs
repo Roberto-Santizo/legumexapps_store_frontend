@@ -36,6 +36,49 @@ const line = { code: "1LNDTA", displayName: "LINEA DIRECTA IQF 1 AM V2 (26 R)", 
 const reference = { plantName: line.plantName, lines: [line], settings: { daysPerYear: 366, weeklyHours: 44, benefits }, example: { code: "T-LD1-REC", displayName: "Ejemplo Excel", lineCode: line.code, positions, expectedHourlyCostGtq: 994.7147241737043 } }
 const form = loader()("src/feature/rawMaterialTransformation/util/laborTemplateForm.ts")
 const schemas = loader()("src/feature/rawMaterialTransformation/schema/laborTemplate.schema.ts")
+const equipment = loader()("src/feature/rawMaterialTransformation/util/templateEquipment.ts")
+
+test("equipment payloads preserve explicit zeroes and clear empty optional sections", () => {
+    for (const value of [undefined, null, {}]) {
+        assert.equal(equipment.energyPayload(value), null)
+        assert.equal(equipment.depreciationPayload(value), null)
+    }
+    const energy = { powerKw: 100, energyRateGtqPerKwh: 0 }
+    const depreciation = { category: "machinery_vehicles", assetCostGtq: 500000, residualValueGtq: 0, annualRatePercent: 20, hoursPerYear: 4000 }
+    assert.deepEqual(equipment.energyPayload(energy), energy)
+    assert.deepEqual(equipment.depreciationPayload(depreciation), depreciation)
+    assert.deepEqual(equipment.depreciationHourly(depreciation), { annual: 100000, hourly: 25 })
+    assert.equal(equipment.depreciationHourly({ ...depreciation, hoursPerYear: 0 }), null)
+    assert.equal(equipment.depreciationHourly({ ...depreciation, assetCostGtq: Number.NaN }), null)
+})
+
+test("equipment saves without positions while labor preview still requires an included position", () => {
+    const initial = { ...form.initialLaborTemplate(reference, undefined, true), changeReason: "Synthetic equipment", resourceType: "equipment", positions: [],
+        energy: { powerKw: 100, energyRateGtqPerKwh: 0 }, depreciation: { category: "machinery_vehicles", assetCostGtq: 1000, residualValueGtq: 0, annualRatePercent: 30, hoursPerYear: 4000 } }
+    assert.equal(schemas.laborTemplateFormSchema.safeParse(initial).success, true)
+    assert.equal(form.laborPreviewPayload(initial), null)
+    assert.equal(schemas.laborTemplateFormSchema.safeParse({ ...initial, positions: [positions[0]] }).success, false)
+    assert.equal(schemas.laborTemplateFormSchema.safeParse({ ...initial, resourceType: "labor" }).success, false)
+    assert.equal(schemas.laborTemplateFormSchema.safeParse({ ...initial, depreciation: { ...initial.depreciation, residualValueGtq: 1001 } }).success, false)
+})
+
+test("saving equipment sends raw inputs and never sends calculated hourly estimates", async () => {
+    let request
+    const api = loader({
+        "@/shared/api/api": { __esModule: true, default: { post: async (url, body) => { request = { url, body }; return { data: {} } } } },
+        "@/shared/api/handleApiError": { handleApiError() {} },
+    })("src/feature/rawMaterialTransformation/api/laborTemplate.api.ts")
+    const values = { ...form.initialLaborTemplate(reference), resourceType: "equipment", positions: [],
+        energy: { powerKw: 100, energyRateGtqPerKwh: 0 }, depreciation: { category: "machinery_vehicles", assetCostGtq: 1000, residualValueGtq: 0, annualRatePercent: 20, hoursPerYear: 4000 } }
+    await api.saveLaborTemplateAPI(values)
+    assert.equal(request.url, "/labor-templates")
+    assert.deepEqual(request.body.energy, values.energy)
+    assert.deepEqual(request.body.depreciation, values.depreciation)
+    assert.equal("hourlyCostGtq" in request.body, false)
+    await api.saveLaborTemplateAPI({ ...values, energy: {}, depreciation: {} })
+    assert.equal(request.body.energy, null)
+    assert.equal(request.body.depreciation, null)
+})
 
 test("catalog positions start without invented salaries or bonuses; Excel example remains separate", () => {
     const initial = form.initialLaborTemplate(reference, line)
@@ -128,7 +171,7 @@ test("a new year refreshes the preview even when both years have 365 days", () =
 test("saving requires identity, reason, valid date and unique positions, with explicit expected revision", () => {
     const value = { ...form.initialLaborTemplate(reference, undefined, true), changeReason: "Excel reference" }
     assert.ok(schemas.laborTemplateFormSchema.safeParse(value).success)
-    for (const patch of [{ code: "" }, { lineCode: "" }, { changeReason: "" }, { effectiveFrom: "2026-02-30" }, { expectedVersion: -1 }]) {
+    for (const patch of [{ code: "" }, { shift: "" }, { shift: undefined }, { changeReason: "" }, { effectiveFrom: "2026-02-30" }, { expectedVersion: -1 }]) {
         assert.equal(schemas.laborTemplateFormSchema.safeParse({ ...value, ...patch }).success, false)
     }
     assert.equal(schemas.laborLineSchema.safeParse({ ...line, positions: [...line.positions, line.positions[0]] }).success, false)
@@ -178,7 +221,7 @@ test("benefit detail keeps ordered columns, readable rates, saved totals and act
         const rows = html.match(/<tbody>(.*?)<\/tbody>/s)[1].match(/<tr\b.*?<\/tr>/gs)
         assert.equal(rows.length, 2)
         assert.match(rows[0], /BONO14/)
-        assert.ok(rows[0].includes(`${(100 / 12).toLocaleString(lang, { maximumFractionDigits: 4 })}%</td>`))
+        assert.ok(rows[0].includes(`${(100 / 12).toLocaleString(lang === "en" || String(lang).startsWith("en") ? "en-US" : "es-GT", { maximumFractionDigits: 4 })}%</td>`))
         assert.ok(rows[0].includes(i18n.t("laborTemplate.salaryBonusBasis")))
         assert.ok(rows[0].includes(i18n.t("laborTemplate.includedCount", { count: 1 })))
         assert.ok(rows[1].includes(i18n.t("laborTemplate.includedCount", { count: 0 })))

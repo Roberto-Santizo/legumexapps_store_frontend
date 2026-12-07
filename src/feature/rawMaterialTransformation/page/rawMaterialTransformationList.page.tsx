@@ -24,11 +24,14 @@ export function RawMaterialTransformationListPage() {
                     <h1 className="text-2xl font-semibold text-ink-900">{t("rawMaterialTransformation.list.title")}</h1>
                     <p className="mt-1 max-w-2xl text-sm text-ink-600">{t("rawMaterialTransformation.description")}</p>
                 </div>
+                <div className="flex flex-wrap gap-2">
+                {hasPermission("transformationSettings:view") && <Link to="/admin/production-parameters" className={buttonClassName("secondary")}>{t("transformationOperation.settingsTitle")}</Link>}
                 {hasPermission("rawMaterialTransformations:create") && (
                     <Link to="/admin/raw-material-transformations/create" className={buttonClassName("primary")}>
                         {t("rawMaterialTransformation.list.createLink")}
                     </Link>
                 )}
+                </div>
             </div>
             <PaginatedAdminTable<TransformationListItem>
                 queryKey={["rawMaterialTransformations", "paginated"]}

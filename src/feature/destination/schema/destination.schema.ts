@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { baseCatalogSchema } from "@/shared/schema/baseCatalog.schema"
+import { decimalInputSchema } from "@/shared/schema/costPrecision"
 
 // Países soportados por el cotizador: cada destino pertenece a uno solo, y el cliente filtra
 // por país antes de elegir destino (ver quoteCalculatorForm.component.tsx).
@@ -7,7 +8,8 @@ const destinationCountryEnum = z.enum(["GT", "US"])
 
 export const createDestinationSchema = z.object({
     displayName: z.string().trim().min(1).max(120),
-    baseCost: z.number().nonnegative(),
+    // Monto fijo en USD: la columna guarda 4 decimales; más se rechaza (mismo límite que el servidor).
+    baseCost: decimalInputSchema({ scale: 4, max: 999_999.9999 }),
     country: destinationCountryEnum,
 })
 

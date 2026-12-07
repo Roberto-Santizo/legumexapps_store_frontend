@@ -1,7 +1,7 @@
 import { z } from "zod"
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiListResponseSchema } from "@/shared/schema/apiResponse.schema"
 
 const responseSchema = apiListResponseSchema(z.object({ id: z.number().int(), name: z.string(), isActive: z.boolean() }))
 const mutationSchema = responseSchema.extend({ message: z.string() })

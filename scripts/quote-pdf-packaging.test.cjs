@@ -165,8 +165,8 @@ test("commercial PDF renders effective label quantities in both languages withou
         for (const language of ["es", "en"]) {
             await i18next.changeLanguage(language)
             const content = text(QuotePdfPackaging({ breakdown: line.breakdown }))
-            assert.ok(content.includes((9600).toLocaleString(language)))
-            assert.ok(content.includes((800).toLocaleString(language)))
+            assert.ok(content.includes((9600).toLocaleString(language === "en" || String(language).startsWith("en") ? "en-US" : "es-GT")))
+            assert.ok(content.includes((800).toLocaleString(language === "en" || String(language).startsWith("en") ? "en-US" : "es-GT")))
             assert.ok(content.includes("Individual label") && content.includes("Box label"))
             assert.ok(!content.includes("0.02") && !content.includes("0.05"))
             const buffer = await renderer.renderToBuffer(React.createElement(QuotePdfDocument, { lines: [line], clientName: "Label review", quoteDate: new Date("2026-11-09T12:00:00Z"), showCostBreakdown: false }))

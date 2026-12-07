@@ -1,7 +1,8 @@
+import { fitsScale } from "@/shared/schema/costPrecision"
 import { z } from "zod"
 
-export const packagingUnitCostSchema = z.number().nonnegative().max(999999.9999).multipleOf(0.000000000001)
-const volumeQuantitySchema = z.number().positive().max(99999999.99).multipleOf(0.01)
+export const packagingUnitCostSchema = z.number().nonnegative().max(999999.9999).multipleOf(0.000000000001).refine(value => fitsScale(value, 12), { message: "errors.zod.tooManyDigits" })
+const volumeQuantitySchema = z.number().positive().max(99999999.99).multipleOf(0.01).refine(value => fitsScale(value, 2), { message: "errors.zod.tooManyDigits" })
 export const DEFAULT_PACKAGING_VOLUME_LIMITS = { low: 5000, medium: 10000, high: 15000, fourth: 20000 } as const
 const LEGACY_MEDIUM_VOLUME_LIMIT = 25000
 

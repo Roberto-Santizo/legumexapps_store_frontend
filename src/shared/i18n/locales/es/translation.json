@@ -1,8 +1,194 @@
 {
+  "transformationOperation": {
+    "staffCount_one": "Personal: {{count}} persona",
+    "staffCount_other": "Personal: {{count}} personas",
+    "noStaff": "Personal: no aplica (equipo o energía)",
+    "noRouteForProduct": "Este origen y producto de salida no tienen una ruta de producción activa. Créala en Rutas de producción y vuelve aquí.",
+    "reloadRoute": "Actualizar desde la ruta",
+    "selectRoute": "Selecciona la ruta",
+    "routeLabel": "Ruta de producción",
+    "linesTitle": "Ruta y líneas de esta transformación",
+    "selectedLineCount_one": "{{count}} línea seleccionada",
+    "selectedLineCount_other": "{{count}} líneas seleccionadas",
+    "linesHint": "Las líneas salen de la ruta de producción del producto: se usan todas sus etapas, en orden. Para cambiar una línea o una plantilla, edita la ruta y usa «Actualizar desde la ruta».",
+    "completeLines": "Elige la ruta de producción del producto para calcular la mano de obra y la energía de sus etapas.",
+    "additionalLine": "Línea adicional",
+    "selectLine": "Selecciona una línea y su plantilla",
+    "addLine": "Agregar etapa",
+    "removeLine": "Quitar línea",
+    "removeLineNamed": "Quitar {{line}}",
+    "defaultLines": "Cargar etapas de la ruta",
+    "savedLine": "Valores guardados",
+    "unavailableLine": "Línea guardada no disponible en el catálogo actual",
+    "lineNeedsParameters": "Elige una plantilla configurada para este producto. No se asignan rendimientos ni conversiones de otro producto.",
+    "configureLineHint": "Los costos vienen de las plantillas. Si falta una línea o una alternativa de recorte, configura sus parámetros para este producto en el mantenimiento y actualiza las opciones.",
+    "refreshSelectedLines": "Cambiar o agregar líneas utilizará las versiones vigentes de sus plantillas, parámetros y tipo de cambio. El registro anterior se conserva hasta que guardes. ¿Continuar?",
+    "incompatibleLines": "Las líneas deben convertir al mismo producto y estado de salida. Revisa los parámetros seleccionados.",
+    "automaticLaborHint": "La mano de obra de recepción, lavado, recorte y proceso se calcula con las plantillas y los parámetros del producto. Aquí no necesitas ingresar sus costos.",
+    "laborParametersRequired": "Aplica los parámetros del producto para calcular la mano de obra y guardar la transformación.",
+    "legacyLaborNotice": "Este registro conserva costos de mano de obra anteriores. Para actualizarlo, aplica los parámetros del producto; se pedirá confirmar el reemplazo de esos importes por el cálculo con plantillas.",
+    "settingsTitle": "Rutas de producción",
+    "settingsHint": "Busca un producto y elige qué línea hace cada etapa y sus conversiones. Las lb/h se toman de Rendimientos por línea. La ruta se reutiliza al crear transformaciones.",
+    "productParameters": "Rutas por producto",
+    "tableProduct": "Producto",
+    "tableConfiguration": "Configuración",
+    "tableStages": "Etapas",
+    "findProduct": "Buscar producto o configuración",
+    "product": "Producto semielaborado / origen",
+    "status": "Estado",
+    "stageCount_one": "{{count}} etapa",
+    "stageCount_other": "{{count}} etapas",
+    "updateVariables": "Editar ruta",
+    "backToParameters": "Volver a rutas de producción",
+    "productDetails": "Ver o editar datos generales del producto",
+    "appliedParameters": "Ruta del producto seleccionado",
+    "consumeHint": "Se utilizan los valores guardados en Rutas de producción. Para cambiar la ruta del producto, abre ese mantenimiento.",
+    "chooseProductFirst": "Completa primero los códigos de materia prima de origen y producto de salida. Después se cargarán solo sus rutas compatibles.",
+    "productAlternative": "Alternativa de operación para este producto",
+    "useCurrentParameters": "Usar versión vigente",
+    "openSettings": "Abrir rutas de producción en otra pestaña",
+    "noProductParameters": "Este producto todavía no tiene una ruta de producción compatible.",
+    "createExternally": "Configurar este producto en otra pestaña",
+    "noProductsFound": "No se encontraron productos o configuraciones con esa búsqueda.",
+    "title": "Rendimientos y conversiones",
+    "description": "Configura las capacidades y conversiones por producto y etapa para reutilizarlas al transformar.",
+    "transformations": "Transformaciones",
+    "create": "Crear configuración",
+    "edit": "Editar configuración",
+    "manage": "Abrir mantenimiento",
+    "createHere": "Configurar sin salir de esta transformación",
+    "configuration": "Configuración de operación",
+    "configurationHint": "Estos valores se utilizarán en nuevas transformaciones. Los registros guardados conservan los valores que utilizaron.",
+    "useHint": "Carga la ruta habitual del producto. Ajusta únicamente las etapas que cambien para este caso.",
+    "conversionHint": "C (lbs procesado/h) = A (Rend. lb/H) × % Conversión. Si A se mide en materia prima, el % es el rendimiento de cada transformación; si A ya es producto terminado, es 100 %. Costo lb = B (Costo H. plantilla) ÷ C, convertido a USD con el tipo de cambio. Σ es la suma de todas las etapas.",
+    "displayName": "Nombre de la configuración",
+    "sourceCode": "Código de materia prima de origen",
+    "sourceName": "Nombre de materia prima de origen",
+    "source": "Fuente de la tasa",
+    "sourceFromCatalog": "Se elige de Materias primas de origen; el código y el nombre no se escriben a mano.",
+    "sourceMissing": "El código «{{code}}» no está en Materias primas de origen. Elige la materia prima del catálogo para guardar; si solo quieres retirar esta configuración, desmarca «Disponible para nuevas transformaciones».",
+    "createSource": "Crear materia prima de origen (se abre en otra pestaña)",
+    "targetCode": "Código del producto de salida",
+    "targetName": "Nombre del producto de salida",
+    "targetState": "Estado del producto de salida",
+    "inputState": "Estado producto",
+    "stage": "Etapa",
+    "template": "Plantilla",
+    "capacity": "Rend. lb/H (A)",
+    "conversion": "% Conversión",
+    "equivalent": "Lbs procesado (C)",
+    "hourlyCost": "Costo H. plantilla (B)",
+    "unitCost": "Costo lb (B/C, USD)",
+    "costPerPoundGtq": "Costo lb (B/C, Q)",
+    "stagePreview": "C = A × % = {{equivalent}} lb/h · B = Q {{hourly}}/h · Costo lb = B ÷ C = Q {{gtq}}",
+    "stagePreviewPending": "Elige la plantilla y escribe A y % para ver C y el costo por libra.",
+    "boardTitle": "Costo de mano de obra por etapa",
+    "conversionFromYield": "= Rendimiento de la transformación",
+    "conversionFull": "100 % (A ya está en {{state}})",
+    "conversionOwnHint": "Estado intermedio: % Conversión = libras finales ÷ libras contadas en A.",
+    "previewYield": "Rendimiento para la vista previa (%)",
+    "previewYieldHint": "Solo para ver el cálculo aquí; no se guarda. Cada transformación usa su propio rendimiento.",
+    "yieldShort": "rendimiento",
+    "conversionYieldLabel": "{{value}} % (rendimiento)",
+    "boardTotal": "Σ Costo por libra (mano de obra + energía)",
+    "boardHint": "Vista previa con el tipo de cambio vigente: Q {{rate}} por USD ({{source}}). El costo definitivo se calcula al usar esta configuración en una transformación.",
+    "boardNoRate": "Falta el tipo de cambio: el costo se muestra solo en quetzales. Configúralo en Tipo de cambio compartido.",
+    "templateSearch": "Escribe código o nombre de la plantilla",
+    "templateNotFound": "No hay plantillas con ese texto",
+    "revision": "Versión {{value}}",
+    "removeStage": "Quitar etapa",
+    "addStage": "Agregar {{stage}}",
+    "activeConfiguration": "Disponible para nuevas transformaciones",
+    "validation": "Completa los datos obligatorios. Usa una capacidad positiva y una conversión mayor que 0 y hasta 100%.",
+    "search": "Buscar por configuración, código o producto",
+    "empty": "Todavía no hay configuraciones de operación.",
+    "optionsPermission": "Se requiere acceso de consulta a Transformación para seleccionar sus plantillas operativas.",
+    "rateTitle": "Tipo de cambio compartido",
+    "rateHint": "Cantidad de quetzales por 1 dólar. Se usa para convertir el costo de las plantillas a USD; los cálculos guardados conservan su tasa.",
+    "gtqPerUsd": "GTQ por 1 USD",
+    "rateDate": "Fecha de la tasa",
+    "saveRate": "Guardar tipo de cambio",
+    "rateSaved": "Tipo de cambio guardado.",
+    "rateRange": "El tipo de cambio debe estar entre 7 y 9 quetzales por dólar. Revisa que no sea un error de tecleo (por ejemplo 78 en lugar de 7.8).",
+    "rateDecimals": "Usa como máximo 6 decimales.",
+    "rateLargeChangeTitle": "¿Confirmas el cambio del tipo de cambio?",
+    "rateLargeChangeMessage": "La tasa pasa de {{previous}} a {{next}} ({{percent}} %), más del {{threshold}} %. Todos los costos en quetzales cambiarán en la misma proporción. Confirma solo si el dato es correcto.",
+    "rateLargeChangeConfirm": "Sí, guardar la tasa",
+    "missingRate": "Falta configurar el tipo de cambio, fecha y fuente en Rutas de producción → Tipo de cambio compartido.",
+    "normalizedTo": "Todas las conversiones se expresan en libras del producto de salida: {{state}}.",
+    "apply": "Cargar parámetros",
+    "updateParameters": "Actualizar parámetros",
+    "adjust": "Ajustar solo esta transformación",
+    "adjustHint": "Cambia únicamente los valores que difieran para este caso. La configuración base y las otras etapas conservan sus valores.",
+    "restore": "Restaurar valores base",
+    "baseValues": "Base: A {{capacity}} lb/h · {{conversion}}%",
+    "frozenHint": "Se conservan las plantillas y la tasa del cálculo guardado. Actualizar parámetros carga las referencias vigentes y requiere volver a guardar.",
+    "savedParameters": "Parámetros guardados",
+    "noMatch": "No hay configuraciones activas para estos códigos de origen y salida. Puedes crear una aquí si tienes permiso.",
+    "replaceManualLabor": "Al cargar las plantillas se reemplazarán los conceptos manuales de mano de obra de esta transformación para evitar cargos duplicados. ¿Continuar?",
+    "replaceParameters": "Se reemplazarán los parámetros y ajustes de esta transformación con la configuración vigente. Podrás revisar el cálculo antes de guardar. ¿Continuar?",
+    "unavailableTemplate": "Plantilla {{id}} no disponible",
+    "unavailableConfiguration": "La configuración tiene una plantilla no disponible o falta el tipo de cambio. Revisa el mantenimiento.",
+    "identityChanged": "Los códigos cambiaron. Carga una configuración compatible antes de guardar.",
+    "calculating": "Calculando los costos de las etapas…",
+    "previousParameters": "Parámetros del cálculo anterior",
+    "stages": {
+      "reception": "Recepción de materia prima",
+      "washing": "Lavado",
+      "trimming": "Recorte",
+      "processing": "Proceso",
+      "freezing": "Túnel (congelado)"
+    },
+    "states": {
+      "raw_material": "Materia prima",
+      "washed": "Lavado",
+      "trimmed": "Recortado",
+      "frozen": "Congelado",
+      "semi_processed": "Semielaborado"
+    },
+    "energyHourly": "+ energía: {{kw}} kW × Q {{rate}}/kWh = Q {{value}}/h",
+    "energyUnitCost": "+ energía $ {{usd}} (Q {{gtq}}/lb, en Otros)",
+    "depreciationHourly": "+ depreciación: Q {{value}}/h",
+    "depreciationUnitCost": "+ depreciación $ {{usd}} (Q {{gtq}}/lb, en Otros)",
+    "missingRouteStages_one": "Falta {{count}} etapa de la ruta: {{stages}}. Sin ella el costo sale incompleto; usa «Cargar etapas de la ruta».",
+    "missingRouteStages_other": "Faltan {{count}} etapas de la ruta: {{stages}}. Sin ellas el costo sale incompleto; usa «Cargar etapas de la ruta».",
+    "previewYieldFromSource": "Tomado de la recuperación de la materia prima de origen ({{value}} %). Puedes escribir otro solo para la vista previa; no se guarda.",
+    "hourlyBreakdown": "Mano de obra Q {{labor}} + energía/equipo Q {{equipment}}",
+    "stickyTotal": "Σ Costo por libra",
+    "stagesLabel": "Etapas de la ruta",
+    "sourceMaterial": "Materia prima de origen",
+    "existingRoutes": "Ya hay rutas activas con este origen y esta salida: {{names}}. Revisa si necesitas otra ruta o cambia el origen o la salida antes de guardar.",
+    "routeCheckFailed": "No se pudo comprobar si ya hay rutas con este origen y esta salida.",
+    "output": {
+      "title": "Materia prima procesada (resultado de la ruta)",
+      "hint": "Al guardar se crea {{code}} en Materias primas, con el código y el nombre del producto de salida de arriba y el costo de esta ruta. No hace falta abrir Transformación de MP.",
+      "hintExisting": "{{code}} ya existe: al guardar se actualiza su costo con esta ruta (sus datos y conceptos se cargaron de su transformación).",
+      "sourceInfo": "Origen {{code}}: costo {{cost}} por lb · recuperación {{recovery}} %. Se toman del catálogo; no se capturan aquí.",
+      "editSource": "Editar en Materias primas de origen",
+      "quantityHint": "Opcional: solo estima horas y costo total; no cambia el costo por libra.",
+      "linkExisting": "{{code}} ya existe en Materias primas sin transformación: vincularla para que su costo lo calcule esta ruta",
+      "otherCosts_one": "Otros costos (opcional) · {{count}} concepto",
+      "otherCosts_other": "Otros costos (opcional) · {{count}} conceptos",
+      "result": "Costo procesado {{cost}} por lb · costo de catálogo {{catalog}}",
+      "change": "Costo de catálogo actual {{from}} → nuevo {{to}}",
+      "incomplete": "Completa la ruta (origen, salida y cada etapa con su rendimiento) para calcular el costo.",
+      "incompleteOutput": "Completa los datos marcados de la materia prima procesada (tipo de materia prima, flete y el nombre de cada concepto) para calcular el costo.",
+      "lastResult": "Último cálculo: {{cost}} por lb",
+      "removeZero_one": "Quitar {{count}} concepto en $0",
+      "removeZero_other": "Quitar {{count}} conceptos en $0",
+      "removeZeroHint": "Un concepto en $0 no cambia el costo; quítalo si ya no aplica.",
+      "stickyLabel": "Costo MP procesada:",
+      "save": "Guardar ruta y actualizar costo",
+      "saveRouteOnly": "Guardar solo la ruta",
+      "confirmTitle": "Actualizar costo",
+      "confirmMessage": "{{code}} pasará de {{from}} a {{to}} por lb y se recalcularán los productos que la usan. ¿Continuar?",
+      "fromRouteHint": "También puedes guardar la materia prima procesada y su costo directo desde la ruta (Rutas de producción)."
+    }
+  },
   "laborImport": {
     "title": "Carga masiva de plantillas · RR. HH.",
     "subtitle": "Completar salario y bono → subir Excel → confirmar",
-    "description": "Una sola hoja con No. posición, plantilla y puesto precargados. RR. HH. solo completa Salario Mensual y Bono Decreto en las dos columnas amarillas. El sistema calcula las prestaciones y los costos con los porcentajes y la jornada de la configuración base del módulo.",
+    "description": "Una hoja con Línea, Turno, Plantilla, No. posición, Puesto, Salario Mensual y Bono Decreto. El formato trae dos líneas de ejemplo: bórralas o reemplázalas por las tuyas. Si el código de línea no existe, se crea la línea nueva con sus puestos. El sistema calcula prestaciones y costos con la configuración base del módulo.",
     "download": "Descargar plantilla para RR. HH.",
     "validate": "Validar archivo",
     "validating": "Validando…",
@@ -10,15 +196,16 @@
     "importing": "Importando…",
     "fileError": "Selecciona un archivo .xlsx de hasta 5 MiB que no esté vacío.",
     "previewTitle": "Revisión de plantillas y costos calculados",
-    "confirmHelp": "Se crean las líneas que tengan sus salarios y bonos completos. Las líneas totalmente vacías quedan pendientes. Revisa los costos y confirma; una fila inválida cancela toda la carga. Los códigos existentes se actualizan desde Editar plantilla.",
+    "confirmHelp": "Se crean las plantillas (y las líneas nuevas) que tengan salarios y bonos completos. Las líneas totalmente vacías quedan pendientes. Revisa los costos y confirma; una fila inválida cancela toda la carga. Las plantillas que ya existen se actualizan desde Editar plantilla.",
     "instructions": {
-      "salaries": "Completa únicamente Salario Mensual y Bono Decreto, en quetzales con hasta dos decimales. Escribe 0 cuando un importe no aplique; no sumes prestaciones ni bono dentro del salario.",
-      "completeLines": "Completa todas las posiciones de la línea que vas a cargar. Puedes dejar otras líneas totalmente vacías para después. Conserva No. posición, plantilla y puesto.",
-      "review": "Sube el Excel, valida los importes y confirma los costos calculados. No tienes que ingresar porcentajes, jornadas, fechas, fórmulas ni selecciones de SI/NO. Las prestaciones se calculan con la precisión de la configuración del módulo."
+      "salaries": "Completa Salario Mensual y Bono Decreto en quetzales con hasta dos decimales. Escribe 0 cuando un importe no aplique; no sumes prestaciones ni bono dentro del salario.",
+      "completeLines": "Una fila por posición. Escribe el código de la línea, el turno (AM o PM), el nombre de la plantilla (igual en todas las filas de la línea), el código de posición y el puesto. Para una línea nueva usa un código que no exista; el turno es obligatorio.",
+      "review": "Sube el Excel, valida y confirma los costos calculados. No tienes que ingresar porcentajes, jornadas ni fechas: las prestaciones se calculan con la precisión de la configuración del módulo."
     },
     "stats": {
       "selected": "Plantillas con datos",
       "templates": "Listas para crear",
+      "newLines": "Líneas nuevas",
       "positions": "Posiciones registradas",
       "includedPositions": "Posiciones incluidas",
       "errors": "Errores"
@@ -30,7 +217,8 @@
       "includedPositions": "Incluidas",
       "monthly": "Total mensual (GTQ)",
       "hourly": "Costo por hora (GTQ)"
-    }
+    },
+    "newLine": "Nueva"
   },
   "laborTemplate": {
     "currentYearDays": "{{year}} · {{days}} días · Automático",
@@ -47,6 +235,7 @@
     "line": "Línea y turno",
     "plant": "Planta",
     "shift": "Turno",
+    "shiftHelp": "Turno en que trabaja este personal o equipo. Los puestos se escriben en la tabla de abajo.",
     "status": "Estado",
     "active": "Activa",
     "inactive": "Inactiva",
@@ -129,9 +318,6 @@
     "openExample": "Abrir ejemplo Excel · 43 posiciones",
     "search": "Buscar plantilla por código o nombre",
     "empty": "Todavía no hay plantillas guardadas. Crea una desde una línea o abre el ejemplo Excel.",
-    "loadPositions": "Cargar posiciones de la línea",
-    "replaceTitle": "Reemplazar posiciones",
-    "replaceHelp": "Se reemplazarán las filas actuales por las posiciones del catálogo. Los salarios y bonos quedarán vacíos para ingresarlos.",
     "linesTitle": "Líneas y posiciones · Tejar",
     "linesHelp": "Catálogo ordenado por nombre de línea y código de posición. Los turnos y códigos se conservan del archivo original. La cantidad registrada se cuenta de las filas, no del nombre de la línea.",
     "searchLines": "Buscar línea por código o nombre",
@@ -140,7 +326,73 @@
     "editLine": "Editar línea y posiciones",
     "saveLine": "Guardar línea",
     "useLine": "Crear plantilla con esta línea",
-    "lineEditHelp": "Estos son puestos de referencia, sin salarios. Editarlos no cambia las plantillas ya guardadas ni sus versiones anteriores."
+    "lineEditHelp": "Estos son puestos de referencia, sin salarios. Editarlos no cambia las plantillas ya guardadas ni sus versiones anteriores.",
+    "recalculationNotice_one": "Esta plantilla la usa {{count}} transformación. Al guardar una revisión nueva se recalculará automáticamente su costo y el del catálogo (solo cambia el costo por hora de esta plantilla). Las cotizaciones ya guardadas no cambian.",
+    "recalculationNotice_other": "Esta plantilla la usan {{count}} transformaciones. Al guardar una revisión nueva se recalcularán automáticamente sus costos y los del catálogo (solo cambia el costo por hora de esta plantilla). Las cotizaciones ya guardadas no cambian.",
+    "energyTitle": "Energía del equipo (opcional)",
+    "energyHelp": "Si esta cuadrilla opera un equipo que consume electricidad (p. ej. el túnel), captura los kW que consume por hora y la tarifa. Su costo por hora se reparte entre las lb/h del rendimiento de esta plantilla, así que sigue a las horas reales, y se suma en Otros, no en mano de obra. Deja ambos vacíos si no aplica.",
+    "energyPowerKw": "kW por hora",
+    "energyRate": "Tarifa (Q/kWh)",
+    "energyHourly": "Energía por hora (kW × tarifa)",
+    "energyListCost": "+ energía {{value}}/h",
+    "resourceType": "Tipo de recurso",
+    "resourceTypes": {
+      "labor": "Recurso humano",
+      "equipment": "Equipo",
+      "energy": "Recurso energético"
+    },
+    "resourceTypeHelpLabor": "Cuadrilla con puestos y sueldos (mano de obra directa).",
+    "resourceTypeHelpEquipment": "Máquina (p. ej. túnel): sin puestos; su costo es la energía y la depreciación. Elige la línea donde opera.",
+    "resourceTypeHelpEnergy": "Consumo eléctrico (p. ej. túnel): sin puestos ni turno; su costo es kW × tarifa (y depreciación si aplica).",
+    "depreciationTitle": "Depreciación del equipo (opcional)",
+    "depreciationCategoryRequired": "Elige una categoría del activo o borra los datos de depreciación.",
+    "depreciationFieldRequired": "Falta este dato: con una categoría elegida, la depreciación lleva los 5 campos.",
+    "depreciationResidualAboveCost": "El valor residual no puede ser mayor que el costo de adquisición.",
+    "depreciationHelp": "Línea recta: (costo de adquisición − valor residual) × tasa anual ÷ horas de operación al año. Se reparte entre las lb/h del rendimiento de esta plantilla y va a Otros (costo indirecto de fabricación). Deja todo vacío si no aplica.",
+    "depreciationNone": "No aplica",
+    "depreciationCategory": "Categoría del activo",
+    "depreciationCategories": {
+      "buildings": "Edificios y construcciones",
+      "plantations": "Plantaciones",
+      "installations_furniture": "Instalaciones no adheridas y mobiliario",
+      "machinery_vehicles": "Maquinaria y vehículos",
+      "computer_equipment": "Equipo de computación",
+      "tools": "Herramientas",
+      "breeding_livestock": "Reproductores",
+      "other_movables": "Otros bienes muebles"
+    },
+    "depreciationFiscalMax": "tope fiscal {{value}} %",
+    "depreciationAssetCost": "Costo de adquisición (Q)",
+    "depreciationResidual": "Valor residual (Q)",
+    "depreciationRate": "Tasa anual (%)",
+    "depreciationHours": "Horas de operación al año",
+    "depreciationHourly": "Depreciación por hora",
+    "depreciationAnnual": "{{value}} al año",
+    "depreciationAboveFiscal": "La tasa supera el tope fiscal de {{value}} % (Decreto 10-2012, art. 28). Es válida para costeo (vida útil técnica, NIIF), pero el exceso no es deducible del ISR; confírmalo con contabilidad.",
+    "depreciationListCost": "+ depreciación {{value}}/h",
+    "createLine": "Nueva línea y posiciones",
+    "lineCode": "Código de la línea",
+    "lineName": "Nombre de la línea",
+    "fullHourlyTitle": "Costo total por hora de la plantilla",
+    "fullHourlySum": "Mano de obra {{labor}} + Energía {{energy}} + Depreciación {{depreciation}} = {{total}} por hora",
+    "renameWarning": "Esta plantilla la usan {{routes}} ruta(s) de producción y {{capacities}} rendimiento(s). El nuevo código o nombre se verá en todos ellos (siguen siendo la misma plantilla).",
+    "bulkTitle": "Agregar varias posiciones",
+    "bulkFirstCode": "Código inicial",
+    "bulkCount": "Cantidad",
+    "bulkAdd": "Agregar posiciones",
+    "bulkPreview": "Se agregarán {{count}} posiciones: {{first}} a {{last}}.",
+    "bulkHelp": "Escribe el primer código con número al final (p. ej. 1LNDTA006), la cantidad y el puesto: los códigos siguientes se numeran solos.",
+    "repeatedCodes": "Códigos de posición repetidos en esta línea: {{codes}}. Corrígelos para guardar.",
+    "codesInOtherLines": "Estos códigos ya existen en otra línea: {{codes}}. Usa códigos propios para no confundir los puestos.",
+    "bulkCodesTaken": "{{count}} de esos códigos ya existen en: {{lines}}. Cambia el código inicial para no repetirlos.",
+    "createInNewTab": "+ Crear plantilla (pestaña nueva)",
+    "compactHourlySum": "MO {{labor}} + Energía {{energy}} + Depreciación {{depreciation}}",
+    "missingPayroll": "Completa sueldo y bonificación de todos los puestos",
+    "waitForCalculation": "Espera a que termine el cálculo",
+    "previewFailed": "La vista previa tiene un error",
+    "energy": "Energía del equipo",
+    "depreciation": "Depreciación del equipo",
+    "positions": "Puestos"
   },
   "genericPackaging": {
     "perIntermediate": "por intermedio",
@@ -360,7 +612,9 @@
       "retake": "Repetir foto",
       "cameraUnavailable": "No se pudo acceder a la cámara. Usa la opción de subir imagen.",
       "invalidType": "Por favor selecciona un archivo de imagen válido",
-      "invalidSize": "La imagen es demasiado grande. Máximo 5MB"
+      "invalidSize": "La imagen es demasiado grande. Máximo 5MB",
+      "useCamera": "Usar cámara",
+      "chooseFileHint": "Elige una imagen de tu computadora (JPG, PNG o WebP, hasta 5 MB)."
     },
     "pagination": {
       "page": "Página",
@@ -381,7 +635,7 @@
       "menu": "Usá las flechas arriba y abajo para recorrer las opciones. Enter selecciona y Escape cierra el menú. {{tab}}",
       "tab": "Tab selecciona la opción y sale del menú.",
       "value": "Usá las flechas para recorrer los valores seleccionados y Retroceso para eliminarlos.",
-      "inputSearch": "Escribí para filtrar las opciones o presioná la flecha abajo para abrir el menú.",
+      "inputSearch": "Escribe para filtrar las opciones o presiona la flecha abajo para abrir el menú.",
       "input": "Presioná la flecha abajo para abrir el menú.",
       "disabled": "{{label}} no está disponible.",
       "cleared": "Se borró la selección.",
@@ -421,10 +675,21 @@
         "last90": "90 días",
         "allTime": "Todo"
       }
-    }
+    },
+    "missingToSave": "Para guardar falta: {{fields}}",
+    "unsavedChanges": "Tienes cambios sin guardar. ¿Salir de todos modos?",
+    "createNew": "+ Crear nuevo…",
+    "refreshList": "Actualizar lista",
+    "fieldRow": "{{field}} (fila {{row}})",
+    "confirm": "Confirmar",
+    "confirmTitle": "Confirmar cambio",
+    "unsavedChangesTitle": "Cambios sin guardar",
+    "leave": "Salir sin guardar",
+    "fieldWithError": "{{field}} ({{detail}})"
   },
   "nav": {
     "groups": {
+      "production": "Producción",
       "quotes": "Cotizaciones",
       "catalog": "Catálogo",
       "administration": "Administración"
@@ -464,7 +729,14 @@
       "invalid_format": "El formato no es válido",
       "invalid_value": "Valor no permitido",
       "not_multiple_of": "El valor excede la precisión decimal permitida",
-      "custom": "Valor inválido"
+      "tooManyDigits": "El número no se puede guardar exacto: tiene demasiados dígitos o más decimales de los que admite el campo. Usa menos decimales (si viene de una fórmula de Excel, redondéala en la hoja).",
+      "maxDecimals12": "Usa como máximo 12 decimales: el valor no se redondea para no alterarlo.",
+      "maxDecimals8": "Usa como máximo 8 decimales: el valor no se redondea para no alterarlo.",
+      "maxDecimals6": "Usa como máximo 6 decimales: el valor no se redondea para no alterarlo.",
+      "maxDecimals4": "Usa como máximo 4 decimales: el valor no se redondea para no alterarlo.",
+      "maxDecimals2": "Usa como máximo 2 decimales: el valor no se redondea para no alterarlo.",
+      "custom": "Valor inválido",
+      "minimumCharacters": "mínimo {{minimum}} caracteres"
     },
     "packaging_consumption_defaults": "Configure ambos campos de consumo o deje ambos vacíos; solamente aplican a paletización.",
     "packaging_consumption_missing": "El material {{code}} no tiene configurada su regla de consumo en el catálogo de materiales de empaque.",
@@ -506,7 +778,8 @@
       "submitting": "Iniciando sesión...",
       "noAccount": "¿No tienes cuenta? Contacta a nuestro equipo de ventas para solicitar acceso.",
       "backHome": "Volver al inicio"
-    }
+    },
+    "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión."
   },
   "notFound": {
     "message": "La página que buscas no existe",
@@ -657,7 +930,20 @@
         "unitsQuantity": "{{count}} unidades",
         "palletsQuantity": "{{count}} palets",
         "intermediatePackagesQuantity": "{{count}} empaques intermedios",
-        "percentageOfBase": "{{value}}% del subtotal (sin transporte)"
+        "percentageOfBase": "{{value}}% del subtotal (sin transporte)",
+        "fulfillment": {
+          "title": "Forma de surtido",
+          "source": {
+            "sku": "según el SKU",
+            "quote": "elegida en esta cotización",
+            "imported": "la receta tiene PCI: sale desde bodega",
+            "automatic": "según la receta"
+          }
+        },
+        "repacking": "Mano de obra reempaque",
+        "provisional": "valor provisional",
+        "repackingDetail": "{{template}} · {{lbPerHour}} lb/h · Q{{hourly}}/h",
+        "perBox": "Por caja"
       }
     },
     "footer": {
@@ -713,6 +999,9 @@
     "table": {
       "searchPlaceholder": "Buscar por nombre...",
       "empty": "No hay categorías registradas"
+    },
+    "quickCreate": {
+      "title": "Crear categoría"
     }
   },
   "unit": {
@@ -771,7 +1060,15 @@
       "translationSectionHint": "Opcional. Si se deja vacío, el sitio en inglés muestra el nombre en español.",
       "displayNameEn": "Nombre (inglés)",
       "costManagedByTransformation": "El costo de esta materia prima lo calcula su transformación y no se edita aquí.",
-      "openTransformation": "Ver transformación"
+      "openTransformation": "Ver transformación",
+      "origin": "Origen",
+      "originOptions": {
+        "plant": "Procesada en planta",
+        "imported": "Importada (PCI)"
+      },
+      "originHintPlant": "Se procesa aquí: su costo sale de Transformación o se captura a mano. Puede salir como PCT (directo a contenedor) o desde bodega (PCS).",
+      "originHintImported": "Producto congelado importado: llega listo, no pasa por recepción, lavado, recorte, proceso ni túnel. Un producto con PCI siempre sale desde bodega, con reempaque.",
+      "costPerUnitImported": "Costo por libra (USD)"
     },
     "list": {
       "title": "Materias Primas",
@@ -786,7 +1083,11 @@
     "table": {
       "searchPlaceholder": "Buscar por nombre o código...",
       "empty": "No hay materias primas registradas",
-      "transformed": "Transformada"
+      "transformed": "Transformada",
+      "originShort": {
+        "plant": "Planta",
+        "imported": "PCI"
+      }
     },
     "bulkImport": {
       "title": "Carga masiva desde Excel",
@@ -856,6 +1157,9 @@
     "table": {
       "searchPlaceholder": "Buscar por nombre...",
       "empty": "No hay subcategorías registradas"
+    },
+    "quickCreate": {
+      "title": "Crear subcategoría"
     }
   },
   "packaging": {
@@ -1020,7 +1324,8 @@
       "additionalCostPerUnitHint": "Para costos que todavía no están bien definidos. Se suma al costo de cada unidad al cotizar. Deja el campo vacío para quitarlo.",
       "translationSectionTitle": "Traducción al inglés",
       "translationSectionHint": "Opcional. Si se deja vacío, el sitio en inglés muestra el nombre en español.",
-      "displayNameEn": "Nombre del producto (inglés)"
+      "displayNameEn": "Nombre del producto (inglés)",
+      "translations": "Traducción al inglés"
     },
     "list": {
       "title": "Productos",
@@ -1053,6 +1358,12 @@
       "tab1": "Productos y variantes",
       "tab2": "Recetas",
       "tab3": "Ingredientes"
+    },
+    "prerequisites": {
+      "title": "Antes de crear el producto falta:",
+      "category": "Crear una categoría",
+      "subCategory": "Crear una subcategoría",
+      "client": "Crear un cliente"
     }
   },
   "productVariant": {
@@ -1068,7 +1379,18 @@
       "skuCode": "SKU / Número de artículo",
       "skuCodeHint": "Obligatorio, de 1 a 60 caracteres. Único entre todas las variantes, incluidas las inactivas, sin distinguir mayúsculas.",
       "usesPalletKit": "Usa kit de paletizado",
-      "usesPalletKitHint": "Activado: cada pallet lleva la tarima, los esquineros y el stretch del kit, y este SKU no puede repetirlos. Desactívalo solo si el producto lleva un paletizado distinto."
+      "usesPalletKitHint": "Activado: cada pallet lleva la tarima, los esquineros y el stretch del kit, y este SKU no puede repetirlos. Desactívalo solo si el producto lleva un paletizado distinto.",
+      "fulfillmentRoute": "Forma de surtido por defecto",
+      "fulfillmentRouteOptions": {
+        "direct": "PCT · Directo a contenedor (sin reempaque)",
+        "warehouse": "Desde bodega · PCS / PCI (con reempaque)"
+      },
+      "fulfillmentRouteShort": {
+        "direct": "PCT",
+        "warehouse": "Bodega"
+      },
+      "fulfillmentRouteHint": "PCT: se procesa y sale de la línea directo al contenedor. Desde bodega: semielaborado guardado o importado que pasa por la plantilla de reempaque. El cotizador del admin puede cambiarla en cada cotización; un producto con materia prima importada siempre sale desde bodega.",
+      "defaultDeliveryTerm": "Término de entrega por defecto"
     },
     "list": {
       "title": "Variantes"
@@ -1254,6 +1576,9 @@
       "importing": "Importando...",
       "rowErrorsTitle": "El archivo tiene {{count}} error(es). No se importó ningún cliente:",
       "rowErrorItem": "Fila {{row}}: {{message}}"
+    },
+    "quickCreate": {
+      "title": "Crear cliente"
     }
   },
   "user": {
@@ -1305,7 +1630,7 @@
   },
   "dashboard": {
     "title": "Panel general",
-    "subtitle": "Cotizaciones guardadas por los representantes (no ventas), en hora de Guatemala.",
+    "subtitle": "Cotizaciones guardadas (no ventas), en hora de Guatemala. El precio es el final aprobado por gerencia; el costo incluye también las pendientes.",
     "retry": "Reintentar",
     "period": {
       "closed_one": "{{range}} · {{count}} día",
@@ -1315,12 +1640,15 @@
       "allTime": "Todo el historial"
     },
     "overview": {
+      "pendingQuotes": "Pendientes de aprobación (sin precio)",
+      "totalProfit": "Ganancia aprobada",
+      "totalCost": "Costo cotizado (todas)",
+      "averageQuoteValue": "Precio promedio por cotización aprobada",
+      "totalRevenue": "Precio final aprobado",
       "title": "Resumen del período",
       "totalQuotes": "Cotizaciones guardadas",
-      "totalRevenue": "Valor total cotizado",
       "totalPallets": "Palets solicitados",
-      "uniqueSalespeople": "Representantes activos",
-      "averageQuoteValue": "Valor promedio por cotización"
+      "uniqueSalespeople": "Representantes activos"
     },
     "comparison": {
       "versusPrevious": "frente al período anterior",
@@ -1335,14 +1663,14 @@
       "showAllTime": "Ver todo el historial"
     },
     "trend": {
+      "subtitleWeekly_revenue": "Precio final aprobado por semana (de lunes a domingo).",
+      "subtitleDaily_revenue": "Precio final aprobado por día.",
       "title": "Actividad de cotización",
-      "subtitleDaily_revenue": "Valor cotizado por día.",
       "subtitleDaily_count": "Cotizaciones guardadas por día.",
-      "subtitleWeekly_revenue": "Valor cotizado por semana (de lunes a domingo).",
       "subtitleWeekly_count": "Cotizaciones guardadas por semana (de lunes a domingo).",
       "metricLabel": "Métrica de la gráfica",
       "metrics": {
-        "revenue": "Valor",
+        "revenue": "Precio",
         "count": "Cotizaciones"
       },
       "columns": {
@@ -1355,19 +1683,19 @@
       "empty": "No hay cotizaciones en el rango seleccionado."
     },
     "topProducts": {
+      "subtitle": "Por precio final aprobado y, a igualdad, por costo cotizado.",
       "title": "Productos",
-      "subtitle": "Los más cotizados, por valor cotizado.",
       "empty": "No hay datos de productos para este rango.",
       "secondary_one": "{{count}} cotización · {{pallets}} palets",
       "secondary_other": "{{count}} cotizaciones · {{pallets}} palets"
     },
     "productRevenueShare": {
-      "title": "Participación en el valor total cotizado",
+      "title": "Participación en el precio final aprobado",
       "other": "Otros productos"
     },
     "topSalespeople": {
+      "subtitle": "Por precio final aprobado y, a igualdad, por costo cotizado.",
       "title": "Representantes",
-      "subtitle": "Por valor total cotizado.",
       "empty": "No hay datos de representantes para este rango.",
       "admin": "Administración",
       "secondary_one": "{{count}} cotización · {{pallets}} palets",
@@ -1437,6 +1765,7 @@
     "save": "Guardar esta cotización",
     "saving": "Guardando cotización...",
     "saved": "Cotización guardada",
+    "costChangedOnSave": "El costo cambió al guardar (de USD {{previous}} a USD {{saved}}) porque el catálogo o el tipo de cambio se actualizaron. Se muestra el costo guardado; revísalo antes de aplicar la ganancia.",
     "description": "Calcula cotizaciones con el desglose completo de costos (materia prima, empaque y materiales de palet). No se guarda ningún registro -- es solo una herramienta de consulta, no aparece en \"Cotizaciones\" ni afecta el panel de indicadores."
   },
   "quote": {
@@ -1447,7 +1776,7 @@
       "newClientBadge": "Cliente nuevo",
       "newProductIntro": "Arma el producto que tu cliente necesita. Te guiaremos paso a paso para elegir la mezcla, la presentación y el empaque, y calcular su cotización.",
       "startNewProduct": "Cotizar producto nuevo",
-      "newClient": "+ Nuevo cliente",
+      "newClientButton": "Cliente nuevo",
       "placeholder": "Selecciona el cliente del pedido",
       "newName": "Nombre del nuevo cliente",
       "confirmChange": "Cambiar de cliente eliminará todas las líneas y cálculos de este pedido. ¿Deseas continuar?",
@@ -1624,7 +1953,8 @@
           "rawMaterial": "{{percentage}} % {{name}}",
           "ingredients": "Ingredientes agregados: {{ingredients}}",
           "ingredient": "{{name}} ({{grams}} g por unidad)"
-        }
+        },
+        "perBox": "Por caja"
       }
     },
     "profit": {
@@ -1640,6 +1970,51 @@
       "adminDescription": "Tus pedidos no pasan por revisión gerencial: define aquí tu ganancia por libra. Al aplicarla se guardan las cotizaciones pendientes y el pedido queda aprobado con el precio final (pantalla, PDF y correo).",
       "apply": "Aplicar ganancia",
       "stale": "Agregaste productos después de aplicar la ganancia: vuelve a aplicarla para calcular el precio final de todo el pedido."
+    },
+    "costGroups": {
+      "unclassified": "Sin clasificar"
+    },
+    "deliveryTerm": {
+      "label": "Término de entrega",
+      "options": {
+        "exw": "Puesto en planta (EXW)",
+        "delivered": "Con distribución"
+      },
+      "hint": "Los cargos por pallet se aplican solo con distribución; almacenaje se cobra una vez por pallet.",
+      "exwNote": "Puesto en planta: sin costos de distribución",
+      "palletLine_one": "{{count}} pallet × USD {{value}}/pallet",
+      "palletLine_other": "{{count}} pallets × USD {{value}}/pallet",
+      "conversion": "GTQ {{value}}/pallet ÷ {{rate}} GTQ/USD · {{date}}"
+    },
+    "costTable": {
+      "kpi": {
+        "pounds": "Libras del pedido",
+        "costPerPound": "Costo por libra",
+        "totalCost": "Costo total",
+        "profitPerPound": "Ganancia por libra",
+        "finalPrice": "Precio final"
+      },
+      "columns": {
+        "rubro": "Rubro de costo",
+        "item": "Código · Descripción",
+        "resource": "Tipo de recurso",
+        "quantity": "Cantidad",
+        "unitCost": "Costo unitario",
+        "cost": "Costo",
+        "finishedUnits": "Unidades terminadas",
+        "costPerFinished": "Costo por unidad terminada",
+        "rate": "T. cambio",
+        "usdPerPound": "USD por lb",
+        "usdTotal": "USD del pedido"
+      },
+      "footer": {
+        "cost": "Costo total de producción",
+        "profit": "Ganancia",
+        "finalPrice": "Precio final",
+        "noProfit": "Calcula la ganancia por libra en el panel para ver la ganancia y el precio final."
+      },
+      "note": "Mano de obra y energía por hora (1 HH) repartidas entre las libras de producto por hora. Los costos en quetzales se convierten con su tipo de cambio. Es el mismo desglose de la hoja técnica de costos.",
+      "loadError": "No se pudo cargar la tabla detallada de costos; se muestra el desglose resumido."
     }
   },
   "destination": {
@@ -1673,17 +2048,43 @@
       "value": "Valor",
       "valueLabelPerWeight": "Valor (USD por libra)",
       "valueLabelPercentage": "Valor (%)",
-      "valueHintPerWeight": "Se aplica sobre el peso total de materia prima de cada cotización (todas las unidades, sin importar el tipo de materia prima).",
+      "valueHintPerWeight": "Se aplica a las libras terminadas de cada cotización (todas las unidades).",
       "valueHintPercentage": "Se aplica al final, sobre el subtotal completo del producto ya escalado a la cotización (materia prima, costos por peso, empaques y materiales de palet) -- el transporte NO forma parte de esa base. Ej. \"Imprevistos\" con valor 2 = 2%.",
       "calculationType": "Tipo de cálculo",
       "calculationTypeOptions": {
         "per_weight": "Por peso",
-        "percentage": "Porcentaje"
+        "percentage": "Porcentaje",
+        "per_pallet": "Por pallet"
       },
       "translationSectionTitle": "Traducción al inglés",
       "translationSectionHint": "Opcional. Si se deja vacío, el sitio en inglés muestra el nombre en español.",
       "displayNameEn": "Nombre (inglés)",
-      "percentageLimit": "El valor de un costo porcentual no puede superar 100"
+      "percentageLimit": "El valor de un costo porcentual no puede superar 100",
+      "currency": "Moneda",
+      "currencyOptions": {
+        "USD": "Dólares (USD)",
+        "GTQ": "Quetzales (GTQ)"
+      },
+      "valueLabelPerWeightGtq": "Valor (Q por libra)",
+      "valueHintGtq": "Se convierte a USD en cada cotización con el tipo de cambio GTQ por USD configurado en Transformación; si cambia la tasa, no hay que editar este costo.",
+      "currencyPerWeightOnly": "Solo los costos por libra o pallet pueden capturarse en quetzales.",
+      "code": "Código",
+      "codeHint": "Como en la hoja técnica: CF-001 (Costo Fabricación), CV-002 (Costo de Ventas)... Opcional.",
+      "costType": "Tipo de recurso",
+      "costTypeOptions": {
+        "manufacturing": "Costo Fabricación",
+        "sales": "Costo de Ventas",
+        "other": "Otro",
+        "distribution": "Costo Distribución"
+      },
+      "codeInvalid": "Usa solo letras, números y guiones (p. ej. CF-001)",
+      "reason": "Motivo del cambio (opcional)",
+      "reasonHint": "Se guardará en el historial cuando cambie algún dato. Un guardado sin cambios no crea una versión.",
+      "valueHintPerPallet": "Se cobra por cada pallet de la cotización, solo si la venta no es puesto en planta (EXW).",
+      "valueLabelPerPallet": "Valor (USD por pallet)",
+      "valueLabelPerPalletGtq": "Valor (Q por pallet)",
+      "palletValuePositive": "El costo por pallet debe ser mayor que cero.",
+      "palletDistributionOnly": "Un costo por pallet solo puede ser Costo Distribución: se cobra únicamente cuando la venta no es Ex Works."
     },
     "list": {
       "title": "Costos adicionales",
@@ -1696,8 +2097,28 @@
       "title": "Editar costo adicional"
     },
     "table": {
-      "searchPlaceholder": "Buscar por nombre...",
-      "empty": "No hay costos adicionales registrados"
+      "searchPlaceholder": "Buscar por código, rubro o nombre...",
+      "empty": "No hay costos adicionales registrados",
+      "gtqPerPound": "Q {{value}} / lb",
+      "unitCost": "Costo unitario",
+      "unit": "Unidad medida",
+      "unitPound": "LBS",
+      "unitPercentage": "% subtotal",
+      "unitPallet": "Pallet",
+      "gtqPerPallet": "Q{{value}} / pallet"
+    },
+    "history": {
+      "title": "Historial",
+      "empty": "Todavía no hay cambios registrados.",
+      "revision": "Versión",
+      "date": "Fecha",
+      "user": "Usuario",
+      "value": "Valor anterior → nuevo",
+      "reason": "Motivo",
+      "details": "Otros cambios",
+      "created": "Creación",
+      "noReason": "Sin motivo",
+      "translations": "Traducciones"
     }
   },
   "customQuote": {
@@ -2025,6 +2446,25 @@
     "updatedTotal": "Total actualizado. Revisa el nuevo precio y presiona Continuar nuevamente."
   },
   "rawMaterialTransformation": {
+    "history": {
+      "title": "Historial de costos",
+      "empty": "Sin revisiones registradas.",
+      "revision": "Versión",
+      "savedAt": "Fecha",
+      "reason": "Motivo",
+      "user": "Usuario",
+      "catalogCost": "Costo de catálogo (USD/lb)",
+      "trigger": {
+        "create": "Creación",
+        "update": "Edición",
+        "manual_recalculation": "Recálculo manual",
+        "source_cost": "Cambio en el costo del origen",
+        "labor_template": "Cambio en una plantilla",
+        "exchange_rate": "Cambio en la tasa de cambio",
+        "configuration": "Cambio en la ruta",
+        "line_capacity": "Cambio de rendimiento por línea"
+      }
+    },
     "navTitle": "Transformación de MP",
     "title": "Transformación de Materia Prima",
     "description": "Calcula el costo de una materia prima procesada a partir de su costo original, rendimiento y gastos de transformación.",
@@ -2044,8 +2484,9 @@
       "title": "Editar transformación"
     },
     "form": {
+      "typeFromSource": "Se toma de Materias primas de origen; se edita allá.",
       "generalTitle": "Datos generales",
-      "generalHint": "Origen sin procesar y registro procesado que se creará en Materias Primas.",
+      "generalHint": "Materia prima de origen del catálogo y registro procesado que se creará en Materias Primas.",
       "unprocessedCode": "Código de materia prima sin procesar",
       "unprocessedName": "Nombre de materia prima sin procesar",
       "processedCode": "Código de materia prima procesada",
@@ -2056,9 +2497,6 @@
       "freightPerPound": "Flete de materia prima por libra (USD)",
       "freightHint": "Por libra de entrada (sin procesar).",
       "yieldPercentage": "Rendimiento",
-      "sharedSourceNotice_one": "Esta materia prima sin procesar ya existe y alimenta {{count}} transformación más. Si cambias su nombre o su costo, esa transformación se recalculará al guardar.",
-      "sharedSourceNotice_other": "Esta materia prima sin procesar ya existe y alimenta {{count}} transformaciones más. Si cambias su nombre o su costo, esas transformaciones se recalcularán al guardar.",
-      "existingSourceNotice": "Esta materia prima sin procesar ya existe: se cargaron su nombre y su costo.",
       "conceptName": "Concepto",
       "amount": "Costo (USD)",
       "costBasis": "Base del costo",
@@ -2073,8 +2511,40 @@
       "addConcept": "Agregar",
       "emptyCategory": "Sin conceptos. Agrega uno solo si aplica a este producto.",
       "processing": "Procesando...",
-      "submitCreate": "Procesar materia prima",
-      "submitUpdate": "Guardar y recalcular"
+      "submitCreate": "Guardar transformación",
+      "submitUpdate": "Guardar y recalcular",
+      "inputQuantityPounds": "Cantidad de materia prima a transformar (lb)",
+      "quantityHint": "Ingrese las libras de entrada. La salida, merma y costo total estimados se calculan automáticamente.",
+      "unprocessedSource": "Materia prima de origen",
+      "sourceSearch": "Buscar por código o nombre",
+      "sourceNotFound": "Ninguna materia prima de origen coincide. Créela en Materias primas de origen.",
+      "sourceEmpty": "Escriba para buscar en el catálogo de materias primas de origen.",
+      "sourceUpdatedAt": "Actualizado: {{date}}",
+      "sourceEditInCatalog": "Editar en Materias primas de origen",
+      "sourceUsage_one": "La usa {{count}} transformación.",
+      "sourceUsage_other": "La usan {{count}} transformaciones.",
+      "sourceSharedNotice_one": "Comparte su costo con {{count}} transformación más.",
+      "sourceSharedNotice_other": "Comparte su costo con {{count}} transformaciones más.",
+      "sourceCostReadOnly": "El costo no se edita aquí: cambiarlo en el catálogo recalcula todas las transformaciones de este origen.",
+      "sourceYield": "Recuperación",
+      "sourceYieldMissing": "Sin capturar",
+      "yieldReadOnly": "Se toma de Materias primas de origen; se edita allá.",
+      "yieldFromSource": "La materia prima de origen no tiene recuperación. Captúrela en Materias primas de origen.",
+      "outputProduct": "Producto de salida",
+      "outputPlaceholder": "Elija el producto que se obtiene de este origen",
+      "outputNew": "Nueva salida (capturar a mano, sin parámetros todavía)",
+      "outputHasTransformation": "ya tiene transformación: se abrirá para editarla",
+      "outputOpenExisting": "{{code}} ya tiene una transformación: se abrió para editarla en lugar de crear otra.",
+      "outputChooseSourceFirst": "Elija primero la materia prima de origen para ver sus productos de salida.",
+      "outputNoneForSource": "Este origen todavía no tiene rutas de producción activas. Use «Nueva salida» o cree su ruta.",
+      "outputConfigurations": "Parámetros disponibles: {{names}}.",
+      "outputLinkNotice": "{{code}} ya existe en Materias Primas: se tomarán su nombre en inglés y su tipo, y al guardar esta transformación calculará su costo en el catálogo.",
+      "outputFromCatalog": "Nombre en inglés y tipo se toman del catálogo de Materias Primas.",
+      "energyIncluded": "Energía de la ruta ya incluida por sus plantillas de equipo (túnel): {{usd}} por lb procesada (Q {{gtq}}/lb). No la captures aquí.",
+      "energyDuplicated": "Capturaste electricidad o energía en «Otros» además de la que ya incluye la ruta: se cobraría dos veces. Déjala en 0 salvo que sea otro consumo.",
+      "costs": "Costos adicionales",
+      "operation": "Etapas de la ruta",
+      "processingCostOverlap": "«{{concept}}» ya se cobra en {{cost}} ({{value}}) en cada cotización. Capturarlo aquí lo cobraría dos veces."
     },
     "costBasis": {
       "per_processed_pound": "Por libra procesada",
@@ -2096,16 +2566,6 @@
       "packaging": "Bolsa, sticker...",
       "other": "Electricidad, combustible, sanitización..."
     },
-    "defaults": {
-      "washing": "Lavado",
-      "trimming": "Recorte",
-      "processing": "Proceso",
-      "bag": "Bolsa",
-      "sticker": "Sticker",
-      "electricity": "Electricidad",
-      "fuel": "Búnker o diésel",
-      "sanitization": "Sanitización"
-    },
     "summary": {
       "title": "Resumen de costos",
       "hint": "Calculado por el servidor, en USD por libra procesada.",
@@ -2121,7 +2581,8 @@
     },
     "validation": {
       "codesMustDiffer": "El código procesado debe ser distinto del código sin procesar.",
-      "poundsRequired": "Indica cuántas libras procesadas cubre."
+      "poundsRequired": "Indica cuántas libras procesadas cubre.",
+      "quantityRequired": "Ingrese la cantidad de materia prima a transformar."
     },
     "detail": {
       "unprocessed": "Materia prima sin procesar",
@@ -2133,7 +2594,51 @@
       "recalculate": "Recalcular",
       "noCosts": "Sin conceptos en esta categoría.",
       "pounds": "Libras por unidad o lote"
-    }
+    },
+    "quantity": {
+      "title": "Estimación de la cantidad a transformar",
+      "input": "Materia prima de entrada",
+      "output": "Salida estimada",
+      "loss": "Merma estimada",
+      "total": "Costo total estimado",
+      "hours": "Horas estimadas por etapa",
+      "hoursHint": "Horas de utilización de cada etapa; no representan la duración total de la planta.",
+      "hint": "Estimación con el rendimiento y los costos aplicados. Los conceptos por unidad o lote conservan sus propias bases de cálculo.",
+      "missing": "Ingrese las libras de entrada para obtener la estimación de cantidades y costo total. Los registros anteriores pueden no tener una cantidad registrada."
+    },
+    "stickyCost": "Costo procesado: {{cost}} / lb",
+    "stickySubtotals": "MP {{raw}} · MO {{labor}} · Otros {{other}}",
+    "missingRoute": "Elige las etapas de la ruta",
+    "waitForCalculation": "Espera a que termine el cálculo",
+    "previewFailed": "La vista previa tiene un error",
+    "completePreview": "Completa los datos para calcular la vista previa",
+    "calculatingCost": "Calculando…"
+  },
+  "unprocessedRawMaterial": {
+    "typeHint": "Se define una vez aquí: las materias primas procesadas de este origen toman este tipo.",
+    "typeMissing": "Este origen aún no tiene tipo de materia prima. Captúralo para no tener que elegirlo en cada transformación.",
+    "title": "Materias primas de origen",
+    "description": "Materia prima tal como se compra. Cada una tiene un código fijo, un solo costo USD por libra y una sola recuperación (%); cambiar cualquiera de los dos recalcula todas sus transformaciones y actualiza su costo en Materias Primas.",
+    "create": "Nueva materia prima de origen",
+    "createTitle": "Nueva materia prima de origen",
+    "editTitle": "Editar materia prima de origen",
+    "search": "Buscar por código o nombre",
+    "empty": "No hay materias primas de origen.",
+    "code": "Código",
+    "name": "Nombre",
+    "cost": "Costo por libra (USD)",
+    "yield": "Recuperación (%)",
+    "yieldHint": "Libras de producto que salen por cada 100 lb de esta materia prima. La usan todas sus transformaciones.",
+    "yieldMissing": "Falta la recuperación: sus transformaciones no se pueden guardar hasta capturarla.",
+    "yieldNotSet": "Sin capturar",
+    "transformations": "Transformaciones",
+    "updatedAt": "Última actualización",
+    "codeFixed": "El código es fijo: es la llave con la que se elige en cada transformación.",
+    "lastUpdated": "Última actualización: {{date}}",
+    "costChange": "Costo: {{from}} → {{to}}.",
+    "yieldChange": "Recuperación: {{from}} → {{to}}.",
+    "recalculationWarning_one": "Al guardar se recalcula {{count}} transformación y su costo en el catálogo. Las cotizaciones ya guardadas no cambian.",
+    "recalculationWarning_other": "Al guardar se recalculan {{count}} transformaciones y su costo en el catálogo. Las cotizaciones ya guardadas no cambian."
   },
   "palletKit": {
     "title": "Kit de paletizado",
@@ -2150,7 +2655,7 @@
     "quantity": {
       "TARIMA": "1 por pallet",
       "ESQUINERO": "4 por pallet",
-      "STRETCH": "93.3 m por pallet"
+      "STRETCH": "93.3 m por pallet. El costo se captura por metro: si lo compras por rollo, divide el costo del rollo entre sus metros (p. ej. un Excel con 0.1 rollo por pallet = costo del rollo × 0.1 ÷ 93.3 por metro)."
     },
     "rules": {
       "title": "Tarima por cliente",
@@ -2161,8 +2666,28 @@
       "add": "Agregar excepción",
       "save": "Guardar reglas de tarima",
       "remove": "Quitar excepción",
-      "automatic": "La tarima se asigna automáticamente según el cliente."
-    }
+      "automatic": "La tarima se asigna automáticamente según el cliente.",
+      "current": "Reglas vigentes",
+      "palletColumn": "Tarima que se usa",
+      "everyone": "Todos los demás clientes",
+      "noDefault": "Sin tarima predeterminada",
+      "noExceptions": "Sin excepciones: todos los clientes usan la predeterminada.",
+      "editTitle": "Cambiar reglas",
+      "undo": "Deshacer",
+      "discard": "Descartar cambios",
+      "unsaved": "Tienes cambios sin guardar. Las cotizaciones siguen usando las reglas vigentes hasta que guardes.",
+      "sameAsDefault": "Esa ya es la tarima predeterminada: no hace falta una excepción.",
+      "usedByDefault": "Predeterminada para todos los clientes",
+      "usedBy": "Clientes: {{clients}}",
+      "state": {
+        "new": "Nueva · sin guardar",
+        "changed": "Cambia al guardar",
+        "removed": "Se quita al guardar"
+      },
+      "chooseClient": "Elige un cliente"
+    },
+    "perMeter": "por metro",
+    "perPallet": "≈ {{value}} por pallet"
   },
   "quoteReview": {
     "status": {
@@ -2310,5 +2835,235 @@
     },
     "footer": "Acceso seguro para el equipo Legumex.",
     "location": "De Guatemala para el mundo"
+  },
+  "lineCapacity": {
+    "title": "Rendimientos por línea",
+    "description": "Libras por hora que procesa cada línea (plantilla) con cada materia prima de origen en cada etapa. Es la única fuente de las lb/h: las rutas de producción solo eligen la línea, y cambiar un rendimiento aquí recalcula las transformaciones que lo usan.",
+    "create": "Nuevo rendimiento",
+    "createTitle": "Nuevo rendimiento por línea",
+    "editTitle": "Editar rendimiento por línea",
+    "filteredBy": "Mostrando solo la materia prima {{code}}.",
+    "clearFilter": "Ver todas",
+    "search": "Buscar por materia prima o plantilla…",
+    "empty": "Todavía no hay rendimientos capturados.",
+    "source": "Materia prima de origen",
+    "sourcePlaceholder": "Busca por código o nombre…",
+    "stage": "Etapa",
+    "template": "Línea (plantilla)",
+    "templateHint": "La plantilla define la cuadrilla y el turno: si cambia la cantidad de personas, es otra plantilla con su propio rendimiento.",
+    "capacity": "Rendimiento (lb/h)",
+    "capacityHint": "Libras que procesa la línea en una hora con esta materia prima.",
+    "inputState": "Se mide en",
+    "inputStateHint": "En qué estado se cuentan esas libras. En materia prima, la conversión es la recuperación del origen; en el estado de salida, 100 %; en un estado intermedio, cada configuración indica su %.",
+    "transformations": "Transformaciones",
+    "status": "Estado",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "activeLabel": "Rendimiento activo",
+    "valueChange": "Rendimiento: {{from}} → {{to}} lb/h.",
+    "recalculationWarning_one": "Al guardar se recalculará {{count}} transformación que usa este rendimiento, y su costo en el catálogo.",
+    "recalculationWarning_other": "Al guardar se recalcularán {{count}} transformaciones que usan este rendimiento, y su costo en el catálogo.",
+    "missingShort": "Falta rendimiento",
+    "fromCatalog": "Del catálogo de rendimientos por línea.",
+    "createFromEditor": "Capturar rendimiento",
+    "missingInTransformation": "Estas líneas configuradas no se pueden usar porque falta su rendimiento por línea: {{lines}}.",
+    "open": "Abrir Rendimientos por línea",
+    "editorBlocked": "Cada etapa necesita un rendimiento vigente en el catálogo y, si se mide en un estado intermedio, su % de conversión.",
+    "repacking": {
+      "title": "Reempaque",
+      "description": "Libras por hora que empaca la plantilla de reempaque (sacar de bodega, embolsar, encajar y armar el palet) en cada presentación. Solo lo pagan los productos que salen desde bodega (PCS / PCI); un PCT no lo lleva. La fila general aplica a las presentaciones sin una propia.",
+      "presentation": "Presentación",
+      "general": "General (todas las demás)",
+      "costPerPound": "Costo por libra",
+      "provisional": "Provisional",
+      "provisionalLabel": "Valor provisional (de prueba)",
+      "empty": "Todavía no hay rendimientos de reempaque. Sin uno, un producto desde bodega no se puede cotizar.",
+      "templateRequired": "Elige la plantilla de reempaque",
+      "capacityRequired": "Ingresa las libras por hora",
+      "add": "Agregar rendimiento"
+    },
+    "replaceTemplate": "Reemplazar por otra plantilla",
+    "templateFixedHint": "La plantilla no se cambia en un rendimiento existente. «Reemplazar por otra plantilla» crea la fila nueva con los mismos datos y desactiva esta.",
+    "replaceKeptOld": "Se creó el rendimiento nuevo, pero el anterior sigue activo:",
+    "openRoutes": "Abrir Rutas de producción",
+    "inline": {
+      "save": "Guardar rendimiento",
+      "edit": "Editar",
+      "previousKept": "El rendimiento de la plantilla anterior se conserva para otras rutas."
+    },
+    "manHours": {
+      "title": "Tengo horas-hombre (HH) de la hoja técnica",
+      "manHours": "HH (columna Cantidad)",
+      "finishedPounds": "Libras terminadas (columna Unidades terminadas)",
+      "result": "{{manHours}} HH por {{pounds}} lb terminadas = {{finished}} lb/h de terminado → {{capacity}} lb/h medido en {{state}} (conversión {{percentage}} %).",
+      "check": "Comprobación del costo por libra: hoja técnica Q {{sheet}} · sistema Q {{system}}.",
+      "use": "Usar este rendimiento",
+      "help": "Escribe las HH y las libras terminadas de la fila de la hoja técnica: se calcula el rendimiento equivalente en el estado de «Se mide en».",
+      "needConversion": "Para un estado intermedio, primero escribe el % de conversión de la etapa en la ruta."
+    }
+  },
+  "duplication": {
+    "action": "Duplicar",
+    "suffix": " (copia)",
+    "copying": "Duplicando {{name}}",
+    "productTitle": "Duplicar producto",
+    "variantTitle": "Duplicar SKU",
+    "newName": "Nombre del producto nuevo",
+    "newSku": "SKU nuevo",
+    "selectSkus": "Selecciona los SKU que deseas copiar. Escribe un código nuevo para cada uno.",
+    "copySku": "Copiar {{sku}}",
+    "imageHelp": "La copia empieza sin imagen. Los costos adicionales y el estado orgánico se conservan.",
+    "otherPresentation": "Elige otra presentación: cada producto admite un solo SKU por presentación.",
+    "reviewMaterials": "Se copiarán los mismos materiales. Revisa sus cantidades y compatibilidad con la presentación nueva.",
+    "repeatedSku": "Los SKU nuevos no pueden repetirse.",
+    "save": "Crear copia"
+  },
+  "laborClipboard": {
+    "lineTitle": "Pegar desde Excel (Código · Puesto)",
+    "templateTitle": "Pegar desde Excel (Código · Puesto · Sueldo · Bono)",
+    "lineHelp": "Copia dos columnas separadas por tabuladores. Los códigos repetidos se revisan antes de guardar.",
+    "templateHelp": "Copia cuatro columnas. Un código existente actualiza puesto, sueldo y bono. Los importes inválidos requieren corrección.",
+    "apply": "Agregar filas pegadas",
+    "result": "Filas agregadas: {{added}}. Actualizadas: {{updated}}.",
+    "issue": "Fila {{row}}: {{reason}}",
+    "reasons": {
+      "header": "encabezado omitido",
+      "columns": "omitida: cantidad de columnas incorrecta",
+      "code": "omitida: código inválido",
+      "jobTitle": "omitida: puesto vacío o demasiado largo",
+      "limit": "omitida: máximo 500 puestos",
+      "salary": "sueldo inválido; corrígelo en la tabla",
+      "bonus": "bono inválido; corrígelo en la tabla"
+    },
+    "renameTitle": "Revisar cambios de puesto",
+    "renameMessage_one": "Se actualizará {{count}} fila y cambiará su puesto: {{changes}}. ¿Deseas aplicar las filas pegadas?",
+    "renameMessage_other": "Se actualizarán {{count}} filas y cambiarán sus puestos: {{changes}}. ¿Deseas aplicar las filas pegadas?",
+    "renameChange": "{{code}}: {{from}} → {{to}}"
+  },
+  "permanentDelete": {
+    "title": "Eliminar definitivamente",
+    "message": "Se eliminará «{{name}}» de forma irreversible, junto con su configuración propia. Solo se permite si está inactivo y no tiene referencias, incluidas cotizaciones e históricos. ¿Deseas continuar?"
+  },
+  "productSetup": {
+    "stepsLabel": "Pasos para crear el producto",
+    "saveAndContinue": "Guardar y continuar",
+    "missingInStep": "Falta en este paso:",
+    "draft": "Borrador",
+    "completeBadge": "Completo",
+    "supplyRouteRequired": "Elige cómo se obtiene el producto.",
+    "steps": {
+      "product": "Producto",
+      "rawMaterials": "Materia prima",
+      "ingredients": "Ingredientes",
+      "presentation": "Presentación (SKU)",
+      "packaging": "Empaque",
+      "repacking": "Reempaque",
+      "summary": "Resumen"
+    },
+    "status": {
+      "done": "Listo",
+      "pending": "Pendiente",
+      "optional": "Opcional",
+      "not_applicable": "No aplica",
+      "current": "En curso"
+    },
+    "descriptions": {
+      "product": "Primero define cómo se obtiene el producto; eso decide qué pasos siguen. Luego su categoría, cliente y nombre.",
+      "rawMaterials": "Qué materia prima lleva y en qué porcentaje (debe sumar 100 %). El costo por libra viene de Transformación de MP o del costo de importación.",
+      "ingredients": "Opcional. Ingredientes agregados (sal, azúcar...), fuera del 100 % de la receta. Muchos productos no llevan.",
+      "presentation": "La presentación y cómo se arma: bolsas por caja, cajas por palet, forma de surtido y término de entrega. Cada presentación es un SKU.",
+      "packaging": "El material de cada SKU: bolsa (unitario), empaque intermedio si lo lleva (opcional) y materiales de palet (caja master, tarima, esquinero, stretch) o el kit de palet.",
+      "repacking": "El trabajo de sacar de bodega, embolsar, encajar y paletizar. Se cobra con la plantilla de reempaque y las lb/h de la presentación; solo lo llevan los SKU que salen desde bodega.",
+      "summary": "Revisa todo. Al finalizar, el producto sale del borrador y ya aparece en los cotizadores."
+    },
+    "notApplicable": {
+      "rawMaterials": "Este producto es un jugo: su receta se maneja en Jugos.",
+      "ingredients": "Este producto es un jugo: sus ingredientes se manejan en Jugos.",
+      "repacking": "Este producto se produce en línea y sale directo al contenedor (PCT): no lleva reempaque."
+    },
+    "supplyRoute": {
+      "question": "¿Cómo se obtiene este producto?",
+      "hint": "Puedes cambiarlo después; cada SKU puede ajustar su forma de surtido.",
+      "options": {
+        "direct": {
+          "title": "Lo producimos en línea (PCT)",
+          "description": "Se transforma la materia prima y sale de la línea directo al contenedor. No lleva reempaque."
+        },
+        "warehouse": {
+          "title": "Sale de bodega (PCS / PCI / mezcla)",
+          "description": "Ya tenemos las libras congeladas, nuestras (semielaborado) o importadas. Se sacan de bodega y pasan por reempaque."
+        }
+      }
+    },
+    "rawMaterials": {
+      "plantOnly": "Producto PCT: solo se ofrecen materias primas de planta (transformadas por nosotros). Si la que necesitas no existe, créala primero en Producción → Transformación de MP.",
+      "warehouseMix": "Desde bodega puedes combinar materia prima nuestra (PCS) e importada (PCI). Cada una conserva de dónde viene."
+    },
+    "trace": {
+      "title": "Composición y origen",
+      "transformed": "PCS ← transformación desde {{source}} (revisión {{revision}})",
+      "imported": "PCI ← importada: precio + flete + aduana",
+      "plantWithoutTransformation": "De planta, con costo capturado a mano (sin transformación ligada)"
+    },
+    "origin": {
+      "plant": "PCS",
+      "imported": "PCI"
+    },
+    "repacking": {
+      "applied": "Reempaque que se aplica",
+      "notApplicable": "No lleva (PCT)",
+      "general": "rendimiento general",
+      "forcedByImported": "Tiene materia prima importada: siempre sale de bodega",
+      "configure": "Configurar",
+      "askConfigure": "Pide a Producción que lo configure",
+      "configureTitle": "Reempaque para {{presentation}}",
+      "configureHint": "Se guarda en el catálogo de rendimientos para esta presentación: cualquier producto con la misma presentación lo usará. Si después cambian las lb/h o la plantilla, las cotizaciones nuevas toman el valor nuevo; las guardadas no cambian.",
+      "catalogHint": "Todos los rendimientos de reempaque se ven y editan en"
+    },
+    "summary": {
+      "supplyRoute": "Cómo se obtiene",
+      "importedForcesWarehouse": "Lleva materia prima importada: sale de bodega con reempaque.",
+      "ingredients_one": "{{count}} ingrediente agregado",
+      "ingredients_other": "{{count}} ingredientes agregados",
+      "skus": "Presentaciones (SKU)",
+      "sku": "SKU",
+      "presentation": "Presentación",
+      "route": "Forma de surtido",
+      "packagingCounts": "Bolsa: {{unit}} · Intermedio: {{intermediate}} · Palet: {{pallet}}",
+      "palletKit": "kit",
+      "pendingTitle": "Falta completar",
+      "finish": "Finalizar producto",
+      "finishHint": "Todo está completo. Al finalizar, el producto aparece en los cotizadores.",
+      "finishBlocked": "Completa los pasos pendientes para poder finalizar. Mientras tanto queda en borrador y no sale en los cotizadores.",
+      "finished": "Producto completo: ya está disponible en los cotizadores."
+    },
+    "issues": {
+      "no_supply_route": "Falta elegir cómo se obtiene el producto.",
+      "no_raw_materials": "Agrega al menos una materia prima.",
+      "percentage_not_100": "La receta suma {{total}} %; debe sumar 100 %.",
+      "imported_in_direct": "Un PCT no puede llevar materia prima importada: quítala o cambia a «Sale de bodega».",
+      "no_sku": "Agrega al menos una presentación (SKU).",
+      "missing_unit": "falta la bolsa (material unitario).",
+      "missing_pallet": "faltan los materiales de palet (caja master, tarima…) o activar el kit de palet.",
+      "repacking_capacity_missing": "su presentación no tiene rendimiento de reempaque (ni hay uno general).",
+      "repacking_template_unavailable": "la plantilla de reempaque está inactiva o su línea no está disponible.",
+      "repacking_rate_required": "falta el tipo de cambio GTQ/USD (en Rutas de producción).",
+      "presentation_missing_net_weight": "la presentación no tiene peso neto."
+    },
+    "progress": "Paso {{number}} de {{total}}",
+    "productData": "Datos del producto",
+    "ingredients": {
+      "question": "¿Este producto lleva ingredientes agregados?",
+      "hint": "Solo algunos productos llevan sal, azúcar, pimienta u otros ingredientes aparte de la materia prima. Si este no lleva, continúa: no afecta el costo ni impide finalizar el producto.",
+      "none": "No lleva ingredientes, continuar",
+      "add": "Sí, agregar ingredientes"
+    }
+  },
+  "technicalSheet": {
+    "button": "Descargar hoja técnica de costos",
+    "pending": "Generando hoja técnica…",
+    "chooseTitle": "Hoja técnica de costos",
+    "chooseHint": "El pedido tiene varios productos. Elige de cuál quieres el desglose de costos en Excel.",
+    "lineDetail": "{{variant}} · {{pallets}} palets"
   }
 }

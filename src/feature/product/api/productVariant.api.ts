@@ -1,6 +1,7 @@
+import type { DuplicateProductVariantInput } from "../schema/productDuplication.schema"
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiListResponseSchema, apiMessageResponseSchema, apiMutationResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiListResponseSchema, apiMessageResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { responseProductVariantSchema } from "@/feature/product/schema/productVariant.schema"
 import type { CreateProductVariantInput, UpdateProductVariantInput } from "@/feature/product/schema/productVariant.schema"
 
@@ -41,4 +42,11 @@ export async function deleteProductVariantAPI(id: number) {
     } catch (error) {
         handleApiError(error)
     }
+}
+
+export async function duplicateProductVariantAPI(id: number, input: DuplicateProductVariantInput) {
+    try {
+        const { data } = await api.post(`/product-variants/${id}/duplicate`, input)
+        return productVariantMutationResponseSchema.parse(data)
+    } catch (error) { handleApiError(error) }
 }

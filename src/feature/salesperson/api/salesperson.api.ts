@@ -1,6 +1,6 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { responseSalespersonSchema } from "@/feature/salesperson/schema/salesperson.schema"
 import type { CreateSalespersonInput, UpdateSalespersonInput } from "@/feature/salesperson/schema/salesperson.schema"
 

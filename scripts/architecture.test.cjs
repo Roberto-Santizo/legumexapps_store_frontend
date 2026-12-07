@@ -83,6 +83,18 @@ test("shared/component only holds components", () => {
     assert.deepEqual(misplaced, [])
 })
 
+test("schemas and constants stay independent of UI and HTTP modules", () => {
+    const offenders = files.filter(entry => /^feature\/[^/]+\/(schema|constant)\//.test(entry.file)
+        && imports(entry).some(target => /\/(api|hook|component|page)\//.test(target))).map(entry => entry.file)
+    assert.deepEqual(offenders, [])
+})
+
+test("API modules stay independent of UI modules", () => {
+    const offenders = files.filter(entry => /^feature\/[^/]+\/api\//.test(entry.file)
+        && imports(entry).some(target => /\/(hook|component|page)\//.test(target))).map(entry => entry.file)
+    assert.deepEqual(offenders, [])
+})
+
 for (const text of ["import x from '@/feature/example/api/example'", "export { x } from '@/feature/example/api/example'", "const x = require('@/feature/example/api/example')", "const x = import(`@/feature/example/api/example`)"]) {
     test(`checks feature dependencies expressed as ${text}`, () => {
         assert.deepEqual([...importedFeatures({ file: "shared/util/example.ts", text })], ["example"])

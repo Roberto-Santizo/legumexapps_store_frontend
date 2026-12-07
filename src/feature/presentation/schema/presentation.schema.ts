@@ -1,12 +1,14 @@
+import { fitsScale } from "@/shared/schema/costPrecision"
 import { z } from "zod"
 import { baseCatalogSchema } from "@/shared/schema/baseCatalog.schema"
+import { decimalInputSchema } from "@/shared/schema/costPrecision"
 
 export const createPresentationSchema = z.object({
     displayLabel: z.string().trim().min(1).max(40),
-    netVolumeMl: z.number().positive().max(99999999999.999).multipleOf(0.001).nullable().optional(),
+    netVolumeMl: z.number().positive().max(99999999999.999).multipleOf(0.001).refine(value => fitsScale(value, 3), { message: "errors.zod.tooManyDigits" }).nullable().optional(),
     // Requerido: es el peso físico real de la presentación y alimenta directo el cálculo de %
     // en productos personalizables. Sin este dato el cálculo no puede convertir % -> gramos.
-    netWeightGrams: z.number().positive(),
+    netWeightGrams: decimalInputSchema({ scale: 2, max: 99_999_999.99, positive: true }),
 })
 
 // .partial() salvo netWeightGrams -- no puede quedar vacío ni siquiera al editar una

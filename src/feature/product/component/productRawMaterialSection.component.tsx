@@ -44,9 +44,11 @@ const RECIPE_PERCENTAGE_TOLERANCE = 0.5
 
 type ProductRawMaterialSectionProps = {
     productId: number
+    // Recorrido guiado de un PCT: solo materia prima de planta.
+    origin?: "plant"
 }
 
-export function ProductRawMaterialSection({ productId }: Readonly<ProductRawMaterialSectionProps>) {
+export function ProductRawMaterialSection({ productId, origin }: Readonly<ProductRawMaterialSectionProps>) {
     const { t, i18n } = useTranslation()
     const queryClient = useQueryClient()
     const [editingId, setEditingId] = useState<number | null>(null)
@@ -201,6 +203,7 @@ export function ProductRawMaterialSection({ productId }: Readonly<ProductRawMate
                         render={({ field }) => (
                             <RawMaterialSelect
                                 inputId="rawMaterialId"
+                                origin={origin}
                                 hasError={!!errors.rawMaterialId}
                                 value={field.value}
                                 onChange={field.onChange}

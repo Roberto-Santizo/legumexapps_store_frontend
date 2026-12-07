@@ -24,10 +24,11 @@ export function initialLaborTemplate(reference: LaborReference, line?: LaborLine
     return {
         code: useExample ? reference.example.code : "", displayName: useExample ? reference.example.displayName : "",
         lineCode: useExample ? reference.example.lineCode : line?.code ?? "", isActive: true,
+        shift: (useExample ? reference.lines.find(item => item.code === reference.example.lineCode)?.shift : line?.shift) ?? "AM",
         calendarMode: useExample ? "excel_reference" : "current_year",
         daysPerYear: useExample ? reference.settings.daysPerYear : currentLaborCalendar(now).daysPerYear, weeklyHours: reference.settings.weeklyHours,
         benefits: structuredClone(reference.settings.benefits),
         positions: useExample ? structuredClone(reference.example.positions) : line ? positionsFromLaborLine(line, reference.settings.benefits.map(item => item.code)) : [],
-        effectiveFrom: businessIsoDate(now), changeReason: "", expectedVersion: 0,
+        effectiveFrom: businessIsoDate(now), changeReason: "", expectedVersion: 0, energy: null, resourceType: "labor", depreciation: null,
     }
 }

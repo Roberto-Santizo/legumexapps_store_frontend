@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import type { LaborTemplateDetail } from "@/feature/rawMaterialTransformation/schema/laborTemplate.schema"
 import { formatGtq } from "@/feature/rawMaterialTransformation/util/laborTemplateForm"
 import { statusPillClassName } from "@/shared/utils/statusPillClassName"
+import { numberLocale } from "@/shared/format/number"
 
 type Props = Pick<LaborTemplateDetail, "benefits" | "positions" | "calculation">
 
@@ -18,7 +19,7 @@ export function LaborBenefitsSummary({ benefits, positions, calculation }: Reado
             <thead className="bg-canvas text-ink-600"><tr>{["concept", "percentage", "basis", "appliesTo", "status"].map(key => <th key={key} scope="col" className={`px-4 py-3 font-semibold ${key === "percentage" ? "text-right" : "text-left"}`}>{t(`laborTemplate.${key}`)}</th>)}</tr></thead>
             <tbody>{benefits.map(benefit => <tr key={benefit.code} className="border-t border-line text-ink-900">
                 <th scope="row" className="px-4 py-3 text-left font-medium">{benefit.displayName}</th>
-                <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums" title={`${benefit.percentage.toLocaleString(i18n.language, { maximumFractionDigits: 20 })}%`}>{benefit.percentage.toLocaleString(i18n.language, { maximumFractionDigits: 4 })}%</td>
+                <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums" title={`${benefit.percentage.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 20 })}%`}>{benefit.percentage.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 4 })}%</td>
                 <td className="px-4 py-3">{t(benefit.basis === "salary" ? "laborTemplate.salaryBasis" : "laborTemplate.salaryBonusBasis")}</td>
                 <td className="px-4 py-3">{t("laborTemplate.includedCount", { count: benefit.isActive ? positions.filter(position => position.isActive && position.applicableBenefitCodes.includes(benefit.code)).length : 0 })}</td>
                 <td className="px-4 py-3"><span className={statusPillClassName(benefit.isActive ? "success" : "danger")}>{t(benefit.isActive ? "laborTemplate.active" : "laborTemplate.inactive")}</span></td>

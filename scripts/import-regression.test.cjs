@@ -150,6 +150,8 @@ test("the labor list offers the HR importer only to users allowed to create labo
     const { LaborTemplatesPage } = h.load("src/feature/rawMaterialTransformation/page/laborTemplates.page.tsx", {
         "react-router-dom": { Link: "a" }, "react-i18next": { useTranslation: () => ({ t: key => key }) },
         "@/feature/rawMaterialTransformation/api/laborTemplate.api": { getLaborTemplatesAPI() {} },
+        "../api/laborTemplate.api": {},
+        "@/shared/component/permanentDeleteButton.component": { PermanentDeleteButton: "permanent-delete" },
         "@/feature/rawMaterialTransformation/util/laborTemplateForm": { formatGtq: value => value },
         "@/feature/rawMaterialTransformation/component/laborImportPanel.component": { LaborImportPanel: "labor-import" },
         "@/shared/component/pageContainer.component": { PageContainer: "main" },

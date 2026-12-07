@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { apiItemResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema } from "@/shared/schema/apiResponse.schema"
 
 export const loginRequestSchema = z.object({
     username: z.string().trim().min(1),

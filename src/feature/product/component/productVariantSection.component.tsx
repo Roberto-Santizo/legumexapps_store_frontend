@@ -1,3 +1,4 @@
+import { MissingFieldsNotice } from "@/shared/component/missingFieldsNotice.component"
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
 import { useState } from "react"
 import { useForm, Controller } from "react-hook-form"
@@ -7,6 +8,9 @@ import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 import { z } from "zod"
 import { createProductVariantSchema } from "@/feature/product/schema/productVariant.schema"
+import { DELIVERY_TERMS } from "../constant/deliveryTerm.constant"
+import { FULFILLMENT_ROUTES } from "@/feature/product/constant/fulfillmentRoute.constant"
+import type { FulfillmentRoute } from "@/feature/product/constant/fulfillmentRoute.constant"
 import type { ProductVariantResponse } from "@/feature/product/schema/productVariant.schema"
 import {
     createProductVariantAPI,
@@ -19,13 +23,18 @@ import { PresentationSelect } from "@/feature/presentation/component/presentatio
 import { FormField } from "@/shared/component/formField.component"
 import { Input } from "@/shared/component/input.component"
 import { Checkbox } from "@/shared/component/checkbox.component"
+import { Select } from "@/shared/component/select.component"
 import { Button } from "@/shared/component/button.component"
 import { Table, TableBody, TableContainer, TableEmpty, TableHead, TableRow, Td, Th } from "@/shared/component/table.component"
 import { getFieldErrorMessage } from "@/shared/i18n/getFieldErrorMessage"
 import { toOptionalNumber } from "@/shared/form/toOptionalNumber"
 
+import { DuplicateProductVariantModal } from "./duplicateProductVariantModal.component"
+import { usePermission } from "@/shared/auth/usePermission"
+
 const variantFormSchema = createProductVariantSchema.omit({ productId: true })
 type VariantFormInput = z.infer<typeof variantFormSchema>
+const EMPTY_VARIANT: Partial<VariantFormInput> = { usesPalletKit: true, defaultFulfillmentRoute: "direct", defaultDeliveryTerm: "exw" }
 
 // Partial: una variante antigua puede no tener boxesPerPallet/bagsPerBox; se precarga vacía para
 // poder editarla, pero el schema exige completarlos antes de guardar.
@@ -37,14 +46,23 @@ function toFormValues(variant: ProductVariantResponse): Partial<VariantFormInput
         bagsPerBox: variant.bagsPerBox ?? undefined,
         unitsPerIntermediatePackage: variant.unitsPerIntermediatePackage ?? undefined,
         usesPalletKit: variant.usesPalletKit,
+        defaultFulfillmentRoute: variant.defaultFulfillmentRoute,
+        defaultDeliveryTerm: variant.defaultDeliveryTerm,
     }
 }
 
-export function ProductVariantSection({ productId }: Readonly<{ productId: number }>) {
+// defaultFulfillmentRoute: la forma de surtido elegida al inicio del recorrido (products.supplyRoute). Con ella el
+// campo y la columna se ocultan: todos los SKU la usan y el backend la impone. Sin ella (productos anteriores) se
+// sigue eligiendo por SKU.
+export function ProductVariantSection({ productId, defaultFulfillmentRoute }: Readonly<{ productId: number; defaultFulfillmentRoute?: FulfillmentRoute }>) {
     const { t } = useTranslation()
+    const { hasPermission } = usePermission()
+    const [duplicateVariant, setDuplicateVariant] = useState<ProductVariantResponse | null>(null)
     const queryClient = useQueryClient()
     const [editingId, setEditingId] = useState<number | null>(null)
     const [formResetKey, setFormResetKey] = useState(0)
+    const routeFromProduct = defaultFulfillmentRoute !== undefined
+    const emptyVariant: Partial<VariantFormInput> = { ...EMPTY_VARIANT, defaultFulfillmentRoute: defaultFulfillmentRoute ?? EMPTY_VARIANT.defaultFulfillmentRoute }
 
     const variantsQuery = useQuery({ queryKey: ["productVariants"], queryFn: getProductVariantsAPI })
     const presentationsQuery = useQuery({ queryKey: ["presentations"], queryFn: getPresentationsAPI })
@@ -57,9 +75,10 @@ export function ProductVariantSection({ productId }: Readonly<{ productId: numbe
         control,
         handleSubmit,
         reset,
-        formState: { errors },
-    } = useForm<VariantFormInput>({ resolver: zodResolver(variantFormSchema), defaultValues: { usesPalletKit: true } })
+        formState,
+    } = useForm<VariantFormInput>({ resolver: zodResolver(variantFormSchema), defaultValues: emptyVariant })
 
+    const { errors } = formState
     const invalidate = () => Promise.all([
         queryClient.invalidateQueries({ queryKey: ["productVariants"] }),
         queryClient.invalidateQueries({ queryKey: ["products"] }),
@@ -70,7 +89,7 @@ export function ProductVariantSection({ productId }: Readonly<{ productId: numbe
         onSuccess: (data) => {
             invalidate()
             toast.success(data.message)
-            reset({ usesPalletKit: true })
+            reset(emptyVariant)
             setFormResetKey((key) => key + 1)
         },
         onError: (error) => showErrorToast(error),
@@ -83,7 +102,7 @@ export function ProductVariantSection({ productId }: Readonly<{ productId: numbe
             invalidate()
             toast.success(data.message)
             setEditingId(null)
-            reset({ usesPalletKit: true })
+            reset(emptyVariant)
             setFormResetKey((key) => key + 1)
         },
         onError: (error) => showErrorToast(error),
@@ -113,11 +132,12 @@ export function ProductVariantSection({ productId }: Readonly<{ productId: numbe
 
     function cancelEdit() {
         setEditingId(null)
-        reset({ usesPalletKit: true })
+        reset(emptyVariant)
     }
 
     return (
         <div>
+            {duplicateVariant && hasPermission("products:edit") && <DuplicateProductVariantModal variant={duplicateVariant} onClose={() => setDuplicateVariant(null)} />}
             <TableContainer className="mb-4">
                 <Table>
                     <TableHead>
@@ -128,6 +148,8 @@ export function ProductVariantSection({ productId }: Readonly<{ productId: numbe
                             <Th>{t("productVariant.form.bagsPerBox")}</Th>
                             <Th>{t("productVariant.form.unitsPerIntermediatePackage")}</Th>
                             <Th>{t("productVariant.form.usesPalletKit")}</Th>
+                            {!routeFromProduct && <Th>{t("productVariant.form.fulfillmentRoute")}</Th>}
+                            <Th>{t("productVariant.form.defaultDeliveryTerm")}</Th>
                             <Th>{t("common.actions")}</Th>
                         </TableRow>
                     </TableHead>
@@ -140,7 +162,10 @@ export function ProductVariantSection({ productId }: Readonly<{ productId: numbe
                                 <Td>{variant.bagsPerBox ?? "-"}</Td>
                                 <Td>{variant.unitsPerIntermediatePackage ?? "-"}</Td>
                                 <Td>{t(variant.usesPalletKit ? "common.yes" : "common.no")}</Td>
+                                {!routeFromProduct && <Td>{t(`productVariant.form.fulfillmentRouteShort.${variant.defaultFulfillmentRoute}`)}</Td>}
+                                <Td>{t(`quote.deliveryTerm.options.${variant.defaultDeliveryTerm}`)}</Td>
                                 <Td className="space-x-3">
+                                    {hasPermission("products:edit") && <Button variant="secondary" onClick={() => setDuplicateVariant(variant)}>{t("duplication.action")}</Button>}
                                     <button
                                         type="button"
                                         onClick={() => startEdit(variant)}
@@ -163,7 +188,7 @@ export function ProductVariantSection({ productId }: Readonly<{ productId: numbe
                 </Table>
             </TableContainer>
 
-            <form key={formResetKey} onSubmit={onSubmit} className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <form key={formResetKey} onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                 <FormField
                     label={t("productVariant.form.skuCode")}
                     htmlFor="skuCode"
@@ -250,6 +275,24 @@ export function ProductVariantSection({ productId }: Readonly<{ productId: numbe
                     <p className="text-sm text-ink-600">{t("productVariant.form.usesPalletKitHint")}</p>
                 </div>
 
+                {!routeFromProduct && <><div className="sm:col-span-2">
+                    <FormField label={t("productVariant.form.fulfillmentRoute")} htmlFor="defaultFulfillmentRoute" error={getFieldErrorMessage(t, errors.defaultFulfillmentRoute)} required>
+                        <Select id="defaultFulfillmentRoute" hasError={!!errors.defaultFulfillmentRoute} {...register("defaultFulfillmentRoute")}>
+                            {FULFILLMENT_ROUTES.map(route => <option key={route} value={route}>{t(`productVariant.form.fulfillmentRouteOptions.${route}`)}</option>)}
+                        </Select>
+                    </FormField>
+                </div>
+                <p className="mb-5 -mt-3 text-sm text-ink-600 sm:col-span-2">{t("productVariant.form.fulfillmentRouteHint")}</p></>}
+
+                <div className="sm:col-span-2">
+                    <FormField label={t("productVariant.form.defaultDeliveryTerm")} htmlFor="defaultDeliveryTerm" required error={getFieldErrorMessage(t, errors.defaultDeliveryTerm)}>
+                        <Select id="defaultDeliveryTerm" {...register("defaultDeliveryTerm")}>
+                            {DELIVERY_TERMS.map(term => <option key={term} value={term}>{t(`quote.deliveryTerm.options.${term}`)}</option>)}
+                        </Select>
+                    </FormField>
+                </div>
+
+                <div className="sm:col-span-2"><MissingFieldsNotice errors={errors} labels={Object.fromEntries(["skuCode", "presentationId", "boxesPerPallet", "bagsPerBox", "unitsPerIntermediatePackage", "usesPalletKit", "defaultFulfillmentRoute", "defaultDeliveryTerm"].map(key => [key, t(`productVariant.form.${key === "defaultFulfillmentRoute" ? "fulfillmentRoute" : key}`)]))} show={formState.isSubmitted && Object.keys(errors).length > 0} /></div>
                 <div className="flex gap-3 sm:col-span-2">
                     <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
                         {editingId ? t("common.save") : t("productVariant.form.addButton")}

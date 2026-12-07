@@ -1,9 +1,9 @@
 import { z } from "zod"
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { quoteOrderPricingSchema } from "@/feature/quote/schema/quoteOrderReview.schema"
-import { quoteReviewDeliveryResultSchema, quoteReviewDetailSchema, quoteReviewNotifyResultSchema, quoteReviewSchema } from "@/feature/quoteReview/schema/quoteReview.schema"
+import { quoteReviewDeliveryResultSchema, quoteReviewDetailSchema, quoteReviewNotifyResultSchema, quoteReviewSchema, quoteReviewTechnicalSchema } from "@/feature/quoteReview/schema/quoteReview.schema"
 import type { QuoteReviewDeliveryRequest } from "@/feature/quoteReview/util/quoteReviewDelivery"
 import type { QuoteDeliveryRecipients } from "@/feature/quote/schema/quoteOrderReview.schema"
 import type { QuoteReviewStatus } from "@/feature/quoteReview/schema/quoteReview.schema"
@@ -92,6 +92,16 @@ export async function deliverQuoteReviewAPI(orderId: string, input: { recipients
     try {
         const { data } = await api.post(`/admin/quote-reviews/${orderId}/delivery`, multipartWithPdf(input, pdfFile))
         return deliveryResponseSchema.parse(data)
+    } catch (error) {
+        handleApiError(error)
+    }
+}
+
+// Tabla detallada de costos de cada línea del pedido (mismo desglose que la hoja técnica de costos).
+export async function getQuoteReviewTechnicalAPI(orderId: string) {
+    try {
+        const { data } = await api.get(`/technical-sheets/reviews/${orderId}`)
+        return apiItemResponseSchema(quoteReviewTechnicalSchema).parse(data).data
     } catch (error) {
         handleApiError(error)
     }

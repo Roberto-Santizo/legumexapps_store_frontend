@@ -1,6 +1,6 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { getBulkImportTemplate, postBulkImportFile } from "@/shared/api/bulkImport.api"
 import { responseRawMaterialSchema } from "@/feature/rawMaterial/schema/rawMaterial.schema"
 import type { CreateRawMaterialInput, UpdateRawMaterialInput } from "@/feature/rawMaterial/schema/rawMaterial.schema"

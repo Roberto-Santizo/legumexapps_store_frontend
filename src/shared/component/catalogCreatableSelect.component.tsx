@@ -22,12 +22,15 @@ export type CatalogCreateModalProps<T> = {
 type CatalogCreatableSelectProps<T extends { id: number }> = CatalogSelectProps & {
     options: SearchableSelectOption[]
     renderCreateModal: (props: CatalogCreateModalProps<T>) => ReactNode
+    isDisabled?: boolean
+    isLoading?: boolean
+    placeholder?: string
 }
 
 // Searchable catalog select that, when the typed name doesn't exist, offers "Create '<text>'" and opens the
 // catalog's own quick-create modal; the created item is selected right away. A modal (instead of creating from
 // the name alone) lets the admin fill the fields the backend requires, such as the cost.
-export function CatalogCreatableSelect<T extends { id: number }>({ inputId, hasError, value, onChange, options, renderCreateModal }: Readonly<CatalogCreatableSelectProps<T>>) {
+export function CatalogCreatableSelect<T extends { id: number }>({ inputId, hasError, value, onChange, options, renderCreateModal, isDisabled, isLoading, placeholder }: Readonly<CatalogCreatableSelectProps<T>>) {
     const { t } = useTranslation()
     const [pendingDisplayName, setPendingDisplayName] = useState<string | null>(null)
 
@@ -38,7 +41,9 @@ export function CatalogCreatableSelect<T extends { id: number }>({ inputId, hasE
                 hasError={hasError}
                 options={options}
                 filterOption={createFilter({ stringify: option => `${option.data.searchText ?? option.label} ${option.value}` })}
-                placeholder={t("common.searchPlaceholder")}
+                placeholder={placeholder ?? t("common.searchPlaceholder")}
+                isDisabled={isDisabled}
+                isLoading={isLoading}
                 noOptionsMessage={() => t("common.noOptionsFound")}
                 isClearable
                 value={options.find((option) => option.value === value) ?? null}

@@ -2,7 +2,7 @@ import { isAxiosError } from "axios"
 import { ZodError } from "zod"
 import { FrontendI18nError } from "@/shared/i18n/frontendI18nError"
 import i18n from "@/shared/i18n/i18n"
-import type { ApiMessageResponse } from "./apiResponse.schema"
+import type { ApiMessageResponse } from "../schema/apiResponse.schema"
 
 export function handleApiError(error: unknown): never {
     if (isAxiosError<ApiMessageResponse>(error) && error.response) {

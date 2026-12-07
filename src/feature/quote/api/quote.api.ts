@@ -5,7 +5,7 @@ import {
     apiItemResponseSchema,
     apiListResponseSchema,
     apiMutationResponseSchema,
-} from "@/shared/api/apiResponse.schema"
+} from "@/shared/schema/apiResponse.schema"
 import {
     quotableProductSchema,
     representativeQuoteCalculationSchema,

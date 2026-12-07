@@ -11,6 +11,7 @@ import type { DestinationCountry } from "@/feature/destination/schema/destinatio
 import { Chip } from "@/shared/component/chip.component"
 import { FormField } from "@/shared/component/formField.component"
 import { Select } from "@/shared/component/select.component"
+import { DeliveryTermSelect } from "./deliveryTermSelect.component"
 import { CatalogQuoteSection, CatalogQuoteSelectionCards } from "@/shared/component/catalogQuoteUi.component"
 import { SearchableSelect } from "@/shared/component/searchableSelect.component"
 import type { SearchableSelectOption } from "@/shared/component/searchableSelect.component"
@@ -58,6 +59,8 @@ type QuoteCalculatorFormProps = {
     // Cotizador admin: ve el catálogo completo sin filtrar por cliente, así que cada tarjeta muestra
     // el cliente dueño para distinguir productos parecidos. El representante ya eligió su cliente.
     showClientName?: boolean
+    // Cotizador admin: elige la forma de surtido (PCT o desde bodega) de esta cotización. Vacío = la del SKU.
+    showDeliveryTerm?: boolean
 }
 
 const LIVE_PREVIEW_DEBOUNCE_MS = 500
@@ -128,6 +131,7 @@ export function QuoteCalculatorForm({
     onProductChange,
     customQuoteHref,
     showClientName = false,
+    showDeliveryTerm = false,
 }: Readonly<QuoteCalculatorFormProps>) {
     const { t, i18n } = useTranslation()
     const navigate = useNavigate()
@@ -228,6 +232,10 @@ export function QuoteCalculatorForm({
     // (QuotableVariant.*MaterialOptionGroups). Se usa watch("productVariantId") porque importa la variante.
     const selectedVariantId = watch("productVariantId")
     const selectedVariant = variants.find((variant) => variant.id === selectedVariantId)
+    const deliveryTerm = watch("deliveryTerm")
+    useEffect(() => {
+        if (showDeliveryTerm) setValue("deliveryTerm", selectedVariant?.defaultDeliveryTerm ?? "exw")
+    }, [selectedVariant?.id, selectedVariant?.defaultDeliveryTerm, showDeliveryTerm, setValue])
     const watchedRequestedPallets = watch("requestedPallets")
     const palletCount = Number.isInteger(watchedRequestedPallets) && watchedRequestedPallets > 0 ? watchedRequestedPallets : 0
     const totalWeightKg = selectedVariant ? calculateTotalOrderWeightKg(selectedVariant, watchedRequestedPallets) : null
@@ -665,7 +673,7 @@ export function QuoteCalculatorForm({
                                 </FormField>
                             }
                             materialsSection={<QuoteMaterialGroups groups={allMaterialGroups} included={{ pallet: kitIncluded }} onSelect={handleMaterialSelect} />}
-                            destinationSection={renderDestinationSection()}
+                            destinationSection={<>{showDeliveryTerm ? <DeliveryTermSelect value={deliveryTerm ?? "exw"} onChange={term => setValue("deliveryTerm", term, { shouldDirty: true })} /> : selectedVariant && <p className="rounded-control border border-line bg-canvas p-3 text-sm">{t("quote.deliveryTerm.label")}: {t(`quote.deliveryTerm.options.${selectedVariant.defaultDeliveryTerm ?? "exw"}`)}</p>}{renderDestinationSection()}</>}
                             liveTotal={liveTotal}
                             canSubmit={canSubmit}
                             isSubmitting={isSubmitting}

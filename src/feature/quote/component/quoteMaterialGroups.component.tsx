@@ -92,7 +92,7 @@ export function QuoteLiveTotal({ total, isLoading, pallets }: Readonly<QuoteLive
     )
 }
 
-export type IncludedMaterial = { id: number; displayName: string; displayNameEn?: string | null }
+type IncludedMaterial = { id: number; displayName: string; displayNameEn?: string | null }
 
 type QuoteMaterialGroupsProps = {
     groups: MaterialGroup[]

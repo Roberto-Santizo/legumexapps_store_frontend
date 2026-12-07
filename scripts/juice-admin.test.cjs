@@ -198,7 +198,7 @@ test("juice cell values never render object stringification", () => {
 
 test("juice editor decisions keep title, path and recipe base", () => {
     const { juiceEditorTitleKey, juiceRowPath, recipeMixBaseUnits, buildReferenceOptions } = loader()("src/feature/juice/util/juiceSectionRows.ts")
-    const { mixResource, presentationsResource } = juiceFieldsModule()
+    const { mixResource, rawMaterialsResource } = juiceFieldsModule()
     const row = { id: 4, isActive: true, percentage: 42.123456 }
     assert.equal(juiceEditorTitleKey(true, row), "juice.viewDetails")
     assert.equal(juiceEditorTitleKey(true, undefined), "juice.viewDetails")
@@ -206,7 +206,7 @@ test("juice editor decisions keep title, path and recipe base", () => {
     assert.equal(juiceEditorTitleKey(false, undefined), "juice.add")
     assert.equal(juiceRowPath(mixResource, undefined), "/admin/juices/mix")
     assert.equal(juiceRowPath(mixResource, row), "/admin/juices/mix/4")
-    assert.equal(recipeMixBaseUnits(presentationsResource, 100000000, row), undefined)
+    assert.equal(recipeMixBaseUnits(rawMaterialsResource, 100000000, row), undefined)
     assert.equal(recipeMixBaseUnits(mixResource, 100000000, row), 100000000 - 42123456)
     assert.equal(recipeMixBaseUnits(mixResource, 100000000, { ...row, isActive: false }), 100000000)
     assert.equal(recipeMixBaseUnits(mixResource, 60000000, undefined), 60000000)
@@ -324,12 +324,12 @@ test("juice section shows loading, error and table states", () => {
 })
 
 test("juice section recipe total is an output with ready/incomplete state", () => {
-    const { mixResource, presentationsResource } = juiceFieldsModule()
+    const { mixResource, rawMaterialsResource } = juiceFieldsModule()
     const ready = mixOutput(juiceSectionHarness({ rows: { data: mixRows } }).render({ resource: mixResource, juiceId: 5 }))
     assert.ok(ready.props.className.includes("text-success") && text(ready).includes('"total":100') && text(ready).includes("juice.mixReady"))
     const partial = mixOutput(juiceSectionHarness({ rows: { data: [mixRows[0], { ...mixRows[1], isActive: false }] } }).render({ resource: mixResource, juiceId: 5 }))
     assert.ok(partial.props.className.includes("text-danger") && text(partial).includes('"total":60') && text(partial).includes("juice.mixIncomplete"))
-    assert.equal(mixOutput(juiceSectionHarness().render({ resource: presentationsResource, juiceId: 5 })), undefined)
+    assert.equal(mixOutput(juiceSectionHarness().render({ resource: rawMaterialsResource, juiceId: 5 })), undefined)
 })
 
 test("juice section permissions gate create, edit and status actions", () => {
@@ -343,13 +343,13 @@ test("juice section permissions gate create, edit and status actions", () => {
 })
 
 test("juice section status toggle sends the row id and a text label", () => {
-    const { presentationsResource, mixResource } = juiceFieldsModule()
+    const { rawMaterialsResource, mixResource } = juiceFieldsModule()
     const toggleOf = (resource, data) => {
         const h = juiceSectionHarness({ rows: { data }, permissions: ["juices:edit"] })
         h.render({ resource, juiceId: 5 }).find(node => node.type === "StatusToggleButton").props.onToggle()
         return h.toggles[0]
     }
-    assert.deepEqual(toggleOf(presentationsResource, [{ id: 3, isActive: true, displayLabel: "6x354 ML" }]), [3, "6x354 ML", true])
+    assert.deepEqual(toggleOf(rawMaterialsResource, [{ id: 3, isActive: true, displayLabel: "6x354 ML" }]), [3, "6x354 ML", true])
     assert.deepEqual(toggleOf(mixResource, [mixRows[0]]), [1, "juice.recipe", true])
 })
 
@@ -546,9 +546,9 @@ test("initial product import confirm is enabled only for a clean preview with va
 })
 
 test("active juice catalog has no selling price, margin or logistics configuration", () => {
-    const { juiceFields, presentationsResource } = juiceFieldsModule()
+    const { juiceFields, rawMaterialsResource } = juiceFieldsModule()
     assert.ok(!juiceFields.some(field => field.name === "pricePerPound"))
-    assert.ok(!presentationsResource.fields.some(field => field.name === "marginPerCase"))
+    assert.ok(!rawMaterialsResource.fields.some(field => field.name === "marginPerCase"))
     const schemas = loader()("src/feature/juice/schema/juice.schema.ts")
     assert.equal(schemas.juiceInputSchema.safeParse({ code: "SYN", displayName: "Synthetic", clientId: 1 }).success, true)
     assert.equal(schemas.juiceInputSchema.safeParse({ code: "SYN", displayName: "Synthetic", clientId: 1, pricePerPound: 2 }).success, false)

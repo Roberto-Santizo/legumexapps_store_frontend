@@ -1,3 +1,5 @@
+import { isObsoleteAuthResponse } from "./authResponse"
+import { AuthSessionExpiredError } from "@/shared/auth/authSessionExpiredError"
 import axios from "axios"
 import i18n from "@/shared/i18n/i18n"
 import { readAuthSession } from "@/shared/auth/authStorage"
@@ -21,11 +23,17 @@ api.interceptors.request.use((config) => {
 })
 
 api.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        if (response.config.url !== LOGIN_ENDPOINT && isObsoleteAuthResponse(response.config.headers?.Authorization, readAuthSession()?.token)) {
+            return Promise.reject(new AuthSessionExpiredError(i18n.t("auth.sessionExpired")))
+        }
+        return response
+    },
     (error) => {
         const isLoginRequest = error.config?.url === LOGIN_ENDPOINT
         if (error.response?.status === 401 && !isLoginRequest) {
-            emitAuthSessionExpired()
+            if (!isObsoleteAuthResponse(error.config?.headers?.Authorization, readAuthSession()?.token)) emitAuthSessionExpired()
+            return Promise.reject(new AuthSessionExpiredError(i18n.t("auth.sessionExpired")))
         }
         return Promise.reject(error)
     }

@@ -1,8 +1,194 @@
 {
+  "transformationOperation": {
+    "staffCount_one": "Staff: {{count}} person",
+    "staffCount_other": "Staff: {{count}} people",
+    "noStaff": "Staff: not applicable (equipment or energy)",
+    "noRouteForProduct": "This source and output product have no active production route. Create it in Production routes and come back.",
+    "reloadRoute": "Update from route",
+    "selectRoute": "Select the route",
+    "routeLabel": "Production route",
+    "linesTitle": "Route and lines for this transformation",
+    "selectedLineCount_one": "{{count}} selected line",
+    "selectedLineCount_other": "{{count}} selected lines",
+    "linesHint": "Lines come from the production route of the product: all its stages are used, in order. To change a line or template, edit the route and use \"Update from route\".",
+    "completeLines": "Choose the production route of the product to calculate the labor and energy of its stages.",
+    "additionalLine": "Additional line",
+    "selectLine": "Select a line and its staffing template",
+    "addLine": "Add stage",
+    "removeLine": "Remove line",
+    "removeLineNamed": "Remove {{line}}",
+    "defaultLines": "Load route stages",
+    "savedLine": "Saved values",
+    "unavailableLine": "Saved line unavailable in the current catalog",
+    "lineNeedsParameters": "Choose a template configured for this product. Capacities and conversions from other products are never assigned.",
+    "configureLineHint": "Costs come from staffing templates. If a line or trimming alternative is missing, configure its parameters for this product in settings and refresh the options.",
+    "refreshSelectedLines": "Changing or adding lines will use current staffing templates, parameters and exchange rate versions. The previous record is retained until you save. Continue?",
+    "incompatibleLines": "All lines must convert to the same output product and state. Review the selected parameters.",
+    "automaticLaborHint": "Reception, washing, trimming and processing labor is calculated using the staffing templates and parameters for the product. You do not need to enter these costs here.",
+    "laborParametersRequired": "Apply the product parameters to calculate labor and save the transformation.",
+    "legacyLaborNotice": "This record retains earlier labor costs. To update it, apply the product parameters; you will be asked to confirm replacing those amounts with the template calculation.",
+    "settingsTitle": "Production routes",
+    "settingsHint": "Find a product and choose which line performs each stage and its conversions. Lb/h come from Line throughput. The route is reused when creating transformations.",
+    "productParameters": "Routes by product",
+    "tableProduct": "Product",
+    "tableConfiguration": "Configuration",
+    "tableStages": "Stages",
+    "findProduct": "Find a product or configuration",
+    "product": "Semi-processed product / source",
+    "status": "Status",
+    "stageCount_one": "{{count}} stage",
+    "stageCount_other": "{{count}} stages",
+    "updateVariables": "Edit route",
+    "backToParameters": "Back to production routes",
+    "productDetails": "View or edit general product details",
+    "appliedParameters": "Selected product route",
+    "consumeHint": "Values saved in Production routes are used here. Open those settings to change the product's route.",
+    "chooseProductFirst": "First complete the source raw material and output product codes. Only their compatible routes will then load.",
+    "productAlternative": "Operation alternative for this product",
+    "useCurrentParameters": "Use current version",
+    "openSettings": "Open production routes in another tab",
+    "noProductParameters": "This product has no compatible production route yet.",
+    "createExternally": "Configure this product in another tab",
+    "noProductsFound": "No products or configurations match this search.",
+    "title": "Throughput and conversions",
+    "description": "Configure capacities and conversions per product and stage for reuse in transformations.",
+    "transformations": "Transformations",
+    "create": "Create configuration",
+    "edit": "Edit configuration",
+    "manage": "Open settings",
+    "createHere": "Configure without leaving this transformation",
+    "configuration": "Operation configuration",
+    "configurationHint": "These values apply to new transformations. Saved records retain the values they used.",
+    "useHint": "Load the product's usual route. Adjust only the stages that change for this case.",
+    "conversionHint": "C (processed lb/h) = A (Yield lb/h) × % Conversion. If A is measured in raw material, the % is each transformation's yield; if A is already finished product, it is 100%. Cost per lb = B (Template hourly cost) ÷ C, converted to USD with the exchange rate. Σ is the sum of all stages.",
+    "displayName": "Configuration name",
+    "sourceCode": "Source raw material code",
+    "sourceName": "Source raw material name",
+    "source": "Rate source",
+    "sourceFromCatalog": "Chosen from Source raw materials; the code and name are not typed by hand.",
+    "sourceMissing": "Code “{{code}}” is not in Source raw materials. Choose the raw material from the catalog to save; to retire this configuration only, clear “Available for new transformations”.",
+    "createSource": "Create source raw material (opens in a new tab)",
+    "targetCode": "Output product code",
+    "targetName": "Output product name",
+    "targetState": "Output product state",
+    "inputState": "Product state",
+    "stage": "Stage",
+    "template": "Template",
+    "capacity": "Yield lb/h (A)",
+    "conversion": "% Conversion",
+    "equivalent": "Processed lb (C)",
+    "hourlyCost": "Template hourly cost (B)",
+    "unitCost": "Cost per lb (B/C, USD)",
+    "costPerPoundGtq": "Cost per lb (B/C, GTQ)",
+    "stagePreview": "C = A × % = {{equivalent}} lb/h · B = GTQ {{hourly}}/h · Cost per lb = B ÷ C = GTQ {{gtq}}",
+    "stagePreviewPending": "Choose the template and enter A and % to see C and the cost per pound.",
+    "boardTitle": "Labor cost by stage",
+    "conversionFromYield": "= Transformation yield",
+    "conversionFull": "100% (A is already {{state}})",
+    "conversionOwnHint": "Intermediate state: % Conversion = final pounds ÷ pounds counted in A.",
+    "previewYield": "Yield for the preview (%)",
+    "previewYieldHint": "Only to see the calculation here; it is not saved. Each transformation uses its own yield.",
+    "yieldShort": "yield",
+    "conversionYieldLabel": "{{value}}% (yield)",
+    "boardTotal": "Σ Cost per pound (labor + energy)",
+    "boardHint": "Preview with the current exchange rate: GTQ {{rate}} per USD ({{source}}). The final cost is calculated when this configuration is used in a transformation.",
+    "boardNoRate": "The exchange rate is missing: the cost is shown in quetzales only. Set it in Shared exchange rate.",
+    "templateSearch": "Type template code or name",
+    "templateNotFound": "No templates match",
+    "revision": "Version {{value}}",
+    "removeStage": "Remove stage",
+    "addStage": "Add {{stage}}",
+    "activeConfiguration": "Available for new transformations",
+    "validation": "Complete the required fields. Use positive capacity and a conversion greater than 0 and up to 100%.",
+    "search": "Search by configuration, code or product",
+    "empty": "No operation configurations yet.",
+    "optionsPermission": "Transformation view access is required to select its operational templates.",
+    "rateTitle": "Shared exchange rate",
+    "rateHint": "Quetzales per 1 US dollar. Used to convert template costs to USD; saved calculations retain their rate.",
+    "gtqPerUsd": "GTQ per 1 USD",
+    "rateDate": "Rate date",
+    "saveRate": "Save exchange rate",
+    "rateSaved": "Exchange rate saved.",
+    "rateRange": "The exchange rate must be between 7 and 9 quetzales per dollar. Check it is not a typo (for example 78 instead of 7.8).",
+    "rateDecimals": "Use at most 6 decimals.",
+    "rateLargeChangeTitle": "Confirm the exchange rate change?",
+    "rateLargeChangeMessage": "The rate changes from {{previous}} to {{next}} ({{percent}}%), more than {{threshold}}%. Every cost in quetzales will change in the same proportion. Confirm only if the value is correct.",
+    "rateLargeChangeConfirm": "Yes, save the rate",
+    "missingRate": "Configure the rate, date and source in Production routes → Shared exchange rate.",
+    "normalizedTo": "All conversions are expressed in pounds of the output product: {{state}}.",
+    "apply": "Load parameters",
+    "updateParameters": "Update parameters",
+    "adjust": "Adjust only this transformation",
+    "adjustHint": "Change only the values that differ for this case. The base configuration and other stages retain their values.",
+    "restore": "Restore base values",
+    "baseValues": "Base: {{capacity}} lb/h · {{conversion}}%",
+    "frozenHint": "The saved calculation's templates and rate are retained. Updating parameters loads current references and requires saving again.",
+    "savedParameters": "Saved parameters",
+    "noMatch": "No active configurations match these source and output codes. You can create one here if permitted.",
+    "replaceManualLabor": "Loading templates will replace manual labor concepts in this transformation to avoid duplicate charges. Continue?",
+    "replaceParameters": "This transformation's parameters and adjustments will be replaced with the current configuration. You can review the calculation before saving. Continue?",
+    "unavailableTemplate": "Template {{id}} unavailable",
+    "unavailableConfiguration": "The configuration has an unavailable template or the exchange rate is missing. Check the settings.",
+    "identityChanged": "The codes changed. Load a compatible configuration before saving.",
+    "calculating": "Calculating stage costs…",
+    "previousParameters": "Previous calculation parameters",
+    "stages": {
+      "reception": "Raw material reception",
+      "washing": "Washing",
+      "trimming": "Trimming",
+      "processing": "Processing",
+      "freezing": "Tunnel (freezing)"
+    },
+    "states": {
+      "raw_material": "Raw material",
+      "washed": "Washed",
+      "trimmed": "Trimmed",
+      "frozen": "Frozen",
+      "semi_processed": "Semi-processed"
+    },
+    "energyHourly": "+ energy: {{kw}} kW × Q {{rate}}/kWh = Q {{value}}/h",
+    "energyUnitCost": "+ energy $ {{usd}} (Q {{gtq}}/lb, in Other)",
+    "depreciationHourly": "+ depreciation: Q {{value}}/h",
+    "depreciationUnitCost": "+ depreciation $ {{usd}} (Q {{gtq}}/lb, in Other)",
+    "missingRouteStages_one": "{{count}} route stage is missing: {{stages}}. Without it the cost is incomplete; use “Load route stages”.",
+    "missingRouteStages_other": "{{count}} route stages are missing: {{stages}}. Without them the cost is incomplete; use “Load route stages”.",
+    "previewYieldFromSource": "Taken from the source raw material recovery ({{value}} %). You can enter another one for the preview only; it is not saved.",
+    "hourlyBreakdown": "Labor Q {{labor}} + energy/equipment Q {{equipment}}",
+    "stickyTotal": "Σ Cost per pound",
+    "stagesLabel": "Route stages",
+    "sourceMaterial": "Source raw material",
+    "existingRoutes": "Active routes already use this source and output: {{names}}. Check whether you need another route or change the source or output before saving.",
+    "routeCheckFailed": "Could not check for existing routes with this source and output.",
+    "output": {
+      "title": "Processed raw material (route result)",
+      "hint": "Saving creates {{code}} in Raw Materials, using the output product code and name above and this route's cost. No need to open Raw material transformation.",
+      "hintExisting": "{{code}} already exists: saving updates its cost with this route (its data and concepts were loaded from its transformation).",
+      "sourceInfo": "Source {{code}}: cost {{cost}} per lb · recovery {{recovery}} %. Taken from the catalog; not entered here.",
+      "editSource": "Edit in Source raw materials",
+      "quantityHint": "Optional: only estimates hours and total cost; it does not change the cost per pound.",
+      "linkExisting": "{{code}} already exists in Raw Materials without a transformation: link it so this route calculates its cost",
+      "otherCosts_one": "Other costs (optional) · {{count}} concept",
+      "otherCosts_other": "Other costs (optional) · {{count}} concepts",
+      "result": "Processed cost {{cost}} per lb · catalog cost {{catalog}}",
+      "change": "Current catalog cost {{from}} → new {{to}}",
+      "incomplete": "Complete the route (source, output and every stage with its throughput) to calculate the cost.",
+      "incompleteOutput": "Complete the highlighted processed raw material fields (raw material type, freight and each concept name) to calculate the cost.",
+      "lastResult": "Last calculation: {{cost}} per lb",
+      "removeZero_one": "Remove {{count}} concept at $0",
+      "removeZero_other": "Remove {{count}} concepts at $0",
+      "removeZeroHint": "A $0 concept does not change the cost; remove it if it no longer applies.",
+      "stickyLabel": "Processed RM cost:",
+      "save": "Save route and update cost",
+      "saveRouteOnly": "Save route only",
+      "confirmTitle": "Update cost",
+      "confirmMessage": "{{code}} will go from {{from}} to {{to}} per lb and the products using it will be recalculated. Continue?",
+      "fromRouteHint": "You can also save the processed raw material and its cost directly from the route (Production routes)."
+    }
+  },
   "laborImport": {
     "title": "Bulk template import · HR",
     "subtitle": "Enter salary and bonus → upload Excel → confirm",
-    "description": "One worksheet with prefilled position number, template and job title. HR only enters Monthly Salary and Statutory Bonus in the two yellow columns. The system calculates benefits and costs using the module's base percentages and weekly working hours.",
+    "description": "One sheet with Line, Shift, Template, Position no., Job title, Monthly salary and Statutory bonus. The format has two example lines: delete or replace them with yours. If the line code does not exist, the new line is created with its positions. The system calculates benefits and costs with the module base configuration.",
     "download": "Download HR template",
     "validate": "Validate file",
     "validating": "Validating…",
@@ -10,15 +196,16 @@
     "importing": "Importing…",
     "fileError": "Select a nonempty .xlsx file up to 5 MiB.",
     "previewTitle": "Review templates and calculated costs",
-    "confirmHelp": "Lines with complete salaries and bonuses are created. Entirely blank lines remain pending. Review costs and confirm; one invalid row cancels the entire import. Existing codes are updated through Edit template.",
+    "confirmHelp": "Templates (and new lines) with complete salaries and bonuses are created. Entirely blank lines remain pending. Review the costs and confirm; one invalid row cancels the whole import. Existing templates are updated from Edit template.",
     "instructions": {
-      "salaries": "Only enter Monthly Salary and Statutory Bonus, in quetzales with up to two decimals. Enter 0 when an amount does not apply; do not add benefits or the statutory bonus into the salary.",
-      "completeLines": "Complete every position of each line you want to import. Other lines may remain entirely blank until later. Keep position number, template and job title unchanged.",
-      "review": "Upload the Excel file, validate amounts and confirm calculated costs. No percentages, working hours, dates, formulas or SI/NO selections are required. Benefits retain the precision of the module configuration."
+      "salaries": "Enter Monthly salary and Statutory bonus in quetzales with up to two decimals. Enter 0 when an amount does not apply; do not add benefits or bonus into the salary.",
+      "completeLines": "One row per position. Enter the line code, the shift (AM or PM), the template name (the same in every row of the line), the position code and the job title. For a new line use a code that does not exist; the shift is required.",
+      "review": "Upload the Excel file, validate and confirm the calculated costs. You do not enter percentages, working hours or dates: benefits are calculated with the module configuration precision."
     },
     "stats": {
       "selected": "Selected",
       "templates": "Ready to create",
+      "newLines": "New lines",
       "positions": "Registered positions",
       "includedPositions": "Included positions",
       "errors": "Errors"
@@ -30,7 +217,8 @@
       "includedPositions": "Included",
       "monthly": "Monthly total (GTQ)",
       "hourly": "Hourly cost (GTQ)"
-    }
+    },
+    "newLine": "New"
   },
   "laborTemplate": {
     "currentYearDays": "{{year}} · {{days}} days · Automatic",
@@ -47,6 +235,7 @@
     "line": "Line and shift",
     "plant": "Plant",
     "shift": "Shift",
+    "shiftHelp": "Shift this staff or equipment works. Positions are entered in the table below.",
     "status": "Status",
     "active": "Active",
     "inactive": "Inactive",
@@ -129,9 +318,6 @@
     "openExample": "Open Excel example · 43 positions",
     "search": "Search templates by code or name",
     "empty": "No saved templates yet. Create one from a line or open the Excel example.",
-    "loadPositions": "Load line positions",
-    "replaceTitle": "Replace positions",
-    "replaceHelp": "Current rows will be replaced with catalog positions. Salaries and bonuses will be blank for you to enter.",
     "linesTitle": "Lines and positions · Tejar",
     "linesHelp": "Catalog sorted by line name and position code. Original shifts and codes are preserved. Registered counts come from rows, not from line names.",
     "searchLines": "Search lines by code or name",
@@ -140,7 +326,73 @@
     "editLine": "Edit line and positions",
     "saveLine": "Save line",
     "useLine": "Create template from this line",
-    "lineEditHelp": "These are reference positions without salaries. Editing them does not change saved templates or earlier versions."
+    "lineEditHelp": "These are reference positions without salaries. Editing them does not change saved templates or earlier versions.",
+    "recalculationNotice_one": "{{count}} transformation uses this template. Saving a new revision automatically recalculates its cost and its catalog cost (only this template's hourly cost changes). Saved quotes do not change.",
+    "recalculationNotice_other": "{{count}} transformations use this template. Saving a new revision automatically recalculates their costs and catalog costs (only this template's hourly cost changes). Saved quotes do not change.",
+    "energyTitle": "Equipment energy (optional)",
+    "energyHelp": "If this crew operates equipment that uses electricity (e.g. the tunnel), enter the kW it uses per hour and the tariff. Its hourly cost is spread over this template's lb/h throughput, so it follows the real hours, and it adds to Other, not to labor. Leave both empty if not applicable.",
+    "energyPowerKw": "kW per hour",
+    "energyRate": "Tariff (Q/kWh)",
+    "energyHourly": "Energy per hour (kW × tariff)",
+    "energyListCost": "+ energy {{value}}/h",
+    "resourceType": "Resource type",
+    "resourceTypes": {
+      "labor": "Human resource",
+      "equipment": "Equipment",
+      "energy": "Energy resource"
+    },
+    "resourceTypeHelpLabor": "Crew with positions and salaries (direct labor).",
+    "resourceTypeHelpEquipment": "Machine (e.g. tunnel): no positions; its cost is energy and depreciation. Choose the line where it runs.",
+    "resourceTypeHelpEnergy": "Power consumption (e.g. tunnel): no positions or shift; its cost is kW × rate (plus depreciation if any).",
+    "depreciationTitle": "Equipment depreciation (optional)",
+    "depreciationCategoryRequired": "Choose an asset category or clear the depreciation data.",
+    "depreciationFieldRequired": "Missing: with a category selected, depreciation needs all 5 fields.",
+    "depreciationResidualAboveCost": "Residual value cannot exceed the acquisition cost.",
+    "depreciationHelp": "Straight line: (acquisition cost − residual value) × annual rate ÷ operating hours per year. It is spread over this template's lb/h and booked in Other (manufacturing overhead). Leave everything blank if it does not apply.",
+    "depreciationNone": "Not applicable",
+    "depreciationCategory": "Asset category",
+    "depreciationCategories": {
+      "buildings": "Buildings and constructions",
+      "plantations": "Plantations",
+      "installations_furniture": "Non-attached installations and furniture",
+      "machinery_vehicles": "Machinery and vehicles",
+      "computer_equipment": "Computer equipment",
+      "tools": "Tools",
+      "breeding_livestock": "Breeding stock",
+      "other_movables": "Other movable assets"
+    },
+    "depreciationFiscalMax": "tax cap {{value}} %",
+    "depreciationAssetCost": "Acquisition cost (Q)",
+    "depreciationResidual": "Residual value (Q)",
+    "depreciationRate": "Annual rate (%)",
+    "depreciationHours": "Operating hours per year",
+    "depreciationHourly": "Depreciation per hour",
+    "depreciationAnnual": "{{value}} per year",
+    "depreciationAboveFiscal": "The rate exceeds the {{value}} % tax cap (Decree 10-2012, art. 28). It is valid for costing (technical useful life, IFRS), but the excess is not income-tax deductible; confirm with accounting.",
+    "depreciationListCost": "+ depreciation {{value}}/h",
+    "createLine": "New line and positions",
+    "lineCode": "Line code",
+    "lineName": "Line name",
+    "fullHourlyTitle": "Template total cost per hour",
+    "fullHourlySum": "Labor {{labor}} + Energy {{energy}} + Depreciation {{depreciation}} = {{total}} per hour",
+    "renameWarning": "This template is used by {{routes}} production route(s) and {{capacities}} throughput(s). The new code or name will show in all of them (it is still the same template).",
+    "bulkTitle": "Add several positions",
+    "bulkFirstCode": "First code",
+    "bulkCount": "Quantity",
+    "bulkAdd": "Add positions",
+    "bulkPreview": "{{count}} positions will be added: {{first}} to {{last}}.",
+    "bulkHelp": "Enter the first code ending in a number (e.g. 1LNDTA006), the quantity and the job title: the next codes are numbered automatically.",
+    "repeatedCodes": "Position codes repeated in this line: {{codes}}. Fix them to save.",
+    "codesInOtherLines": "These codes already exist in another line: {{codes}}. Use unique codes so positions are not confused.",
+    "bulkCodesTaken": "{{count}} of those codes already exist in: {{lines}}. Change the first code to avoid repeating them.",
+    "createInNewTab": "+ Create template (new tab)",
+    "compactHourlySum": "Labor {{labor}} + Energy {{energy}} + Depreciation {{depreciation}}",
+    "missingPayroll": "Complete salary and bonus for every position",
+    "waitForCalculation": "Wait for the calculation to finish",
+    "previewFailed": "The preview has an error",
+    "energy": "Equipment energy",
+    "depreciation": "Equipment depreciation",
+    "positions": "Positions"
   },
   "genericPackaging": {
     "perIntermediate": "per intermediate package",
@@ -360,7 +612,9 @@
       "retake": "Retake photo",
       "cameraUnavailable": "Couldn't access the camera. Use the upload option instead.",
       "invalidType": "Please select a valid image file",
-      "invalidSize": "The image is too large. Maximum 5MB"
+      "invalidSize": "The image is too large. Maximum 5MB",
+      "useCamera": "Use camera",
+      "chooseFileHint": "Choose an image from your computer (JPG, PNG or WebP, up to 5 MB)."
     },
     "pagination": {
       "page": "Page",
@@ -421,10 +675,21 @@
         "last90": "90 days",
         "allTime": "All"
       }
-    }
+    },
+    "missingToSave": "To save, complete: {{fields}}",
+    "unsavedChanges": "You have unsaved changes. Leave anyway?",
+    "createNew": "+ Create new…",
+    "refreshList": "Refresh list",
+    "fieldRow": "{{field}} (row {{row}})",
+    "confirm": "Confirm",
+    "confirmTitle": "Confirm change",
+    "unsavedChangesTitle": "Unsaved changes",
+    "leave": "Leave without saving",
+    "fieldWithError": "{{field}} ({{detail}})"
   },
   "nav": {
     "groups": {
+      "production": "Production",
       "quotes": "Quotes",
       "catalog": "Catalog",
       "administration": "Administration"
@@ -464,7 +729,14 @@
       "invalid_format": "The format is invalid",
       "invalid_value": "Value not allowed",
       "not_multiple_of": "The value exceeds the allowed decimal precision",
-      "custom": "Invalid value"
+      "tooManyDigits": "The number cannot be stored exactly: it has too many digits or more decimals than the field allows. Use fewer decimals (if it comes from an Excel formula, round it in the sheet).",
+      "maxDecimals12": "Use at most 12 decimals: the value is never rounded so it is not altered.",
+      "maxDecimals8": "Use at most 8 decimals: the value is never rounded so it is not altered.",
+      "maxDecimals6": "Use at most 6 decimals: the value is never rounded so it is not altered.",
+      "maxDecimals4": "Use at most 4 decimals: the value is never rounded so it is not altered.",
+      "maxDecimals2": "Use at most 2 decimals: the value is never rounded so it is not altered.",
+      "custom": "Invalid value",
+      "minimumCharacters": "at least {{minimum}} characters"
     },
     "packaging_consumption_defaults": "Configure both consumption fields or leave both blank; they apply only to pallet materials.",
     "packaging_consumption_missing": "Material {{code}} has no consumption rule configured in the packaging catalog.",
@@ -506,7 +778,8 @@
       "submitting": "Signing in...",
       "noAccount": "Don't have an account? Contact our sales team to request access.",
       "backHome": "Back to home"
-    }
+    },
+    "sessionExpired": "Your session expired. Please sign in again."
   },
   "site": {
     "announcementBar": {
@@ -644,7 +917,20 @@
         "unitsQuantity": "{{count}} units",
         "palletsQuantity": "{{count}} pallets",
         "intermediatePackagesQuantity": "{{count}} intermediate packages",
-        "percentageOfBase": "{{value}}% of subtotal (excluding transport)"
+        "percentageOfBase": "{{value}}% of subtotal (excluding transport)",
+        "fulfillment": {
+          "title": "Fulfillment",
+          "source": {
+            "sku": "as set on the SKU",
+            "quote": "chosen in this quote",
+            "imported": "the recipe has PCI: ships from the warehouse",
+            "automatic": "based on the recipe"
+          }
+        },
+        "repacking": "Repacking labor",
+        "provisional": "provisional value",
+        "repackingDetail": "{{template}} · {{lbPerHour}} lb/h · Q{{hourly}}/h",
+        "perBox": "Per box"
       }
     },
     "footer": {
@@ -713,6 +999,9 @@
     "table": {
       "searchPlaceholder": "Search by name...",
       "empty": "No categories registered"
+    },
+    "quickCreate": {
+      "title": "Create category"
     }
   },
   "unit": {
@@ -771,7 +1060,15 @@
       "translationSectionHint": "Optional. If left empty, the English site shows the Spanish name.",
       "displayNameEn": "Name (English)",
       "costManagedByTransformation": "The cost of this raw material is calculated by its transformation and is not edited here.",
-      "openTransformation": "View transformation"
+      "openTransformation": "View transformation",
+      "origin": "Origin",
+      "originOptions": {
+        "plant": "Processed in-plant",
+        "imported": "Imported (PCI)"
+      },
+      "originHintPlant": "Processed here: its cost comes from Transformation or is entered manually. It can ship as PCT (direct to container) or from the warehouse (PCS).",
+      "originHintImported": "Imported frozen product: arrives ready and goes through no reception, washing, trimming, processing or tunnel. A product with PCI always ships from the warehouse, with repacking.",
+      "costPerUnitImported": "Cost per pound (USD)"
     },
     "list": {
       "title": "Raw Materials",
@@ -786,7 +1083,11 @@
     "table": {
       "searchPlaceholder": "Search by name or code...",
       "empty": "No raw materials registered",
-      "transformed": "Transformed"
+      "transformed": "Transformed",
+      "originShort": {
+        "plant": "Plant",
+        "imported": "PCI"
+      }
     },
     "bulkImport": {
       "title": "Bulk import from Excel",
@@ -856,6 +1157,9 @@
     "table": {
       "searchPlaceholder": "Search by name...",
       "empty": "No subcategories registered"
+    },
+    "quickCreate": {
+      "title": "Create subcategory"
     }
   },
   "packaging": {
@@ -1020,7 +1324,8 @@
       "additionalCostPerUnitHint": "For costs that aren't well defined yet. Added to the cost of each unit when quoting. Leave the field empty to remove it.",
       "translationSectionTitle": "English translation",
       "translationSectionHint": "Optional. If left empty, the English site shows the Spanish name.",
-      "displayNameEn": "Product name (English)"
+      "displayNameEn": "Product name (English)",
+      "translations": "English translation"
     },
     "list": {
       "title": "Products",
@@ -1053,6 +1358,12 @@
       "tab1": "Products & variants",
       "tab2": "Recipes",
       "tab3": "Ingredients"
+    },
+    "prerequisites": {
+      "title": "Before creating the product you still need to:",
+      "category": "Create a category",
+      "subCategory": "Create a subcategory",
+      "client": "Create a client"
     }
   },
   "productVariant": {
@@ -1068,7 +1379,18 @@
       "skuCode": "SKU/Item Number",
       "skuCodeHint": "Required, 1–60 characters. Globally unique across all variants, including inactive ones, regardless of case.",
       "usesPalletKit": "Uses the pallet kit",
-      "usesPalletKitHint": "On: every pallet carries the kit pallet, corner boards and stretch film, and this SKU cannot repeat them. Turn it off only if the product needs different palletizing."
+      "usesPalletKitHint": "On: every pallet carries the kit pallet, corner boards and stretch film, and this SKU cannot repeat them. Turn it off only if the product needs different palletizing.",
+      "fulfillmentRoute": "Default fulfillment",
+      "fulfillmentRouteOptions": {
+        "direct": "PCT · Direct to container (no repacking)",
+        "warehouse": "From warehouse · PCS / PCI (with repacking)"
+      },
+      "fulfillmentRouteShort": {
+        "direct": "PCT",
+        "warehouse": "Warehouse"
+      },
+      "fulfillmentRouteHint": "PCT: processed and shipped from the line straight to the container. From warehouse: stored semi-processed or imported product that goes through the repacking template. The admin calculator can change it per quote; a product with imported raw material always ships from the warehouse.",
+      "defaultDeliveryTerm": "Default delivery term"
     },
     "list": {
       "title": "Variants"
@@ -1254,6 +1576,9 @@
       "importing": "Importing...",
       "rowErrorsTitle": "The file has {{count}} error(s). No clients were imported:",
       "rowErrorItem": "Row {{row}}: {{message}}"
+    },
+    "quickCreate": {
+      "title": "Create client"
     }
   },
   "user": {
@@ -1305,7 +1630,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Quotes saved by representatives (not sales), in Guatemala time.",
+    "subtitle": "Saved quotes (not sales), in Guatemala time. Price is the final price approved by management; cost also includes pending quotes.",
     "retry": "Try again",
     "period": {
       "closed_one": "{{range}} · {{count}} day",
@@ -1315,12 +1640,15 @@
       "allTime": "All time"
     },
     "overview": {
+      "pendingQuotes": "Pending approval (no price yet)",
+      "totalProfit": "Approved profit",
+      "totalCost": "Quoted cost (all)",
+      "averageQuoteValue": "Average price per approved quote",
+      "totalRevenue": "Approved final price",
       "title": "Period summary",
       "totalQuotes": "Saved quotes",
-      "totalRevenue": "Total quoted value",
       "totalPallets": "Requested pallets",
-      "uniqueSalespeople": "Active representatives",
-      "averageQuoteValue": "Average quote value"
+      "uniqueSalespeople": "Active representatives"
     },
     "comparison": {
       "versusPrevious": "vs. previous period",
@@ -1335,14 +1663,14 @@
       "showAllTime": "Show all time"
     },
     "trend": {
+      "subtitleWeekly_revenue": "Approved final price per week (Monday to Sunday).",
+      "subtitleDaily_revenue": "Approved final price per day.",
       "title": "Quoting activity",
-      "subtitleDaily_revenue": "Quoted value per day.",
       "subtitleDaily_count": "Saved quotes per day.",
-      "subtitleWeekly_revenue": "Quoted value per week (Monday to Sunday).",
       "subtitleWeekly_count": "Saved quotes per week (Monday to Sunday).",
       "metricLabel": "Chart metric",
       "metrics": {
-        "revenue": "Value",
+        "revenue": "Price",
         "count": "Quotes"
       },
       "columns": {
@@ -1355,19 +1683,19 @@
       "empty": "No quotes in the selected range."
     },
     "topProducts": {
+      "subtitle": "By approved final price and, when tied, by quoted cost.",
       "title": "Products",
-      "subtitle": "Most quoted, by quoted value.",
       "empty": "No product data for this range.",
       "secondary_one": "{{count}} quote · {{pallets}} pallets",
       "secondary_other": "{{count}} quotes · {{pallets}} pallets"
     },
     "productRevenueShare": {
-      "title": "Share of total quoted value",
+      "title": "Share of the approved final price",
       "other": "Other products"
     },
     "topSalespeople": {
+      "subtitle": "By approved final price and, when tied, by quoted cost.",
       "title": "Representatives",
-      "subtitle": "By total quoted value.",
       "empty": "No representative data for this range.",
       "admin": "Administration",
       "secondary_one": "{{count}} quote · {{pallets}} pallets",
@@ -1437,6 +1765,7 @@
     "save": "Save this quote",
     "saving": "Saving quote...",
     "saved": "Quote saved",
+    "costChangedOnSave": "The cost changed on save (from USD {{previous}} to USD {{saved}}) because the catalog or exchange rate was updated. The saved cost is shown; review it before applying the profit.",
     "description": "Calculate quotes with the full cost breakdown (raw materials, packaging and pallet materials). Nothing is saved -- it's just a lookup tool, it doesn't appear in \"Quotes\" and it doesn't affect the dashboard."
   },
   "quote": {
@@ -1447,7 +1776,7 @@
       "newClientBadge": "New customer",
       "newProductIntro": "Build the product your customer needs. We’ll guide you step by step through the blend, presentation and packaging to calculate your quote.",
       "startNewProduct": "Quote a new product",
-      "newClient": "+ New customer",
+      "newClientButton": "New customer",
       "placeholder": "Select the order customer",
       "newName": "New customer name",
       "confirmChange": "Changing the customer will remove all lines and calculations from this order. Do you want to continue?",
@@ -1624,7 +1953,8 @@
           "rawMaterial": "{{percentage}}% {{name}}",
           "ingredients": "Added ingredients: {{ingredients}}",
           "ingredient": "{{name}} ({{grams}} g per unit)"
-        }
+        },
+        "perBox": "Per box"
       }
     },
     "profit": {
@@ -1640,6 +1970,51 @@
       "adminDescription": "Your orders skip management review: set your profit per pound here. Applying it saves any pending quotes and approves the order with the final price (screen, PDF and email).",
       "apply": "Apply profit",
       "stale": "You added products after applying the profit: apply it again to price the whole order."
+    },
+    "costGroups": {
+      "unclassified": "Unclassified"
+    },
+    "deliveryTerm": {
+      "label": "Delivery term",
+      "options": {
+        "exw": "Ex Works (EXW)",
+        "delivered": "With distribution"
+      },
+      "hint": "Per-pallet charges apply only with distribution; storage is charged once per pallet.",
+      "exwNote": "Ex Works: no distribution costs",
+      "palletLine_one": "{{count}} pallet × USD {{value}}/pallet",
+      "palletLine_other": "{{count}} pallets × USD {{value}}/pallet",
+      "conversion": "GTQ {{value}}/pallet ÷ {{rate}} GTQ/USD · {{date}}"
+    },
+    "costTable": {
+      "kpi": {
+        "pounds": "Order pounds",
+        "costPerPound": "Cost per pound",
+        "totalCost": "Total cost",
+        "profitPerPound": "Profit per pound",
+        "finalPrice": "Final price"
+      },
+      "columns": {
+        "rubro": "Cost item",
+        "item": "Code · Description",
+        "resource": "Resource type",
+        "quantity": "Quantity",
+        "unitCost": "Unit cost",
+        "cost": "Cost",
+        "finishedUnits": "Finished units",
+        "costPerFinished": "Cost per finished unit",
+        "rate": "Ex. rate",
+        "usdPerPound": "USD per lb",
+        "usdTotal": "Order USD"
+      },
+      "footer": {
+        "cost": "Total production cost",
+        "profit": "Profit",
+        "finalPrice": "Final price",
+        "noProfit": "Calculate the profit per pound in the panel to see the profit and final price."
+      },
+      "note": "Labor and energy per hour (1 HH) spread over the product pounds per hour. Quetzal costs are converted with their exchange rate. Same breakdown as the cost technical sheet.",
+      "loadError": "The detailed cost table could not be loaded; the summary breakdown is shown."
     }
   },
   "destination": {
@@ -1673,17 +2048,43 @@
       "value": "Value",
       "valueLabelPerWeight": "Value (USD per pound)",
       "valueLabelPercentage": "Value (%)",
-      "valueHintPerWeight": "Applied over the total raw-material weight of each quote (all units, regardless of raw material type).",
+      "valueHintPerWeight": "Applied to the finished pounds in each quote (all units).",
       "valueHintPercentage": "Applied at the end, over the product's full subtotal already scaled to the quote (raw material, per-weight costs, packaging, and pallet materials) -- transport is NOT part of that base. E.g. \"Contingency\" with value 2 = 2%.",
       "calculationType": "Calculation type",
       "calculationTypeOptions": {
         "per_weight": "Per weight",
-        "percentage": "Percentage"
+        "percentage": "Percentage",
+        "per_pallet": "Per pallet"
       },
       "translationSectionTitle": "English translation",
       "translationSectionHint": "Optional. If left empty, the English site shows the Spanish name.",
       "displayNameEn": "Name (English)",
-      "percentageLimit": "A percentage cost cannot exceed 100"
+      "percentageLimit": "A percentage cost cannot exceed 100",
+      "currency": "Currency",
+      "currencyOptions": {
+        "USD": "US dollars (USD)",
+        "GTQ": "Quetzales (GTQ)"
+      },
+      "valueLabelPerWeightGtq": "Value (Q per pound)",
+      "valueHintGtq": "Converted to USD on every quote with the GTQ per USD rate configured in Transformation; if the rate changes, this cost does not need editing.",
+      "currencyPerWeightOnly": "Only per-pound or per-pallet costs can be entered in quetzales.",
+      "code": "Code",
+      "codeHint": "As in the cost sheet: CF-001 (Manufacturing cost), CV-002 (Cost of sales)... Optional.",
+      "costType": "Resource type",
+      "costTypeOptions": {
+        "manufacturing": "Manufacturing cost",
+        "sales": "Cost of sales",
+        "other": "Other",
+        "distribution": "Distribution cost"
+      },
+      "codeInvalid": "Use only letters, numbers and hyphens (e.g. CF-001)",
+      "reason": "Reason for change (optional)",
+      "reasonHint": "Saved in the history when a value changes. Saving without changes does not create a version.",
+      "valueHintPerPallet": "Charged for each pallet in the quote, only when the sale is not Ex Works (EXW).",
+      "valueLabelPerPallet": "Value (USD per pallet)",
+      "valueLabelPerPalletGtq": "Value (GTQ per pallet)",
+      "palletValuePositive": "The per-pallet cost must be greater than zero.",
+      "palletDistributionOnly": "A per-pallet cost can only be a Distribution Cost: it is charged only when the sale is not Ex Works."
     },
     "list": {
       "title": "Additional costs",
@@ -1696,8 +2097,28 @@
       "title": "Edit additional cost"
     },
     "table": {
-      "searchPlaceholder": "Search by name...",
-      "empty": "No additional costs registered"
+      "searchPlaceholder": "Search by code, item or name...",
+      "empty": "No additional costs registered",
+      "gtqPerPound": "Q {{value}} / lb",
+      "unitCost": "Unit cost",
+      "unit": "Unit",
+      "unitPound": "LBS",
+      "unitPercentage": "% subtotal",
+      "unitPallet": "Pallet",
+      "gtqPerPallet": "Q{{value}} / pallet"
+    },
+    "history": {
+      "title": "History",
+      "empty": "No changes have been recorded yet.",
+      "revision": "Version",
+      "date": "Date",
+      "user": "User",
+      "value": "Previous → new value",
+      "reason": "Reason",
+      "details": "Other changes",
+      "created": "Created",
+      "noReason": "No reason provided",
+      "translations": "Translations"
     }
   },
   "customQuote": {
@@ -2025,6 +2446,25 @@
     "updatedTotal": "Updated total. Check the new price and press Continue again."
   },
   "rawMaterialTransformation": {
+    "history": {
+      "title": "Cost history",
+      "empty": "No revisions recorded.",
+      "revision": "Version",
+      "savedAt": "Date",
+      "reason": "Reason",
+      "user": "User",
+      "catalogCost": "Catalog cost (USD/lb)",
+      "trigger": {
+        "create": "Created",
+        "update": "Edited",
+        "manual_recalculation": "Manual recalculation",
+        "source_cost": "Source cost change",
+        "labor_template": "Template change",
+        "exchange_rate": "Exchange rate change",
+        "configuration": "Route change",
+        "line_capacity": "Line throughput change"
+      }
+    },
     "navTitle": "Raw material processing",
     "title": "Raw Material Transformation",
     "description": "Calculates the cost of a processed raw material from its original cost, yield and processing expenses.",
@@ -2044,8 +2484,9 @@
       "title": "Edit transformation"
     },
     "form": {
+      "typeFromSource": "Taken from Source raw materials; edit it there.",
       "generalTitle": "General data",
-      "generalHint": "Unprocessed source and the processed record that will be created in Raw Materials.",
+      "generalHint": "Source raw material from the catalog and the processed record that will be created in Raw Materials.",
       "unprocessedCode": "Unprocessed raw material code",
       "unprocessedName": "Unprocessed raw material name",
       "processedCode": "Processed raw material code",
@@ -2056,9 +2497,6 @@
       "freightPerPound": "Raw material freight per pound (USD)",
       "freightHint": "Per input (unprocessed) pound.",
       "yieldPercentage": "Yield",
-      "sharedSourceNotice_one": "This unprocessed raw material already exists and feeds {{count}} other transformation. If you change its name or cost, that transformation will be recalculated on save.",
-      "sharedSourceNotice_other": "This unprocessed raw material already exists and feeds {{count}} other transformations. If you change its name or cost, those transformations will be recalculated on save.",
-      "existingSourceNotice": "This unprocessed raw material already exists: its name and cost were loaded.",
       "conceptName": "Concept",
       "amount": "Cost (USD)",
       "costBasis": "Cost basis",
@@ -2073,8 +2511,40 @@
       "addConcept": "Add",
       "emptyCategory": "No concepts. Add one only if it applies to this product.",
       "processing": "Processing...",
-      "submitCreate": "Process raw material",
-      "submitUpdate": "Save and recalculate"
+      "submitCreate": "Save transformation",
+      "submitUpdate": "Save and recalculate",
+      "inputQuantityPounds": "Raw material quantity to transform (lb)",
+      "quantityHint": "Enter input pounds. Expected output, loss and total cost are calculated automatically.",
+      "unprocessedSource": "Source raw material",
+      "sourceSearch": "Search by code or name",
+      "sourceNotFound": "No source raw material matches. Create it in Source raw materials.",
+      "sourceEmpty": "Type to search the source raw material catalog.",
+      "sourceUpdatedAt": "Updated: {{date}}",
+      "sourceEditInCatalog": "Edit in Source raw materials",
+      "sourceUsage_one": "Used by {{count}} transformation.",
+      "sourceUsage_other": "Used by {{count}} transformations.",
+      "sourceSharedNotice_one": "Its cost is shared with {{count}} other transformation.",
+      "sourceSharedNotice_other": "Its cost is shared with {{count}} other transformations.",
+      "sourceCostReadOnly": "The cost is not edited here: changing it in the catalog recalculates every transformation from this source.",
+      "sourceYield": "Recovery yield",
+      "sourceYieldMissing": "Not entered",
+      "yieldReadOnly": "Taken from Source raw materials; edit it there.",
+      "yieldFromSource": "The source raw material has no recovery yield. Enter it in Source raw materials.",
+      "outputProduct": "Output product",
+      "outputPlaceholder": "Choose the product obtained from this source",
+      "outputNew": "New output (enter manually, no parameters yet)",
+      "outputHasTransformation": "already has a transformation: it will open for editing",
+      "outputOpenExisting": "{{code}} already has a transformation: it was opened for editing instead of creating another one.",
+      "outputChooseSourceFirst": "Choose the source raw material first to see its output products.",
+      "outputNoneForSource": "This source has no active production routes yet. Use “New output” or create its route.",
+      "outputConfigurations": "Available parameters: {{names}}.",
+      "outputLinkNotice": "{{code}} already exists in Raw Materials: its English name and type will be used, and on save this transformation will calculate its catalog cost.",
+      "outputFromCatalog": "English name and type come from the Raw Materials catalog.",
+      "energyIncluded": "Route energy already included by its equipment templates (tunnel): {{usd}} per processed lb (Q {{gtq}}/lb). Do not enter it here.",
+      "energyDuplicated": "You entered electricity or energy under “Other” besides what the route already includes: it would be charged twice. Leave it at 0 unless it is a different consumption.",
+      "costs": "Additional costs",
+      "operation": "Route stages",
+      "processingCostOverlap": "“{{concept}}” is already charged by {{cost}} ({{value}}) in every quote. Entering it here would charge it twice."
     },
     "costBasis": {
       "per_processed_pound": "Per processed pound",
@@ -2096,16 +2566,6 @@
       "packaging": "Bag, sticker...",
       "other": "Electricity, fuel, sanitization..."
     },
-    "defaults": {
-      "washing": "Washing",
-      "trimming": "Trimming",
-      "processing": "Processing",
-      "bag": "Bag",
-      "sticker": "Sticker",
-      "electricity": "Electricity",
-      "fuel": "Bunker or diesel",
-      "sanitization": "Sanitization"
-    },
     "summary": {
       "title": "Cost summary",
       "hint": "Calculated by the server, in USD per processed pound.",
@@ -2121,7 +2581,8 @@
     },
     "validation": {
       "codesMustDiffer": "The processed code must differ from the unprocessed code.",
-      "poundsRequired": "Enter how many processed pounds it covers."
+      "poundsRequired": "Enter how many processed pounds it covers.",
+      "quantityRequired": "Enter the raw material quantity to transform."
     },
     "detail": {
       "unprocessed": "Unprocessed raw material",
@@ -2133,7 +2594,51 @@
       "recalculate": "Recalculate",
       "noCosts": "No concepts in this category.",
       "pounds": "Pounds per unit or batch"
-    }
+    },
+    "quantity": {
+      "title": "Transformation quantity estimate",
+      "input": "Raw material input",
+      "output": "Expected output",
+      "loss": "Expected loss",
+      "total": "Estimated total cost",
+      "hours": "Estimated hours by stage",
+      "hoursHint": "Utilization hours for each stage; these do not represent total plant duration.",
+      "hint": "Estimate based on the applied yield and costs. Per-unit and per-batch items retain their own calculation bases.",
+      "missing": "Enter input pounds to estimate quantities and total cost. Older records may not have a recorded quantity."
+    },
+    "stickyCost": "Processed cost: {{cost}} / lb",
+    "stickySubtotals": "Raw {{raw}} · Labor {{labor}} · Other {{other}}",
+    "missingRoute": "Choose the route stages",
+    "waitForCalculation": "Wait for the calculation to finish",
+    "previewFailed": "The preview has an error",
+    "completePreview": "Complete the data to calculate the preview",
+    "calculatingCost": "Calculating…"
+  },
+  "unprocessedRawMaterial": {
+    "typeHint": "Set once here: processed raw materials from this source take this type.",
+    "typeMissing": "This source has no raw material type yet. Set it so you do not have to choose it in every transformation.",
+    "title": "Source raw materials",
+    "description": "Raw material as purchased. Each one has a fixed code, a single USD cost per pound and a single recovery yield (%); changing either recalculates all its transformations and updates their cost in Raw Materials.",
+    "create": "New source raw material",
+    "createTitle": "New source raw material",
+    "editTitle": "Edit source raw material",
+    "search": "Search by code or name",
+    "empty": "There are no source raw materials.",
+    "code": "Code",
+    "name": "Name",
+    "cost": "Cost per pound (USD)",
+    "yield": "Recovery yield (%)",
+    "yieldHint": "Pounds of product obtained from every 100 lb of this raw material. All its transformations use it.",
+    "yieldMissing": "The recovery yield is missing: its transformations cannot be saved until it is entered.",
+    "yieldNotSet": "Not entered",
+    "transformations": "Transformations",
+    "updatedAt": "Last updated",
+    "codeFixed": "The code is fixed: it is the key used to select it in every transformation.",
+    "lastUpdated": "Last updated: {{date}}",
+    "costChange": "Cost: {{from}} → {{to}}.",
+    "yieldChange": "Recovery yield: {{from}} → {{to}}.",
+    "recalculationWarning_one": "Saving recalculates {{count}} transformation and its catalog cost. Saved quotes do not change.",
+    "recalculationWarning_other": "Saving recalculates {{count}} transformations and their catalog cost. Saved quotes do not change."
   },
   "palletKit": {
     "title": "Pallet kit",
@@ -2150,7 +2655,7 @@
     "quantity": {
       "TARIMA": "1 per pallet",
       "ESQUINERO": "4 per pallet",
-      "STRETCH": "93.3 m per pallet"
+      "STRETCH": "93.3 m per pallet. Cost is entered per metre: if you buy it by roll, divide the roll cost by its metres (e.g. a sheet using 0.1 roll per pallet = roll cost × 0.1 ÷ 93.3 per metre)."
     },
     "rules": {
       "title": "Pallet by client",
@@ -2161,8 +2666,28 @@
       "add": "Add exception",
       "save": "Save pallet rules",
       "remove": "Remove exception",
-      "automatic": "The pallet is assigned automatically for the client."
-    }
+      "automatic": "The pallet is assigned automatically for the client.",
+      "current": "Current rules",
+      "palletColumn": "Pallet used",
+      "everyone": "All other clients",
+      "noDefault": "No default pallet",
+      "noExceptions": "No exceptions: every client uses the default.",
+      "editTitle": "Change rules",
+      "undo": "Undo",
+      "discard": "Discard changes",
+      "unsaved": "You have unsaved changes. Quotes keep using the current rules until you save.",
+      "sameAsDefault": "That is already the default pallet: no exception needed.",
+      "usedByDefault": "Default for all clients",
+      "usedBy": "Clients: {{clients}}",
+      "state": {
+        "new": "New · unsaved",
+        "changed": "Changes on save",
+        "removed": "Removed on save"
+      },
+      "chooseClient": "Choose a client"
+    },
+    "perMeter": "per metre",
+    "perPallet": "≈ {{value}} per pallet"
   },
   "quoteReview": {
     "status": {
@@ -2310,5 +2835,235 @@
     },
     "footer": "Secure access for the Legumex team.",
     "location": "From Guatemala to the world"
+  },
+  "lineCapacity": {
+    "title": "Line throughput",
+    "description": "Pounds per hour each line (template) processes with each source raw material at each stage. It is the only source of lb/h: production routes only choose the line, and changing a throughput here recalculates the transformations that use it.",
+    "create": "New throughput",
+    "createTitle": "New line throughput",
+    "editTitle": "Edit line throughput",
+    "filteredBy": "Showing only raw material {{code}}.",
+    "clearFilter": "Show all",
+    "search": "Search by raw material or template…",
+    "empty": "No throughput entered yet.",
+    "source": "Source raw material",
+    "sourcePlaceholder": "Search by code or name…",
+    "stage": "Stage",
+    "template": "Line (template)",
+    "templateHint": "The template defines the crew and shift: if the number of people changes, it is another template with its own throughput.",
+    "capacity": "Throughput (lb/h)",
+    "capacityHint": "Pounds the line processes in one hour with this raw material.",
+    "inputState": "Measured in",
+    "inputStateHint": "The state those pounds are counted in. In raw material, conversion is the source recovery; in the output state, 100%; in an intermediate state, each configuration sets its %.",
+    "transformations": "Transformations",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activeLabel": "Active throughput",
+    "valueChange": "Throughput: {{from}} → {{to}} lb/h.",
+    "recalculationWarning_one": "Saving will recalculate {{count}} transformation that uses this throughput, and its catalog cost.",
+    "recalculationWarning_other": "Saving will recalculate {{count}} transformations that use this throughput, and their catalog cost.",
+    "missingShort": "Throughput missing",
+    "fromCatalog": "From the line throughput catalog.",
+    "createFromEditor": "Enter throughput",
+    "missingInTransformation": "These configured lines cannot be used because their line throughput is missing: {{lines}}.",
+    "open": "Open Line throughput",
+    "editorBlocked": "Every stage needs a current throughput in the catalog and, if measured in an intermediate state, its conversion %.",
+    "repacking": {
+      "title": "Repacking",
+      "description": "Pounds per hour the repacking template packs (take from warehouse, bag, box and build the pallet) for each presentation. Only products shipping from the warehouse (PCS / PCI) pay it; PCT does not. The general row applies to presentations without their own.",
+      "presentation": "Presentation",
+      "general": "General (all others)",
+      "costPerPound": "Cost per pound",
+      "provisional": "Provisional",
+      "provisionalLabel": "Provisional (test) value",
+      "empty": "No repacking throughputs yet. Without one, a product from the warehouse cannot be quoted.",
+      "templateRequired": "Choose the repacking template",
+      "capacityRequired": "Enter the pounds per hour",
+      "add": "Add throughput"
+    },
+    "replaceTemplate": "Replace with another template",
+    "templateFixedHint": "An existing throughput's template is not changed. “Replace with another template” creates the new row with the same data and deactivates this one.",
+    "replaceKeptOld": "The new throughput was created, but the previous one is still active:",
+    "openRoutes": "Open Production routes",
+    "inline": {
+      "save": "Save line capacity",
+      "edit": "Edit",
+      "previousKept": "The previous template’s capacity is kept for other routes."
+    },
+    "manHours": {
+      "title": "I have man-hours (HH) from the cost sheet",
+      "manHours": "HH (Quantity column)",
+      "finishedPounds": "Finished pounds (Finished units column)",
+      "result": "{{manHours}} HH per {{pounds}} finished lb = {{finished}} finished lb/h → {{capacity}} lb/h measured in {{state}} ({{percentage}} % conversion).",
+      "check": "Cost per pound check: cost sheet Q {{sheet}} · system Q {{system}}.",
+      "use": "Use this throughput",
+      "help": "Enter the HH and finished pounds from the cost sheet row: the equivalent throughput is calculated in the “Measured in” state.",
+      "needConversion": "For an intermediate state, first enter the stage conversion % in the route."
+    }
+  },
+  "duplication": {
+    "action": "Duplicate",
+    "suffix": " (copy)",
+    "copying": "Duplicating {{name}}",
+    "productTitle": "Duplicate product",
+    "variantTitle": "Duplicate SKU",
+    "newName": "New product name",
+    "newSku": "New SKU",
+    "selectSkus": "Select the SKUs to copy. Enter a new code for each selected SKU.",
+    "copySku": "Copy {{sku}}",
+    "imageHelp": "The copy starts without an image. Additional costs and organic status are preserved.",
+    "otherPresentation": "Choose another presentation: each product allows one SKU per presentation.",
+    "reviewMaterials": "The same materials will be copied. Review their quantities and compatibility with the new presentation.",
+    "repeatedSku": "New SKUs must be unique.",
+    "save": "Create copy"
+  },
+  "laborClipboard": {
+    "lineTitle": "Paste from Excel (Code · Position)",
+    "templateTitle": "Paste from Excel (Code · Position · Salary · Bonus)",
+    "lineHelp": "Copy two tab-separated columns. Duplicate codes are checked before saving.",
+    "templateHelp": "Copy four columns. An existing code updates position, salary and bonus. Invalid amounts require correction.",
+    "apply": "Add pasted rows",
+    "result": "Rows added: {{added}}. Updated: {{updated}}.",
+    "issue": "Row {{row}}: {{reason}}",
+    "reasons": {
+      "header": "header skipped",
+      "columns": "skipped: incorrect column count",
+      "code": "skipped: invalid code",
+      "jobTitle": "skipped: empty or too long position",
+      "limit": "skipped: maximum 500 positions",
+      "salary": "invalid salary; correct it in the table",
+      "bonus": "invalid bonus; correct it in the table"
+    },
+    "renameTitle": "Review position changes",
+    "renameMessage_one": "{{count}} row will be updated and its position will change: {{changes}}. Apply the pasted rows?",
+    "renameMessage_other": "{{count}} rows will be updated and their positions will change: {{changes}}. Apply the pasted rows?",
+    "renameChange": "{{code}}: {{from}} → {{to}}"
+  },
+  "permanentDelete": {
+    "title": "Permanently delete",
+    "message": "“{{name}}” and its own configuration will be irreversibly deleted. This is only allowed when inactive and without references, including quotes and history. Continue?"
+  },
+  "productSetup": {
+    "stepsLabel": "Steps to create the product",
+    "saveAndContinue": "Save and continue",
+    "missingInStep": "Missing in this step:",
+    "draft": "Draft",
+    "completeBadge": "Complete",
+    "supplyRouteRequired": "Choose how the product is obtained.",
+    "steps": {
+      "product": "Product",
+      "rawMaterials": "Raw material",
+      "ingredients": "Ingredients",
+      "presentation": "Presentation (SKU)",
+      "packaging": "Packaging",
+      "repacking": "Repacking",
+      "summary": "Summary"
+    },
+    "status": {
+      "done": "Done",
+      "pending": "Pending",
+      "optional": "Optional",
+      "not_applicable": "Not applicable",
+      "current": "In progress"
+    },
+    "descriptions": {
+      "product": "First define how the product is obtained; that decides the next steps. Then its category, client and name.",
+      "rawMaterials": "Which raw materials it contains and in what percentage (must add up to 100%). The cost per pound comes from Raw material transformation or the import cost.",
+      "ingredients": "Optional. Added ingredients (salt, sugar...), outside the 100% recipe. Many products have none.",
+      "presentation": "The presentation and how it is packed: bags per box, boxes per pallet, fulfillment route and delivery term. Each presentation is a SKU.",
+      "packaging": "Each SKU's material: bag (unit), intermediate packaging if used (optional) and pallet materials (master case, pallet, corner board, stretch) or the pallet kit.",
+      "repacking": "The work of taking it out of the warehouse, bagging, boxing and palletizing. Charged with the repacking template and the presentation's lb/h; only SKUs shipped from the warehouse carry it.",
+      "summary": "Review everything. When finished, the product leaves draft and appears in the quoting tools."
+    },
+    "notApplicable": {
+      "rawMaterials": "This product is a juice: its recipe is managed in Juices.",
+      "ingredients": "This product is a juice: its ingredients are managed in Juices.",
+      "repacking": "This product is made on the line and goes straight to the container (PCT): no repacking."
+    },
+    "supplyRoute": {
+      "question": "How is this product obtained?",
+      "hint": "You can change it later; each SKU can adjust its fulfillment route.",
+      "options": {
+        "direct": {
+          "title": "We make it on the line (PCT)",
+          "description": "The raw material is transformed and goes from the line straight to the container. No repacking."
+        },
+        "warehouse": {
+          "title": "Ships from the warehouse (PCS / PCI / mix)",
+          "description": "We already have the frozen pounds, ours (semi-processed) or imported. They are taken out of the warehouse and repacked."
+        }
+      }
+    },
+    "rawMaterials": {
+      "plantOnly": "PCT product: only plant raw materials (transformed by us) are offered. If the one you need does not exist, create it first in Production → Raw material transformation.",
+      "warehouseMix": "From the warehouse you can combine our raw material (PCS) and imported (PCI). Each keeps where it comes from."
+    },
+    "trace": {
+      "title": "Composition and origin",
+      "transformed": "PCS ← transformation from {{source}} (revision {{revision}})",
+      "imported": "PCI ← imported: price + freight + customs",
+      "plantWithoutTransformation": "Plant, with a manually entered cost (no linked transformation)"
+    },
+    "origin": {
+      "plant": "PCS",
+      "imported": "PCI"
+    },
+    "repacking": {
+      "applied": "Repacking applied",
+      "notApplicable": "None (PCT)",
+      "general": "general rate",
+      "forcedByImported": "Has imported raw material: always ships from the warehouse",
+      "configure": "Configure",
+      "askConfigure": "Ask Production to configure it",
+      "configureTitle": "Repacking for {{presentation}}",
+      "configureHint": "It is saved in the throughput catalog for this presentation: any product with the same presentation will use it. If the lb/h or template change later, new quotes take the new value; saved ones do not change.",
+      "catalogHint": "All repacking throughputs are viewed and edited in"
+    },
+    "summary": {
+      "supplyRoute": "How it is obtained",
+      "importedForcesWarehouse": "Contains imported raw material: ships from the warehouse with repacking.",
+      "ingredients_one": "{{count}} added ingredient",
+      "ingredients_other": "{{count}} added ingredients",
+      "skus": "Presentations (SKU)",
+      "sku": "SKU",
+      "presentation": "Presentation",
+      "route": "Fulfillment route",
+      "packagingCounts": "Bag: {{unit}} · Intermediate: {{intermediate}} · Pallet: {{pallet}}",
+      "palletKit": "kit",
+      "pendingTitle": "Still to complete",
+      "finish": "Finish product",
+      "finishHint": "Everything is complete. When finished, the product appears in the quoting tools.",
+      "finishBlocked": "Complete the pending steps to finish. Meanwhile it stays as a draft and is not offered for quoting.",
+      "finished": "Product complete: it is now available in the quoting tools."
+    },
+    "issues": {
+      "no_supply_route": "Choose how the product is obtained.",
+      "no_raw_materials": "Add at least one raw material.",
+      "percentage_not_100": "The recipe adds up to {{total}}%; it must be 100%.",
+      "imported_in_direct": "A PCT cannot contain imported raw material: remove it or switch to “Ships from the warehouse”.",
+      "no_sku": "Add at least one presentation (SKU).",
+      "missing_unit": "missing the bag (unit material).",
+      "missing_pallet": "missing pallet materials (master case, pallet…) or enable the pallet kit.",
+      "repacking_capacity_missing": "its presentation has no repacking throughput (and there is no general one).",
+      "repacking_template_unavailable": "the repacking template is inactive or its line is unavailable.",
+      "repacking_rate_required": "the GTQ/USD exchange rate is missing (in Production routes).",
+      "presentation_missing_net_weight": "the presentation has no net weight."
+    },
+    "progress": "Step {{number}} of {{total}}",
+    "productData": "Product details",
+    "ingredients": {
+      "question": "Does this product have added ingredients?",
+      "hint": "Only some products carry salt, sugar, pepper or other ingredients besides the raw material. If this one does not, continue: it does not affect the cost or block finishing the product.",
+      "none": "No ingredients, continue",
+      "add": "Yes, add ingredients"
+    }
+  },
+  "technicalSheet": {
+    "button": "Download cost technical sheet",
+    "pending": "Generating technical sheet…",
+    "chooseTitle": "Cost technical sheet",
+    "chooseHint": "The order has several products. Choose which one you want the Excel cost breakdown for.",
+    "lineDetail": "{{variant}} · {{pallets}} pallets"
   }
 }

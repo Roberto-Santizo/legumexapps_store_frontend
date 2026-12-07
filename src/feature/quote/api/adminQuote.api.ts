@@ -1,7 +1,7 @@
 import type { DateRange } from "@/shared/schema/dateRange.schema"
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiListResponseSchema, apiMessageResponseSchema, apiMutationResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiListResponseSchema, apiMessageResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { adminQuoteSchema, quotableProductSchema, quoteCalculationSchema, savedQuoteSchema } from "@/feature/quote/schema/quote.schema"
 import type { CalculateQuoteInput } from "@/feature/quote/schema/quote.schema"
 import { quoteOrderPricingSchema } from "@/feature/quote/schema/quoteOrderReview.schema"

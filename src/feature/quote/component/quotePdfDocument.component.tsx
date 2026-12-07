@@ -2,7 +2,7 @@ import { useRef } from "react"
 import { Document, Page, View, Text, Image } from "@react-pdf/renderer"
 import { useTranslation } from "react-i18next"
 import type { QuoteDocumentLine, QuoteLineComposition } from "@/feature/quote/schema/quote.schema"
-import { clientLinePrice, hasQuoteAmounts, linePrice } from "@/feature/quote/util/quoteAmounts"
+import { clientLinePrice, hasQuoteAmounts, linePrice, pricePerBox } from "@/feature/quote/util/quoteAmounts"
 import { quotePdfStyles as styles } from "@/feature/quote/constant/quotePdfDocument.styles"
 import {
     QUOTE_VALIDITY_DAYS,
@@ -195,6 +195,13 @@ export function QuotePdfDocument({
                                             {formatCurrency(price / line.requestedPallets)}
                                         </Text>
                                         <Text style={styles.lineStatLabel}>{t("quote.pdf.document.perPallet")}</Text>
+                                    </View>
+                                )}
+                                {/* Precio por caja = precio ÷ (palets × cajas por palet). */}
+                                {pricePerBox(line, price) !== null && (
+                                    <View style={styles.lineStat}>
+                                        <Text style={styles.lineStatValue}>{formatCurrency(pricePerBox(line, price)!)}</Text>
+                                        <Text style={styles.lineStatLabel}>{t("quote.pdf.document.perBox")}</Text>
                                     </View>
                                 )}
                             </View>

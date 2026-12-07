@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { LogOut, Menu, Moon, Sun, UserRound } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { useLocation, useNavigate } from "react-router-dom"
@@ -32,9 +32,19 @@ export function Header({ onMenuClick }: Readonly<HeaderProps>) {
         navigate("/admin/login", { replace: true })
     }
 
+    const headerRef = useRef<HTMLElement>(null)
+    useEffect(() => {
+        const header = headerRef.current
+        if (!header) return
+        const updateHeight = () => document.documentElement.style.setProperty("--admin-header-height", `${header.getBoundingClientRect().height}px`)
+        updateHeight()
+        const observer = new ResizeObserver(updateHeight)
+        observer.observe(header)
+        return () => { observer.disconnect(); document.documentElement.style.removeProperty("--admin-header-height") }
+    }, [])
     const titleKey = getLayoutTitleKey(pathname)
     return (
-        <header className="sticky top-0 z-30 border-b border-line bg-surface px-[max(1rem,env(safe-area-inset-left))] py-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
+        <header ref={headerRef} className="sticky top-0 z-30 border-b border-line bg-surface px-[max(1rem,env(safe-area-inset-left))] py-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                     <Button variant="secondary" onClick={onMenuClick} aria-label={t("adminLayout.openMenu")} aria-controls="admin-sidebar" className="shrink-0 px-3 sm:px-3 lg:hidden">

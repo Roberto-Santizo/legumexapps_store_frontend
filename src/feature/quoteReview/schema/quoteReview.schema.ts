@@ -1,11 +1,12 @@
 import { z } from "zod"
+import { quoteCostDetailSchema } from "@/feature/quote/schema/quoteCostDetail.schema"
 import { QUOTE_ORDER_REVIEW_STATUSES, quoteDeliveryRecipientsSchema, quoteDeliveryStatusSchema, quoteOrderPricingSchema } from "@/feature/quote/schema/quoteOrderReview.schema"
 
 // Espejo de backend features/quoteReview (revisión gerencial, permiso quotes:review). A diferencia de
 // la vista del representante (feature/quote/schema/quoteOrderReview.schema.ts), gerencia sí ve el costo
 // congelado, la ganancia por libra y el precio final.
 
-export const QUOTE_REVIEW_STATUSES = QUOTE_ORDER_REVIEW_STATUSES
+const QUOTE_REVIEW_STATUSES = QUOTE_ORDER_REVIEW_STATUSES
 export type QuoteReviewStatus = typeof QUOTE_REVIEW_STATUSES[number]
 
 const notificationStatusSchema = z.enum(["pending", "sent", "failed", "not_configured", "not_required"])
@@ -53,4 +54,10 @@ export const quoteReviewDeliveryResultSchema = z.object({ deliveryStatus: quoteD
 
 export type QuoteReview = z.infer<typeof quoteReviewSchema>
 export type QuoteReviewDetail = z.infer<typeof quoteReviewDetailSchema>
-export type QuoteReviewNotificationStatus = z.infer<typeof notificationStatusSchema>
+
+// Desglose detallado de cada línea guardada del pedido (GET /technical-sheets/reviews/:orderId): las filas de la
+// hoja técnica de costos (esquema compartido en feature/quote). rows null = línea antigua sin desglose.
+export const quoteReviewTechnicalSchema = z.object({
+    lines: z.array(quoteCostDetailSchema.extend({ kind: z.enum(["fixed", "customizable"]), quoteId: z.number().int() })),
+})
+export type QuoteReviewTechnicalLine = z.infer<typeof quoteReviewTechnicalSchema>["lines"][number]

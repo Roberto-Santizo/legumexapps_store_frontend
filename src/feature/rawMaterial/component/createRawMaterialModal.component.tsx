@@ -26,10 +26,12 @@ export function CreateRawMaterialModal({ initialDisplayName, onCreated, onClose 
     const {
         register,
         handleSubmit,
+        watch,
+        setValue,
         formState: { errors },
     } = useForm<CreateRawMaterialInput>({
         resolver: zodResolver(createRawMaterialSchema),
-        defaultValues: { displayName: initialDisplayName },
+        defaultValues: { displayName: initialDisplayName, origin: "plant" },
     })
 
     const createMutation = useMutation({
@@ -49,7 +51,7 @@ export function CreateRawMaterialModal({ initialDisplayName, onCreated, onClose 
     return (
         <Modal title={t("rawMaterial.create.title")} onClose={onClose}>
             <form onSubmit={onSubmit}>
-                <RawMaterialForm register={register} errors={errors} />
+                <RawMaterialForm register={register} errors={errors} watch={watch} setValue={setValue} />
                 <div className="flex gap-3">
                     <Button type="submit" disabled={createMutation.isPending}>
                         {createMutation.isPending ? t("common.saving") : t("common.save")}

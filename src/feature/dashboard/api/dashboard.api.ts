@@ -1,6 +1,6 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { dashboardSummarySchema } from "@/feature/dashboard/schema/dashboard.schema"
 import type { DateRange } from "@/shared/schema/dateRange.schema"
 

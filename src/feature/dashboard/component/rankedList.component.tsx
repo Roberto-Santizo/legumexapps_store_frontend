@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { CHART_SERIES_COLOR } from "@/feature/dashboard/constant/chartColors"
 
-export interface RankedListItem {
+interface RankedListItem {
     key: string | number
     label: string
     // Segunda línea: empresa, cantidades u otro contexto del mismo registro.
@@ -52,7 +52,6 @@ export function RankedList({ items, emptyMessage, showBars = true, twoColumns = 
                         {item.aside && <span className="order-last text-xs text-ink-600 tabular-nums sm:order-first">{item.aside}</span>}
                         <span className="text-sm font-semibold text-figure tabular-nums">{item.valueLabel}</span>
                     </div>
-                    {/* La barra ocupa el ancho de nombre + valor: misma escala en todas las filas. */}
                     {showBars && max > 0 && (
                         <div className="col-span-2 col-start-2 mt-2 h-1.5 rounded-full bg-chart-track" aria-hidden="true">
                             <div

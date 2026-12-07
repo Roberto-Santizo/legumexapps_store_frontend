@@ -1,6 +1,7 @@
+import { useConfirm } from "@/shared/hook/useConfirm"
 import { useTranslation } from "react-i18next"
 import { useState } from "react"
-import { ArrowLeftRight, UserRound } from "lucide-react"
+import { ArrowLeftRight, UserRound, UserRoundPlus } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { useSalespersonAuth } from "@/shared/auth/salesperson/useSalespersonAuth"
 import { SearchableSelect } from "@/shared/component/searchableSelect.component"
@@ -28,10 +29,22 @@ function QuoteOrderClientEmail({ email, isRegistered, onChange }: Readonly<{ ema
 
 export function QuoteOrderClient({ name, clientId, email, selected, hasLines, onSelect, onChange, onEmailChange, onReset }: Readonly<Props>) {
     const { t } = useTranslation()
+    const confirm = useConfirm()
     const [editing, setEditing] = useState(false)
     const { salesperson } = useSalespersonAuth()
     const clients = useQuery({ queryKey: ["quoteClients", salesperson?.id], queryFn: getQuoteClientsAPI, enabled: Boolean(salesperson) })
-    const options = [...(clients.data?.data ?? []).map(client => ({ value: client.id, label: client.name })), { value: 0, label: t("quote.clientSelection.newClient") }]
+    // "Cliente nuevo" es un botón junto al buscador (no la última opción de la lista) para no tener que
+    // recorrer todos los clientes asignados; internamente sigue siendo el valor 0.
+    const options = (clients.data?.data ?? []).map(client => ({ value: client.id, label: client.name }))
+    const isNewClient = selected && clientId === null
+    const choose = async (value: number, label: string) => {
+        if (selected && value === (clientId ?? 0)) { setEditing(value === 0); return }
+        if (hasLines && !await confirm({ title: t("common.confirmTitle"), message: t("quote.clientSelection.confirmChange"), tone: "danger" })) return
+        const client = clients.data?.data.find(row => row.id === value)
+        onSelect(value || null, value ? label : "", client?.email ?? "")
+        setEditing(value === 0)
+        onReset()
+    }
     if (selected && name.trim() && !editing) {
         // Visible summary of who the order is for, with a clear button to change it.
         return <><div className="mb-6 flex flex-col gap-4 rounded-panel border border-brand-300/40 bg-customize-mint p-4 shadow-panel sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -54,18 +67,18 @@ export function QuoteOrderClient({ name, clientId, email, selected, hasLines, on
     }
     return <div className="mb-6 rounded-panel border border-line bg-surface p-5">
         <FormField label={t("quote.production.clientName")} htmlFor="quote-order-client" required>
-            <SearchableSelect inputId="quote-order-client" options={options} isLoading={clients.isLoading} isDisabled={clients.isLoading || clients.isError}
-                value={selected ? options.find(option => option.value === (clientId ?? 0)) ?? null : null}
-                placeholder={t("quote.clientSelection.placeholder")}
-                onChange={option => {
-                    if (!option) return
-                    if (selected && option.value === (clientId ?? 0)) { setEditing(false); return }
-                    if (hasLines && !window.confirm(t("quote.clientSelection.confirmChange"))) return
-                    const client = clients.data?.data.find(row => row.id === option.value)
-                    onSelect(option.value || null, option.value ? option.label : "", client?.email ?? "")
-                    setEditing(option.value === 0)
-                    onReset()
-                }} />
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <div className="min-w-0 flex-1">
+                    <SearchableSelect inputId="quote-order-client" options={options} isLoading={clients.isLoading} isDisabled={clients.isLoading || clients.isError}
+                        value={selected ? options.find(option => option.value === clientId) ?? null : null}
+                        placeholder={t("quote.clientSelection.placeholder")}
+                        onChange={option => { if (option) void choose(option.value, option.label) }} />
+                </div>
+                <button type="button" aria-pressed={isNewClient} onClick={() => { void choose(0, "") }}
+                    className={buttonClassName(isNewClient ? "primary" : "secondary", "w-full shrink-0 sm:w-auto")}>
+                    <UserRoundPlus size={16} aria-hidden="true" />{t("quote.clientSelection.newClientButton")}
+                </button>
+            </div>
         </FormField>
         {clients.isError && <p role="alert" className="text-danger">{t("quote.clientSelection.loadError")}</p>}
         {selected && clientId === null && <FormField label={t("quote.clientSelection.newName")} htmlFor="quote-new-client" required>

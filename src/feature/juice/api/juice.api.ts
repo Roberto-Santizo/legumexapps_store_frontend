@@ -1,7 +1,7 @@
 import { z } from "zod"
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiListResponseSchema, apiMutationResponseSchema, apiMessageResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiListResponseSchema, apiMutationResponseSchema, apiMessageResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { getBulkImportTemplate, postBulkImportFile } from "@/shared/api/bulkImport.api"
 
 export async function getJuiceRows<S extends z.ZodType>(path: string, schema: S, juiceId?: number): Promise<z.output<S>[]> {

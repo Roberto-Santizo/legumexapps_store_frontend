@@ -1,4 +1,5 @@
 import { useFieldArray } from "react-hook-form"
+import { toExactNumberOrNaN } from "@/shared/form/parseExactNumber"
 import type { UseFormReturn } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/shared/component/button.component"
@@ -30,7 +31,7 @@ export function LaborBenefitsTable({ form }: Readonly<{ form: UseFormReturn<Labo
         </tr></thead><tbody>{fields.map((field, index) => <tr key={field.id} className="border-b border-line last:border-0">
             <td className="p-2"><label className="flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" className="h-5 w-5 accent-action-primary" aria-label={t("laborTemplate.includeBenefit", { name: field.displayName })} {...form.register(`benefits.${index}.isActive`)} /></label></td>
             <td className="min-w-48 p-2"><Input aria-label={t("laborTemplate.concept")} {...form.register(`benefits.${index}.displayName`)} /></td>
-            <td className="w-40 p-2"><Input type="number" step="any" min="0" max="100" aria-label={t("laborTemplate.percentage")} {...form.register(`benefits.${index}.percentage`, { valueAsNumber: true })} /></td>
+            <td className="w-40 p-2"><Input type="number" step="any" min="0" max="100" aria-label={t("laborTemplate.percentage")} {...form.register(`benefits.${index}.percentage`, { setValueAs: toExactNumberOrNaN })} /></td>
             <td className="min-w-48 p-2"><Select aria-label={t("laborTemplate.basis")} {...form.register(`benefits.${index}.basis`)}><option value="salary">{t("laborTemplate.salaryBasis")}</option><option value="salary_plus_bonus">{t("laborTemplate.salaryBonusBasis")}</option></Select></td>
             <td className="p-2"><Button variant="secondary" aria-label={t("laborTemplate.removeBenefit", { name: field.displayName })} onClick={() => removeBenefit(index)}>{t("laborTemplate.remove")}</Button></td>
         </tr>)}</tbody></table></div>

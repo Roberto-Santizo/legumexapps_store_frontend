@@ -1,3 +1,5 @@
+import { isObsoleteAuthResponse } from "./authResponse"
+import { AuthSessionExpiredError } from "@/shared/auth/authSessionExpiredError"
 import axios from "axios"
 import i18n from "@/shared/i18n/i18n"
 import { readSalespersonAuthSession } from "@/shared/auth/salesperson/salespersonAuthStorage"
@@ -21,11 +23,17 @@ salespersonApi.interceptors.request.use((config) => {
 })
 
 salespersonApi.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        if (response.config.url !== SALESPERSON_LOGIN_ENDPOINT && isObsoleteAuthResponse(response.config.headers?.Authorization, readSalespersonAuthSession()?.token)) {
+            return Promise.reject(new AuthSessionExpiredError(i18n.t("auth.sessionExpired")))
+        }
+        return response
+    },
     (error) => {
         const isLoginRequest = error.config?.url === SALESPERSON_LOGIN_ENDPOINT
         if (error.response?.status === 401 && !isLoginRequest) {
-            emitSalespersonSessionExpired()
+            if (!isObsoleteAuthResponse(error.config?.headers?.Authorization, readSalespersonAuthSession()?.token)) emitSalespersonSessionExpired()
+            return Promise.reject(new AuthSessionExpiredError(i18n.t("auth.sessionExpired")))
         }
         return Promise.reject(error)
     }

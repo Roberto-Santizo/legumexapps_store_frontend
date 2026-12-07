@@ -6,6 +6,7 @@ import { hasQuoteAmounts } from "@/feature/quote/util/quoteAmounts"
 import { CatalogQuoteSection } from "@/shared/component/catalogQuoteUi.component"
 import { CatalogQuoteQuantities } from "@/shared/component/catalogQuoteQuantities.component"
 import { formatCurrency } from "@/shared/format/currency"
+import { numberLocale } from "@/shared/format/number"
 
 export function CatalogQuoteResultStep({ confirmed, mode = "customer" }: Readonly<{ confirmed: RepresentativeCustomQuoteCalculation; mode?: "customer" | "admin" }>) {
     const { t, i18n } = useTranslation()
@@ -29,6 +30,7 @@ export function CatalogQuoteResultStep({ confirmed, mode = "customer" }: Readonl
                 <CatalogQuoteSection title={t("catalogQuote.ui.configuration")}>
                     <Package className="mb-3 text-brand-700" aria-hidden="true" />
                     <p className="text-xl font-semibold">{confirmed.variantLabel}</p>
+                    {confirmed.breakdown.deliveryTerm && <p className="mt-3 text-sm">{t("quote.deliveryTerm.label")}: {t(`quote.deliveryTerm.options.${confirmed.breakdown.deliveryTerm}`)}</p>}
                     <p className="mt-3 text-sm text-ink-600">{t("catalogQuote.logistics", { units: confirmed.bagsPerBox, boxes: confirmed.configuration.pallet.boxesPerPallet })}</p>
                 </CatalogQuoteSection>
                 <CatalogQuoteSection title={t("catalogQuote.ui.packaging")} tone="sky">
@@ -42,7 +44,7 @@ export function CatalogQuoteResultStep({ confirmed, mode = "customer" }: Readonl
                 <CatalogQuoteSection title={t("catalogQuote.ui.quantity")}>
                     <Boxes className="mb-3 text-accent-sky" aria-hidden="true" />
                     <CatalogQuoteQuantities pallets={confirmed.requestedPallets} boxes={confirmed.requestedPallets * confirmed.configuration.pallet.boxesPerPallet} units={confirmed.totalUnits} />
-                    {confirmed.configuration.snapshot && <p className="mt-3 text-sm text-ink-600">{t("catalogQuote.totalWeight", { weight: (Number(confirmed.configuration.snapshot.quantity.totalWeightGrams) / 1000).toLocaleString(i18n.language) })}</p>}
+                    {confirmed.configuration.snapshot && <p className="mt-3 text-sm text-ink-600">{t("catalogQuote.totalWeight", { weight: (Number(confirmed.configuration.snapshot.quantity.totalWeightGrams) / 1000).toLocaleString(numberLocale(i18n.language)) })}</p>}
                 </CatalogQuoteSection>
             </div>
             <p className="mt-5 rounded-control border border-danger-border bg-danger-bg px-3 py-2.5 text-sm font-medium text-danger">{t("site.quoteRequest.result.referenceDisclaimer")}</p>

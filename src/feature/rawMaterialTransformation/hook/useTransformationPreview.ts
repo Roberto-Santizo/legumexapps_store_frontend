@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import type { Control } from "react-hook-form"
 import { useWatch } from "react-hook-form"
 import { previewTransformationAPI } from "@/feature/rawMaterialTransformation/api/rawMaterialTransformation.api"
@@ -27,13 +27,12 @@ export function useTransformationPreview(control: Control<TransformationFormValu
         queryKey: ["rawMaterialTransformationPreview", debouncedKey],
         queryFn: () => previewTransformationAPI(JSON.parse(debouncedKey!)),
         enabled: debouncedKey !== null,
-        placeholderData: keepPreviousData,
         retry: false,
     })
 
     const isComplete = payloadKey !== null
     return {
-        result: isComplete && !query.isError ? query.data?.data : undefined,
+        result: isComplete && payloadKey === debouncedKey && !query.isFetching && !query.isError ? query.data?.data : undefined,
         isComplete,
         isCalculating: isComplete && (payloadKey !== debouncedKey || query.isFetching),
         error: isComplete ? query.error : null,

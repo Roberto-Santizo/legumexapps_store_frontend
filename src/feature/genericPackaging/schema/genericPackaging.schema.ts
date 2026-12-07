@@ -1,7 +1,7 @@
 import { z } from "zod";
 const id = z.number().int().positive();
-export const genericOptionSchema = z.object({ packagingId: id, quantityBasis: z.enum(["per_unit", "per_intermediate", "per_box", "per_pallet"]), quantityValue: z.coerce.number().positive().nullable() });
-export const genericGroupSchema = z.object({ packagingGroupId: id, level: z.enum(["unit", "intermediate", "pallet"]), selectionMode: z.enum(["one", "all"]), isRequired: z.boolean(), options: z.array(genericOptionSchema) });
+const genericOptionSchema = z.object({ packagingId: id, quantityBasis: z.enum(["per_unit", "per_intermediate", "per_box", "per_pallet"]), quantityValue: z.coerce.number().positive().nullable() });
+const genericGroupSchema = z.object({ packagingGroupId: id, level: z.enum(["unit", "intermediate", "pallet"]), selectionMode: z.enum(["one", "all"]), isRequired: z.boolean(), options: z.array(genericOptionSchema) });
 export const genericProfileSchema = z.object({ reference: z.string().trim().min(1).max(60), displayName: z.string().trim().min(1).max(120), categoryId: id, presentationId: id, bagsPerBox: id.max(100000), boxesPerPallet: id.max(100000), unitsPerIntermediatePackage: id.nullable(), isActive: z.boolean(), groups: z.array(genericGroupSchema) });
 export type GenericProfileInput = z.infer<typeof genericProfileSchema>;
 const savedGroupSchema = genericGroupSchema.extend({ group: z.object({ displayName: z.string() }).optional(), options: z.array(genericOptionSchema.extend({ packaging: z.object({ displayName: z.string() }).optional() })) });

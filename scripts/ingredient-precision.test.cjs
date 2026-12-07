@@ -9,7 +9,7 @@ function loadSchemas(file) {
     const source = fs.readFileSync(file, "utf8") + "\nexport { updateProductIngredientSchema }"
     const exports = {}
     vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true } }).outputText, {
-        exports, require: name => name === "zod" ? require("zod") : { baseCatalogSchema: z.object({}) },
+        exports, require: name => name === "zod" ? require("zod") : { baseCatalogSchema: z.object({}), fitsScale: (value, scale) => !Number.isFinite(value) || Number(value.toFixed(scale)) === value },
     })
     return exports
 }

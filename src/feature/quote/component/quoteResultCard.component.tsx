@@ -1,15 +1,17 @@
+import { groupProcessingCosts, processingCostLabel } from "../util/processingCostGroups"
 import { packagingQuantity } from "../util/quotePackagingQuantity"
 import { packagingName } from "@/shared/i18n/packagingName"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Truck, Wheat, FlaskConical, PackageOpen, PackagePlus, Layers, FileSpreadsheet, SlidersHorizontal, Cog, Percent, TrendingUp } from "lucide-react"
+import { Truck, Wheat, FlaskConical, PackageOpen, PackagePlus, Layers, FileSpreadsheet, SlidersHorizontal, Cog, TrendingUp } from "lucide-react"
 import type { QuoteDocumentLine, QuoteLine } from "@/feature/quote/schema/quote.schema"
 import type { QuoteProfitLine } from "@/feature/quote/schema/quoteOrderReview.schema"
-import { hasQuoteAmounts, linePrice } from "@/feature/quote/util/quoteAmounts"
+import { hasQuoteAmounts, linePrice, pricePerBox } from "@/feature/quote/util/quoteAmounts"
 import { Card } from "@/shared/component/card.component"
 import { Chip } from "@/shared/component/chip.component"
 import { Spinner } from "@/shared/component/spinner.component"
 import { formatCurrency, formatUnitAmount } from "@/shared/format/currency"
+import { numberLocale } from "@/shared/format/number"
 
 type QuoteLineProfit = Pick<QuoteProfitLine, "netPounds" | "profitPerPound" | "profitTotal" | "finalPrice">
 
@@ -28,6 +30,9 @@ type QuoteResultCardProps = {
     // Ganancia por libra calculada por el backend (revisión gerencial o calculadora admin): se agrega
     // al final del desglose admin, después de todos los costos. Nunca se calcula en el navegador.
     profit?: QuoteLineProfit | null
+    // Vista de administración/gerencia: tabla detallada de costos (como la hoja técnica) en lugar de los bloques
+    // del desglose. El encabezado (total, palets, término) se mantiene igual.
+    detailedCosts?: ReactNode
 }
 
 // Grupos de opciones: una fila elegida de un grupo se muestra como "Caja: caja de
@@ -46,7 +51,7 @@ function CostRow({
 }: Readonly<{ label: string; quantityLabel?: string; pricingLabel?: ReactNode; lineTotal: number; format: (value: number) => string }>) {
     return (
         <div className="flex items-start justify-between gap-3 py-1.5 text-sm">
-            <div>
+            <div className="min-w-0 flex-1 break-words">
                 <p className="text-ink-900">{label}</p>
                 {quantityLabel && <p className="text-xs text-ink-600">{quantityLabel}</p>}
                 {pricingLabel && <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-600">{pricingLabel}</div>}
@@ -71,8 +76,8 @@ function CostSection({
 }>) {
     return (
         <div className="border-t border-line pt-4 first:border-t-0 first:pt-0">
-            <div className="mb-2 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-600">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2 text-sm font-semibold uppercase tracking-wide text-ink-600">
                     {icon}
                     {title}
                 </div>
@@ -97,7 +102,7 @@ function QuoteCostBreakdown({
         ? <>
             <Chip tone={volumeTierTones[line.volumePricing.tier]}>{t(`packaging.volumePricing.${line.volumePricing.tier === "base" ? "low" : line.volumePricing.tier}`)}</Chip>
             <span>{t("packaging.volumePricing.appliedDetails", {
-                quantity: line.volumePricing.materialQuantity.toLocaleString(i18n.language, { maximumFractionDigits: 2 }),
+                quantity: line.volumePricing.materialQuantity.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 2 }),
                 cost: line.unitCost.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 12 }),
             })}</span>
             {line.volumePricing.priceTier && line.volumePricing.priceTier !== line.volumePricing.tier && <span>{t("packaging.volumePricing.fallback", { costType: t(`packaging.volumePricing.${line.volumePricing.priceTier}Cost`) })}</span>}
@@ -164,7 +169,7 @@ function QuoteCostBreakdown({
                             label={materialLineLabel(line, i18n.language)}
                             pricingLabel={materialPricingLabel(line)}
                             quantityLabel={t("site.quoteRequest.result.materialQuantity", {
-                                count: packagingQuantity(line)?.toLocaleString(i18n.language, { maximumFractionDigits: 6 }) ?? "—",
+                                count: packagingQuantity(line)?.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 6 }) ?? "—",
                             })}
                             lineTotal={line.lineTotal}
                             format={format}
@@ -195,16 +200,44 @@ function QuoteCostBreakdown({
                 </CostSection>
             )}
 
-            {showCostBreakdown && breakdown.processingCosts && breakdown.processingCosts.length > 0 && (
-                <CostSection
-                    icon={<Cog size={15} />}
-                    title={t("site.quoteRequest.result.processingCosts")}
-                    subtotal={result.processingCostTotal ?? 0}
-                    format={format}
-                >
-                    {breakdown.processingCosts.map((line) => (
-                        <CostRow key={line.processingCostId} label={line.displayName} lineTotal={line.lineTotal} format={format} />
-                    ))}
+            {/* Forma de surtido: explica por qué un PCT sale más barato (no lleva reempaque). */}
+            {showCostBreakdown && breakdown.fulfillment && (
+                <p className="rounded-control border border-line bg-canvas px-3 py-2 text-sm text-ink-900">
+                    <span className="font-medium">{t("site.quoteRequest.result.fulfillment.title")}: </span>
+                    {t(`productVariant.form.fulfillmentRouteOptions.${breakdown.fulfillment.route}`)}
+                    <span className="text-ink-600"> · {t(`site.quoteRequest.result.fulfillment.source.${breakdown.fulfillment.source}`)}</span>
+                </p>
+            )}
+
+            {showCostBreakdown && groupProcessingCosts(breakdown).map(group => (
+                <CostSection key={group.type} icon={<Cog size={15} />}
+                    title={t(group.type === "unclassified" ? "quote.costGroups.unclassified" : `processingCost.form.costTypeOptions.${group.type}`)}
+                    subtotal={group.subtotal} format={format}>
+                    {group.entries.map(({ kind, line }) => <CostRow key={`${kind}-${line.processingCostId}`}
+                        label={processingCostLabel(line)}
+                        quantityLabel={kind === "percentage" ? t("site.quoteRequest.result.percentageOfBase", { value: line.value }) : kind === "per_pallet" ? t("quote.deliveryTerm.palletLine", { count: line.pallets, value: line.value.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 8 }) }) : undefined}
+                        pricingLabel={<>{kind === "per_pallet" && line.currency === "GTQ" && <span>{t("quote.deliveryTerm.conversion", { value: line.valueGtq, rate: line.gtqPerUsd, date: line.rateDate })}</span>}</>}
+                        lineTotal={line.lineTotal} format={format} />)}
+                </CostSection>
+            ))}
+
+            {showCostBreakdown && breakdown.repacking && (
+                <CostSection icon={<Cog size={15} />} title={t("site.quoteRequest.result.repacking")} subtotal={breakdown.repacking.lineTotal} format={format}>
+                    {breakdown.repacking && (
+                        <CostRow
+                            key="repacking"
+                            label={breakdown.repacking.isProvisional
+                                ? `${t("site.quoteRequest.result.repacking")} (${t("site.quoteRequest.result.provisional")})`
+                                : t("site.quoteRequest.result.repacking")}
+                            quantityLabel={t("site.quoteRequest.result.repackingDetail", {
+                                template: breakdown.repacking.templateCode,
+                                lbPerHour: breakdown.repacking.capacityLbPerHour.toLocaleString(numberLocale(i18n.language)),
+                                hourly: breakdown.repacking.hourlyCostGtq.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 2 }),
+                            })}
+                            lineTotal={breakdown.repacking.lineTotal}
+                            format={format}
+                        />
+                    )}
                 </CostSection>
             )}
 
@@ -220,26 +253,7 @@ function QuoteCostBreakdown({
                             key={line.packagingId}
                             label={materialLineLabel(line, i18n.language)}
                             pricingLabel={materialPricingLabel(line)}
-                            quantityLabel={t("site.quoteRequest.result.materialQuantity", { count: packagingQuantity(line)?.toLocaleString(i18n.language, { maximumFractionDigits: 6 }) ?? "—" })}
-                            lineTotal={line.lineTotal}
-                            format={format}
-                        />
-                    ))}
-                </CostSection>
-            )}
-
-            {showCostBreakdown && breakdown.percentageCosts && breakdown.percentageCosts.length > 0 && (
-                <CostSection
-                    icon={<Percent size={15} />}
-                    title={t("site.quoteRequest.result.percentageCosts")}
-                    subtotal={result.percentageCostTotal ?? 0}
-                    format={format}
-                >
-                    {breakdown.percentageCosts.map((line) => (
-                        <CostRow
-                            key={line.processingCostId}
-                            label={line.displayName}
-                            quantityLabel={t("site.quoteRequest.result.percentageOfBase", { value: line.value })}
+                            quantityLabel={t("site.quoteRequest.result.materialQuantity", { count: packagingQuantity(line)?.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 6 }) ?? "—" })}
                             lineTotal={line.lineTotal}
                             format={format}
                         />
@@ -286,7 +300,7 @@ function QuoteCostBreakdown({
 function QuoteProfitSection({ totalCost, profit }: Readonly<{ totalCost: number; profit: QuoteLineProfit }>) {
     const { t, i18n } = useTranslation()
     const format = formatCurrency
-    const pounds = profit.netPounds.toLocaleString(i18n.language, { maximumFractionDigits: 2 })
+    const pounds = profit.netPounds.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 2 })
 
     return (
         <CostSection icon={<TrendingUp size={15} />} title={t("quote.profit.title")} subtotal={profit.profitTotal} format={format}>
@@ -312,6 +326,7 @@ export function QuoteResultCard({
     showTransport = false,
     showReferenceDisclaimer = false,
     profit,
+    detailedCosts,
 }: Readonly<QuoteResultCardProps>) {
     const { t } = useTranslation()
     // Sistema solo en USD: los montos se muestran con el formatter compartido.
@@ -336,6 +351,7 @@ export function QuoteResultCard({
 
     const amounts = hasQuoteAmounts(result) ? result : null
     const price = linePrice(result)
+    const perBox = pricePerBox(result, price)
 
     return (
         <Card>
@@ -371,7 +387,7 @@ export function QuoteResultCard({
                 </p>
             )}
 
-            <div className={`mb-5 grid gap-3 text-center ${price !== null ? "grid-cols-3" : "grid-cols-2"}`}>
+            <div className={`mb-5 grid gap-3 text-center ${perBox !== null ? "grid-cols-2 sm:grid-cols-4" : price !== null ? "grid-cols-3" : "grid-cols-2"}`}>
                 <div className="rounded-[10px] bg-canvas p-3">
                     <p className="text-lg font-bold text-ink-900">{result.requestedPallets}</p>
                     <p className="text-xs text-ink-600">{t("site.quoteRequest.result.pallets")}</p>
@@ -394,9 +410,18 @@ export function QuoteResultCard({
                         <p className="text-xs text-ink-600">{t("site.quoteRequest.result.perPallet")}</p>
                     </div>
                 )}
+                {/* Precio por caja = total ÷ (palets × cajas por palet). */}
+                {perBox !== null && (
+                    <div className="rounded-[10px] bg-canvas p-3">
+                        <p className="text-lg font-bold text-ink-900">{format(perBox)}</p>
+                        <p className="text-xs text-ink-600">{t("site.quoteRequest.result.perBox")}</p>
+                    </div>
+                )}
             </div>
 
-            {amounts && <QuoteCostBreakdown result={amounts} showCostBreakdown={showCostBreakdown} showTransport={showTransport} profit={profit} />}
+            {result.breakdown.deliveryTerm && <p className="mb-4 rounded-control border border-line bg-canvas p-3 text-sm text-ink-900">{t("quote.deliveryTerm.label")}: {t(`quote.deliveryTerm.options.${result.breakdown.deliveryTerm}`)}</p>}
+            {amounts && showCostBreakdown && result.breakdown.deliveryTerm === "exw" && <p className="mb-4 text-sm text-ink-600">{t("quote.deliveryTerm.exwNote")}</p>}
+            {amounts && (detailedCosts ?? <QuoteCostBreakdown result={amounts} showCostBreakdown={showCostBreakdown} showTransport={showTransport} profit={profit} />)}
         </Card>
     )
 }

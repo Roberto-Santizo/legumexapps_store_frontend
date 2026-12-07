@@ -22,9 +22,12 @@ export function CreateRawMaterialPage() {
     const {
         register,
         handleSubmit,
+        watch,
+        setValue,
         formState: { errors },
     } = useForm<CreateRawMaterialInput>({
         resolver: zodResolver(createRawMaterialSchema),
+        defaultValues: { origin: "plant" },
     })
 
     const createRawMaterialMutation = useMutation({
@@ -54,7 +57,7 @@ export function CreateRawMaterialPage() {
 
             <Card>
                 <form onSubmit={onSubmit}>
-                    <RawMaterialForm register={register} errors={errors} />
+                    <RawMaterialForm register={register} errors={errors} watch={watch} setValue={setValue} />
                     <Button type="submit" disabled={createRawMaterialMutation.isPending}>
                         {createRawMaterialMutation.isPending ? t("common.saving") : t("common.save")}
                     </Button>

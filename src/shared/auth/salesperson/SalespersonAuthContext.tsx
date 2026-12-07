@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useSessionExpiration } from "../useSessionExpiration"
+import { useCallback, useMemo, useState } from "react"
 import type { ReactNode } from "react"
 import type { SalespersonAuthUser } from "@/shared/auth/salesperson/salespersonAuthUser.type"
 import {
@@ -14,20 +15,18 @@ export function SalespersonAuthProvider({ children }: Readonly<{ children: React
         () => readSalespersonAuthSession()?.salesperson ?? null
     )
 
-    const login = useCallback((session: { token: string; salesperson: SalespersonAuthUser }) => {
-        writeSalespersonAuthSession(session)
-        setSalesperson(session.salesperson)
-    }, [])
-
     const logout = useCallback(() => {
         clearSalespersonAuthSession()
         setSalesperson(null)
     }, [])
 
-    useEffect(() => {
-        window.addEventListener(SALESPERSON_SESSION_EXPIRED_EVENT, logout)
-        return () => window.removeEventListener(SALESPERSON_SESSION_EXPIRED_EVENT, logout)
-    }, [logout])
+    const resetExpiration = useSessionExpiration({ eventName: SALESPERSON_SESSION_EXPIRED_EVENT, loginPath: "/iniciar-sesion", root: "/solicitud", logout })
+
+    const login = useCallback((session: { token: string; salesperson: SalespersonAuthUser }) => {
+        resetExpiration()
+        writeSalespersonAuthSession(session)
+        setSalesperson(session.salesperson)
+    }, [resetExpiration])
 
     const value = useMemo(
         () => ({ salesperson, isAuthenticated: salesperson !== null, login, logout }),

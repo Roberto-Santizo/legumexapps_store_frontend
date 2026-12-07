@@ -9,9 +9,10 @@ import { QuoteCalculatorForm } from "@/feature/quote/component/quoteCalculatorFo
 import { QuoteWizardContent } from "@/feature/quote/component/quoteWizardContent.component"
 import { useQuoteOrder } from "@/feature/quote/hook/useQuoteOrder"
 import { useAdminQuoteOrderPricing } from "@/feature/quote/hook/useAdminQuoteOrderPricing"
-import { QuoteResultCard } from "@/feature/quote/component/quoteResultCard.component"
 import { QuotedOrderSummary } from "@/feature/quote/component/quotedOrderSummary.component"
 import { QuotePdfButton } from "@/feature/quote/component/quotePdfButton.component"
+import { AdminQuoteCostView } from "@/feature/quote/component/adminQuoteCostView.component"
+import { TechnicalSheetButton } from "@/feature/quote/component/technicalSheetButton.component"
 import { AdminOrderProfitPanel } from "@/feature/quote/component/adminOrderProfitPanel.component"
 import type { CalculateQuoteInput, QuoteCalculation } from "@/feature/quote/schema/quote.schema"
 import { useSearchParams } from "react-router-dom"
@@ -57,7 +58,9 @@ function FixedAdminQuoteCalculatorPage() {
         onSuccess: (response, input) => {
             if (!response) return
             adminOrder.trackInput(response.data, input)
-            order.addQuotedLine(response.data)
+            // "Editar" + recalcular reemplaza la línea de esta pasada si todavía no se guardó (no duplica el pedido).
+            const previous = order.previousSessionLine() as QuoteCalculation | null
+            order.addQuotedLine(response.data, !!previous && !adminOrder.isSaved(previous) && !adminOrder.isSaving)
         },
         onError: (error) => {
             order.clearCurrentResult()
@@ -80,6 +83,7 @@ function FixedAdminQuoteCalculatorPage() {
 
     const content = (
         <QuoteWizardContent
+            wideResult
             isLoadingCatalog={productsQuery.isLoading}
             hasCatalogError={productsQuery.isError}
             wizardStep={order.wizardStep}
@@ -90,6 +94,7 @@ function FixedAdminQuoteCalculatorPage() {
                     destinations={[]}
                     showDestination={false}
                     showClientName
+                    showDeliveryTerm
                     onSubmit={handleSubmit}
                     isSubmitting={calculateMutation.isPending}
                     onStepChange={order.handleStepChange}
@@ -97,7 +102,7 @@ function FixedAdminQuoteCalculatorPage() {
             }
             result={
                 <div className="space-y-4">
-                    <QuoteResultCard result={order.currentResult} isPending={calculateMutation.isPending} profit={adminOrder.profitOf(currentResult)} />
+                    <AdminQuoteCostView result={adminOrder.current(order.currentResult)} isPending={calculateMutation.isPending} profit={adminOrder.profitOf(currentResult)} />
                     {order.currentResult && !calculateMutation.isPending && (
                         <Button
                             className="w-full gap-2"
@@ -125,9 +130,15 @@ function FixedAdminQuoteCalculatorPage() {
                                 isApplying={adminOrder.isApplyingProfit}
                             />
                         }
-                        pdfAction={adminOrder.canSendClientDocument
-                            ? <QuotePdfButton lines={adminOrder.pricedLines} showCostBreakdown={false} showReferenceDisclaimer askRecipientName sendEmailAPI={adminOrder.sendEmailAndRecord} />
-                            : undefined}
+                        pdfAction={<>
+                            {adminOrder.canSendClientDocument && <QuotePdfButton lines={adminOrder.pricedLines} showCostBreakdown={false} showReferenceDisclaimer askRecipientName sendEmailAPI={adminOrder.sendEmailAndRecord} />}
+                            {/* Hoja técnica de costos (Excel interno): solo administración y gerencia; disponible antes de la ganancia. */}
+                            <TechnicalSheetButton lines={quotedLines.flatMap((line, index) => {
+                                const input = adminOrder.inputOf(line)
+                                return input ? [{ key: `${index}-${line.productVariantId}`, label: line.productDisplayName,
+                                    detail: t("technicalSheet.lineDetail", { variant: line.variantLabel ?? "", pallets: line.requestedPallets }), input }] : []
+                            })} />
+                        </>}
                     />
                 )
             }

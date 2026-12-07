@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
-import { useTranslation } from "react-i18next"
+import { useState } from "react"
 import { getClientsAPI } from "@/feature/client/api/client.api"
-import { SearchableSelect } from "@/shared/component/searchableSelect.component"
+import { CatalogCreatableSelect } from "@/shared/component/catalogCreatableSelect.component"
+import { CreateClientModal } from "@/feature/client/component/createClientModal.component"
+import type { ClientResponse } from "@/feature/client/schema/client.schema"
 import type { SearchableSelectOption } from "@/shared/component/searchableSelect.component"
 
 type ClientSelectProps = {
@@ -12,10 +14,11 @@ type ClientSelectProps = {
 }
 
 export function ClientSelect({ inputId, hasError, value, onChange }: Readonly<ClientSelectProps>) {
-    const { t } = useTranslation()
+    const [createdClient, setCreatedClient] = useState<ClientResponse | null>(null)
     const clientsQuery = useQuery({ queryKey: ["clients"], queryFn: getClientsAPI })
 
-    const options: SearchableSelectOption[] = (clientsQuery.data?.data ?? [])
+    const rows = clientsQuery.data?.data ?? []
+    const options: SearchableSelectOption[] = (createdClient && !rows.some(row => row.id === createdClient.id) ? [...rows, createdClient] : rows)
         .filter((client) => client.isActive)
         .map((client) => ({
             value: client.id,
@@ -23,15 +26,14 @@ export function ClientSelect({ inputId, hasError, value, onChange }: Readonly<Cl
         }))
 
     return (
-        <SearchableSelect
+        <CatalogCreatableSelect
             inputId={inputId}
             hasError={hasError}
             options={options}
-            placeholder={t("common.searchPlaceholder")}
-            noOptionsMessage={() => t("common.noOptionsFound")}
-            isClearable
-            value={options.find((option) => option.value === value) ?? null}
-            onChange={(selected) => onChange(selected?.value ?? undefined)}
+            value={value}
+            onChange={onChange}
+            isDisabled={clientsQuery.isLoading || clientsQuery.isError}
+            renderCreateModal={props => <CreateClientModal {...props} onCreated={created => { setCreatedClient(created); props.onCreated(created) }} />}
         />
     )
 }

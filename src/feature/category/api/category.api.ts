@@ -1,6 +1,7 @@
+import { apiMessageResponseSchema } from "@/shared/schema/apiResponse.schema"
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { responseCategorySchema } from "@/feature/category/schema/category.schema"
 import type { CreateCategoryInput, UpdateCategoryInput } from "@/feature/category/schema/category.schema"
 
@@ -65,4 +66,9 @@ export async function updateCategoryStatusAPI(id: number, isActive: boolean) {
     } catch (error) {
         handleApiError(error)
     }
+}
+
+export async function permanentlyDeleteCategoryAPI(id: number) {
+    try { return apiMessageResponseSchema.parse((await api.delete(`/categories/${id}/permanent`)).data) }
+    catch (error) { handleApiError(error) }
 }

@@ -42,7 +42,7 @@ export const approvedQuoteProfitSchema = z.object({
 // Ganancia por libra calculada por el backend (pricing/services/quoteProfit.ts::buildOrderProfit): por
 // línea y para el pedido. Solo la ven gerencia y el admin; totalCost nunca cambia y
 // finalPrice = costo + ganancia. La usan la revisión gerencial y la calculadora del admin.
-export const quoteProfitLineSchema = z.object({
+const quoteProfitLineSchema = z.object({
     kind: z.enum(["fixed", "customizable"]),
     quoteId: z.number().int(),
     productDisplayName: z.string(),

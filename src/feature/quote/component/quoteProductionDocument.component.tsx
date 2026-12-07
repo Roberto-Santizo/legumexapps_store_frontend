@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import type { QuoteLine } from "../schema/quote.schema"
 import { productionMaterials, consolidateProductionMaterials } from "../util/quoteProductionData"
 import type { ProductionMaterial } from "../util/quoteProductionData"
+import { numberLocale } from "@/shared/format/number"
 
 const styles = StyleSheet.create({
     page: { padding: 32, paddingBottom: 44, fontSize: 9, fontFamily: "Helvetica", color: "#0f2e1e" },
@@ -19,7 +20,7 @@ export type ProductionReportProps = { lines: QuoteLine[]; clientName: string; or
 
 function MaterialTable({ title, rows }: Readonly<{ title: string; rows: ProductionMaterial[] }>) {
     const { t, i18n } = useTranslation()
-    const number = (value: number) => value.toLocaleString(i18n.language, { maximumFractionDigits: 6 })
+    const number = (value: number) => value.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 6 })
     if (!rows.length) return null
     return <View>
         <Text style={styles.heading} minPresenceAhead={65}>{title}</Text>
@@ -56,7 +57,7 @@ export function QuoteProductionDocument({ lines, clientName, orderId, salesperso
                     {production?.productId != null && <Text style={styles.detail}>{t("quote.production.productId")}: {production.productId}</Text>}
                     <Text style={styles.detail}>{t("quote.production.pallets")}: {line.requestedPallets} · {t("quote.production.totalUnits")}: {line.totalUnits}</Text>
                     {production && <Text style={styles.detail}>{t("quote.production.boxesPerPallet")}: {production.boxesPerPallet} · {t("quote.production.unitsPerBox")}: {production.bagsPerBox} · {t("quote.production.totalBoxes")}: {production.boxesPerPallet * line.requestedPallets}</Text>}
-                    {production?.netWeightGrams != null && <Text style={styles.detail}>{t("quote.production.netWeight")}: {production.netWeightGrams} g · {t("quote.production.totalWeight")}: {(production.netWeightGrams * line.totalUnits / 1000).toLocaleString(i18n.language, { maximumFractionDigits: 6 })} kg</Text>}
+                    {production?.netWeightGrams != null && <Text style={styles.detail}>{t("quote.production.netWeight")}: {production.netWeightGrams} g · {t("quote.production.totalWeight")}: {(production.netWeightGrams * line.totalUnits / 1000).toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 6 })} kg</Text>}
                     {(Object.keys(materials) as (keyof typeof materials)[]).map(level => <MaterialTable key={level} title={t(`quote.production.levels.${level}`)} rows={materials[level]} />)}
                 </View>
             })}

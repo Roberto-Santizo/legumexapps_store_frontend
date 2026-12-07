@@ -1,7 +1,9 @@
+import { apiMessageResponseSchema } from "@/shared/schema/apiResponse.schema"
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { laborCalculationResultSchema, laborLineSchema, laborReferenceSchema, laborRevisionSchema, laborTemplateDetailSchema, laborTemplateListSchema } from "@/feature/rawMaterialTransformation/schema/laborTemplate.schema"
+import { energyPayload, depreciationPayload } from "../util/templateEquipment"
 import type { LaborTemplateValues, LaborLine } from "@/feature/rawMaterialTransformation/schema/laborTemplate.schema"
 
 const BASE = "/labor-templates"
@@ -31,7 +33,10 @@ export async function previewLaborTemplateAPI(payload: Pick<LaborTemplateValues,
 }
 export async function saveLaborTemplateAPI(payload: LaborTemplateValues, id?: number) {
     try {
-        const response = id ? await api.put(`${BASE}/${id}`, payload) : await api.post(BASE, payload)
+        const { lineCode, shift, ...rest } = payload
+        // Recurso Energético no lleva turno: el backend guarda su línea propia con el turno técnico.
+        const body = { ...rest, ...(lineCode ? { lineCode } : {}), ...(payload.resourceType === "energy" ? {} : { shift }), resourceType: payload.resourceType ?? "labor", energy: energyPayload(payload.energy), depreciation: depreciationPayload(payload.depreciation) }
+        const response = id ? await api.put(`${BASE}/${id}`, body) : await api.post(BASE, body)
         return apiMutationResponseSchema(laborTemplateDetailSchema).parse(response.data)
     } catch (error) { handleApiError(error) }
 }
@@ -40,4 +45,9 @@ export async function saveLaborLineAPI(line: LaborLine) {
         const { revision, ...fields } = line
         return apiMutationResponseSchema(laborLineSchema).parse((await api.put(`${BASE}/lines/${line.code}`, { ...fields, expectedVersion: revision })).data)
     } catch (error) { handleApiError(error) }
+}
+
+export async function permanentlyDeleteLaborTemplateAPI(id: number) {
+    try { return apiMessageResponseSchema.parse((await api.delete(`/labor-templates/${id}/permanent`)).data) }
+    catch (error) { handleApiError(error) }
 }

@@ -1,7 +1,7 @@
 import salespersonApi from "@/shared/api/salespersonApi"
 import { handleApiError } from "@/shared/api/handleApiError"
 import { apiErrorResponse } from "@/shared/api/apiErrorResponse"
-import { apiItemResponseSchema, apiMutationResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { quoteOrderReviewSchema } from "@/feature/quote/schema/quoteOrderReview.schema"
 
 const reviewResponseSchema = apiItemResponseSchema(quoteOrderReviewSchema)

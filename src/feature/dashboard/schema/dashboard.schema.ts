@@ -1,8 +1,14 @@
 import { z } from "zod"
 
+// totalRevenue = precio final aprobado al cliente; totalCost = costo interno de todo lo guardado; las
+// cotizaciones pendientes de aprobación suman costo, no precio (decisión del dueño, 2026-11-30).
 const dashboardOverviewSchema = z.object({
     totalQuotes: z.number(),
+    approvedQuotes: z.number(),
+    pendingQuotes: z.number(),
     totalRevenue: z.number(),
+    totalCost: z.number(),
+    totalProfit: z.number(),
     totalPallets: z.number(),
     totalUnits: z.number(),
     uniqueSalespeople: z.number(),
@@ -13,6 +19,7 @@ const dashboardTrendPointSchema = z.object({
     bucketStart: z.string(),
     count: z.number(),
     revenue: z.number(),
+    cost: z.number(),
 })
 
 const dashboardTopProductSchema = z.object({
@@ -22,6 +29,7 @@ const dashboardTopProductSchema = z.object({
     totalUnits: z.number(),
     totalPallets: z.number(),
     totalRevenue: z.number(),
+    totalCost: z.number(),
 })
 
 // Autor: un representante o, con isAdmin, el usuario staff que guardó desde el cotizador del admin.
@@ -35,6 +43,7 @@ const dashboardTopSalespersonSchema = z.object({
     quoteCount: z.number(),
     totalPallets: z.number(),
     totalRevenue: z.number(),
+    totalCost: z.number(),
 })
 
 const dashboardTopRawMaterialSchema = z.object({

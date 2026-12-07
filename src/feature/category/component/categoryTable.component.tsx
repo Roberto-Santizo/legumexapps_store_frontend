@@ -1,3 +1,5 @@
+import { permanentlyDeleteCategoryAPI } from "../api/category.api"
+import { PermanentDeleteButton } from "@/shared/component/permanentDeleteButton.component"
 import { useTranslation } from "react-i18next"
 import { getCategoriesPaginatedAPI, updateCategoryStatusAPI } from "@/feature/category/api/category.api"
 import type { CategoryResponse } from "@/feature/category/schema/category.schema"
@@ -23,6 +25,7 @@ export function CategoryTable() {
             emptyMessage={t("category.table.empty")}
             renderActions={(category) => (
                 <div className="flex items-center gap-4">
+                    {!category.isActive && hasPermission("categories:delete") && <PermanentDeleteButton name={category.displayName} onDelete={() => permanentlyDeleteCategoryAPI(category.id)} queryKeys={["categories"]} />}
                     <EditLink to={`/admin/categories/${category.id}/edit`} permission="categories:edit" />
                     {hasPermission("categories:edit") && (
                         <StatusToggleButton

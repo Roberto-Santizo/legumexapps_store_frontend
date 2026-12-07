@@ -9,6 +9,7 @@ import { PaginatedAdminTable } from "@/shared/component/paginatedAdminTable.comp
 import { EditLink } from "@/shared/component/editLink.component"
 import { formatCurrency } from "@/shared/format/currency"
 import { formatDateTime } from "@/shared/format/date"
+import { numberLocale } from "@/shared/format/number"
 
 export function PackagingTable() {
     const { t, i18n } = useTranslation()
@@ -62,7 +63,7 @@ export function PackagingTable() {
                     render: (packaging) => <div className="space-y-1">
                         <span>{packaging.unitCost != null ? formatCurrency(Number(packaging.unitCost)) : "-"}</span>
                         {packaging.classification === "specific" && <p className="text-xs text-ink-600">
-                            {t("packaging.volumePricing.low")}: {t("packaging.volumePricing.upTo", { quantity: getPackagingVolumeLimits(packaging).low.toLocaleString(i18n.language) })}
+                            {t("packaging.volumePricing.low")}: {t("packaging.volumePricing.upTo", { quantity: getPackagingVolumeLimits(packaging).low.toLocaleString(numberLocale(i18n.language)) })}
                         </p>}
                         {packaging.classification === "specific" && (["medium", "high", "fourth"] as const).map(tier => {
                             const limits = getPackagingVolumeLimits(packaging)
@@ -71,8 +72,8 @@ export function PackagingTable() {
                             const maximum = limits[tier]
                             const cost = packaging[`${tier}VolumeUnitCost`]
                             return cost != null ? <p key={tier} className="text-xs text-ink-600">
-                                {t(`packaging.volumePricing.${tier}`)}: {t(maximum == null ? "packaging.volumePricing.above" : "packaging.volumePricing.range", { quantity: minimum?.toLocaleString(i18n.language), minimum: minimum?.toLocaleString(i18n.language), maximum: maximum?.toLocaleString(i18n.language) })} · {cost.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 12 })}
-                                {tier === "fourth" && <> · {t("packaging.volumePricing.lastTierHint", { quantity: maximum?.toLocaleString(i18n.language) })}</>}
+                                {t(`packaging.volumePricing.${tier}`)}: {t(maximum == null ? "packaging.volumePricing.above" : "packaging.volumePricing.range", { quantity: minimum?.toLocaleString(numberLocale(i18n.language)), minimum: minimum?.toLocaleString(numberLocale(i18n.language)), maximum: maximum?.toLocaleString(numberLocale(i18n.language)) })} · {cost.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 12 })}
+                                {tier === "fourth" && <> · {t("packaging.volumePricing.lastTierHint", { quantity: maximum?.toLocaleString(numberLocale(i18n.language)) })}</>}
                             </p> : null
                         })}
                     </div>,

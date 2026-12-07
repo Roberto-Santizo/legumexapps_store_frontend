@@ -10,7 +10,7 @@ const resources = { es: require("../src/shared/i18n/locales/es/translation.json"
 
 function loadComponents({ language = "es", slots = [], query, hooks = {} } = {}) {
     let cursor = 0
-    const mockReact = { ...React, useEffect: () => {}, useRef: value => ({ current: value }), useMemo: factory => factory(), useState: initial => [cursor < slots.length ? slots[cursor++] : typeof initial === "function" ? initial() : initial, () => {}], ...hooks }
+    const mockReact = { ...React, useEffect: () => {}, useRef: value => ({ current: value }), useMemo: factory => factory(), useState: initial => [initial === "exw" ? initial : cursor < slots.length ? slots[cursor++] : typeof initial === "function" ? initial() : initial, () => {}], ...hooks }
     const t = (key, params = {}) => {
         const value = key.split(".").reduce((item, part) => item?.[part], resources[language])
         assert.equal(typeof value, "string", `Missing ${language} translation: ${key}`)

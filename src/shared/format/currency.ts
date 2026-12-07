@@ -32,3 +32,16 @@ const unitAmountFormatter = new Intl.NumberFormat("en-US", {
 export function formatUnitAmount(value: number): string {
     return unitAmountFormatter.format(value)
 }
+
+// Costo unitario del catálogo (USD por libra, por pallet o por unidad): muestra todos sus decimales reales
+// (hasta 12, lo que guarda la base) para que un costo pequeño como 0.00004 nunca se vea como $0.00.
+const unitCostFormatter = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 12,
+})
+
+export function formatUnitCost(value: number): string {
+    return unitCostFormatter.format(value)
+}

@@ -1,5 +1,7 @@
 import { z } from "zod"
+import { DELIVERY_TERMS } from "../constant/deliveryTerm.constant"
 import { baseCatalogSchema } from "@/shared/schema/baseCatalog.schema"
+import { FULFILLMENT_ROUTES } from "@/feature/product/constant/fulfillmentRoute.constant"
 
 export const createProductVariantSchema = z.object({
     skuCode: z.string().trim().min(1).max(60),
@@ -14,6 +16,9 @@ export const createProductVariantSchema = z.object({
     unitsPerIntermediatePackage: z.number().int().positive().optional(),
     // On: every pallet carries the standard pallet kit and the SKU may not repeat tarima, esquineros or stretch.
     usesPalletKit: z.boolean().optional(),
+    // Default del SKU; el cotizador del admin puede cambiarla en cada cotización.
+    defaultFulfillmentRoute: z.enum(FULFILLMENT_ROUTES).optional(),
+    defaultDeliveryTerm: z.enum(DELIVERY_TERMS).optional(),
 })
 
 // boxesPerPallet/bagsPerBox siguen siendo requeridos dentro del partial.
@@ -32,6 +37,8 @@ export const responseProductVariantSchema = baseCatalogSchema.extend({
     bagsPerBox: z.number().int().nullable(),
     unitsPerIntermediatePackage: z.number().int().nullable(),
     usesPalletKit: z.boolean(),
+    defaultFulfillmentRoute: z.enum(FULFILLMENT_ROUTES).catch("direct"),
+    defaultDeliveryTerm: z.enum(DELIVERY_TERMS).catch("exw"),
 })
 
 export type CreateProductVariantInput = z.infer<typeof createProductVariantSchema>

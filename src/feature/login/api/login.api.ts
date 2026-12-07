@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios"
 import api from "@/shared/api/api"
-import type { ApiMessageResponse } from "@/shared/api/apiResponse.schema"
+import type { ApiMessageResponse } from "@/shared/schema/apiResponse.schema"
 import { loginRequestSchema, loginResponseSchema } from "@/feature/login/schema/login.schema"
 import type { LoginRequest, LoginResponse } from "@/feature/login/schema/login.schema"
 

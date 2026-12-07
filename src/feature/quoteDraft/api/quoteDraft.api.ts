@@ -1,6 +1,6 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { quoteDraftSchema } from "@/feature/quoteDraft/schema/quoteDraft.schema"
 import type { QuoteDraftListFilters } from "@/feature/quoteDraft/schema/quoteDraft.schema"
 

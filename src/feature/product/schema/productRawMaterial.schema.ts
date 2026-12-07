@@ -1,11 +1,13 @@
 import { z } from "zod"
 import { baseCatalogSchema } from "@/shared/schema/baseCatalog.schema"
+import { decimalInputSchema } from "@/shared/schema/costPrecision"
 
 export const createProductRawMaterialSchema = z.object({
     productId: z.number().int().positive(),
     rawMaterialId: z.number().int().positive(),
     // Lo fija el admin y el cliente no puede alterarlo.
-    percentage: z.number().positive().max(100),
+    // DECIMAL(5,2): más de 2 decimales se rechaza (antes 0.12345 % se guardaba 0.12 %).
+    percentage: decimalInputSchema({ scale: 2, max: 100, positive: true }),
 })
 
 const updateProductRawMaterialSchema = createProductRawMaterialSchema.partial()

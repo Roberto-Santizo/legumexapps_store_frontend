@@ -1,3 +1,5 @@
+import type { DeliveryTerm } from "@/feature/product/constant/deliveryTerm.constant"
+import { DeliveryTermSelect } from "@/feature/quote/component/deliveryTermSelect.component"
 import { useEffect, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
@@ -9,14 +11,16 @@ import type { RepresentativeCustomQuoteCalculation } from "../schema/customQuote
 import type { CatalogConfirmed, CatalogDiscovery, CatalogInput, CatalogPreview } from "../schema/catalogQuote.schema"
 import { reconcileCatalogChoices, changeCatalogSelection, emptyCatalogSelection, resolveCatalogSelection, validComposition } from "../util/catalogQuoteState"
 import { toCustomQuoteDocumentLine } from "../util/customQuoteComposition"
-import { CatalogQuoteStepper, CatalogQuoteSelectionCards, CatalogQuoteNavigation, CatalogQuoteContext } from "@/shared/component/catalogQuoteUi.component"
-import type { CatalogStep } from "@/shared/component/catalogQuoteUi.component"
+import { CatalogQuoteSelectionCards, CatalogQuoteNavigation } from "@/shared/component/catalogQuoteUi.component"
+import { CatalogQuoteStepper } from "./catalogQuoteStepper.component"
+import { CatalogQuoteContext } from "./catalogQuoteContext.component"
+import type { CatalogStep } from "../constant/catalogQuoteSteps"
 import { Button } from "@/shared/component/button.component"
 import { Card } from "@/shared/component/card.component"
 import { Input } from "@/shared/component/input.component"
 import { Spinner } from "@/shared/component/spinner.component"
 import type { QuoteDocumentLine } from "@/feature/quote/schema/quote.schema"
-import { QuoteResultCard } from "@/feature/quote/component/quoteResultCard.component"
+import { AdminQuoteCostView } from "@/feature/quote/component/adminQuoteCostView.component"
 import { QuotePalletsStep } from "@/feature/quote/component/quotePalletsStep.component"
 import { QuotePresentationSection } from "@/feature/quote/component/quotePresentationSection.component"
 import { presentationDetails } from "@/feature/quote/util/quotePresentation.util"
@@ -45,6 +49,7 @@ export function CatalogQuoteWizard(props: Readonly<Props>) {
     const clientId = props.mode === "admin" ? null : props.order?.clientId ?? null
     const catalog = useQuery({ queryKey: [isAdmin ? "adminCatalogQuoteDiscovery" : "catalogQuoteDiscovery", i18n.language, clientId], queryFn: () => isAdmin ? discoverAdminCatalogAPI() : discoverCatalogAPI(clientId) })
     const [state, setState] = useState(emptyCatalogSelection)
+    const [deliveryTerm, setDeliveryTerm] = useState<DeliveryTerm>("exw")
     const [step, setStep] = useState<Step>("category")
     // Preview (and its signed token) for exactly `input`; confirmation reuses it only while the selection is identical.
     const [quotePreview, setQuotePreview] = useState<{ input: CatalogInput; calculation: CatalogPreview } | null>(null)
@@ -64,7 +69,7 @@ export function CatalogQuoteWizard(props: Readonly<Props>) {
     useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [step])
     useEffect(() => () => { sequence.current++ }, [])
     const { category, subCategory, configuration, compositionMode, types, effectiveType, materials, groups, input: selectionInput } = resolveCatalogSelection(catalog.data, state)
-    const input = selectionInput ? { ...selectionInput, ...(clientId != null ? { clientId } : {}) } : null
+    const input = selectionInput ? { ...selectionInput, deliveryTerm, ...(clientId != null ? { clientId } : {}) } : null
     const inputKey = input ? JSON.stringify(input) : ""
     const configurationFingerprint = useRef<string | undefined>(undefined)
     useEffect(() => {
@@ -206,7 +211,6 @@ export function CatalogQuoteWizard(props: Readonly<Props>) {
         {step === "category" && <><CatalogQuoteSelectionCards value={state.categoryId} options={categories.map(row => ({ value: row.id, text: row.displayName, imageUrl: row.imageUrl, icon: <Layers size={22} aria-hidden="true" /> }))} onChange={value => { change("categoryId", value); setStep("subCategory") }} /><p className="mt-5 text-sm text-ink-600">{t("catalogQuote.ui.selectionHint")}</p></>}
         {step === "subCategory" && <><CatalogQuoteSelectionCards value={state.subCategoryId} options={visibleSubCategories(category?.subCategories ?? [], isAdmin).map(row => ({ value: row.id, text: row.displayName, disabled: row.availability !== "ready",
             subtitle: t(row.availability === "ready" ? `catalogQuote.ui.composition.${row.compositionMode}` : `catalogQuote.ui.availability.${row.availability}`), imageUrl: row.imageUrl, icon: <Leaf size={22} aria-hidden="true" /> }))} onChange={value => { change("subCategoryId", value); setStep("presentation") }} /><CatalogQuoteNavigation onBack={previous} disabled={subCategory?.availability !== "ready"} onNext={() => setStep("presentation")} /></>}
-        {/* The presentation comes before the mix; the packaging step keeps the rest (materials and pallets). */}
         {step === "presentation" && <>
             <QuotePresentationSection options={configurations.map(row => ({ id: row.id, label: row.displayLabel, details: presentationDetails(row, t) }))} selectedId={configuration?.id} onSelect={id => change("configurationId", id)} />
             <CatalogQuoteNavigation onBack={previous} disabled={!configuration} onNext={() => setStep("mix")} />
@@ -220,6 +224,7 @@ export function CatalogQuoteWizard(props: Readonly<Props>) {
         {step === "packaging" && <form onSubmit={event => { event.preventDefault(); void finalize() }}><fieldset disabled={pending} className="min-w-0">
             <QuotePalletsStep
                 header={null}
+                destinationSection={<DeliveryTermSelect value={deliveryTerm} onChange={term => { invalidate(); setDeliveryTerm(term) }} />}
                 // Chosen in its own step; shown here as a fixed row (a single option is not selectable).
                 presentationSection={configuration && <QuotePresentationSection options={[{ id: configuration.id, label: configuration.displayLabel, details: presentationDetails(configuration, t) }]} selectedId={configuration.id} onSelect={() => {}} />}
                 selectedVariant={configuration}
@@ -234,14 +239,13 @@ export function CatalogQuoteWizard(props: Readonly<Props>) {
                     {!palletsValid && <p aria-live="polite" aria-atomic="true" className="mt-2 text-sm text-danger">{t("catalogQuote.ui.invalidQuantity")}</p>}
                 </>}
                 materialsSection={<QuoteMaterialGroups groups={groups} included={included} onSelect={updatePackaging} />}
-                destinationSection={null}
                 liveTotal={<QuoteLiveTotal total={liveTotal} isLoading={liveLoading} pallets={palletsValid ? pallets : undefined} />}
                 canSubmit={!!input}
                 isSubmitting={pending}
                 onBack={previous ?? (() => setStep("mix"))}
             />
         </fieldset></form>}
-        {step === "result" && confirmed && <><CatalogQuoteResultStep confirmed={confirmed} mode={isAdmin ? "admin" : "customer"} />{isAdmin && <div className="mt-6"><QuoteResultCard result={confirmed} isPending={false} showCostBreakdown /></div>}</>}
+        {step === "result" && confirmed && <><CatalogQuoteResultStep confirmed={confirmed} mode={isAdmin ? "admin" : "customer"} />{isAdmin && <div className="mt-6"><AdminQuoteCostView result={confirmed} isPending={false} /></div>}</>}
         {step === "result" && <div className="rounded-2xl border border-success-border bg-customize-mint p-6 text-center sm:p-10"><span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-brand-700 text-white"><Check size={28} aria-hidden="true" /></span><p aria-live="polite" aria-atomic="true" className="mb-6 text-ink-600">{t(isAdmin ? "adminQuoteCalculator.calculatedHint" : "catalogQuote.ui.successHint")}</p></div>}
     </div>
 }

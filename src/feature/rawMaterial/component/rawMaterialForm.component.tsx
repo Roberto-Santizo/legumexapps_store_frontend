@@ -1,6 +1,7 @@
-import type { FieldError, FieldErrors, Path, UseFormRegister } from "react-hook-form"
+import type { FieldError, FieldErrors, Path, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
+import { RAW_MATERIAL_ORIGINS } from "@/feature/rawMaterial/constant/rawMaterial.constant"
 import type { UpdateRawMaterialInput } from "@/feature/rawMaterial/schema/rawMaterial.schema"
 import { getFieldErrorMessage } from "@/shared/i18n/getFieldErrorMessage"
 import { FormField } from "@/shared/component/formField.component"
@@ -12,17 +13,20 @@ import { TranslationSection } from "@/shared/component/translationSection.compon
 type RawMaterialFormProps<T extends UpdateRawMaterialInput> = {
     register: UseFormRegister<T>
     errors: FieldErrors<T>
-    // Si el costo lo gestiona una transformación, aquí se muestra solo de lectura.
+    watch: UseFormWatch<T>
+    setValue: UseFormSetValue<T>
     managedTransformationId?: number
 }
 
-// Sin selector de unidad de costo: el backend fija la libra, costPerUnit es costo por libra.
 export function RawMaterialForm<T extends UpdateRawMaterialInput>({
     register,
     errors,
+    watch,
     managedTransformationId,
 }: Readonly<RawMaterialFormProps<T>>) {
     const { t } = useTranslation()
+    // PCI: solo se captura el costo por libra (2026-12-04), igual que una de planta.
+    const isImported = watch("origin" as Path<T>) === "imported"
 
     return (
         <div>
@@ -51,9 +55,22 @@ export function RawMaterialForm<T extends UpdateRawMaterialInput>({
                 </Select>
             </FormField>
 
+            <FormField label={t("rawMaterial.form.origin")} htmlFor="origin" required>
+                <Select
+                    id="origin"
+                    defaultValue="plant"
+                    // Una MP que produce Transformación se procesa en planta: no puede pasar a importada.
+                    disabled={managedTransformationId !== undefined}
+                    {...register("origin" as Path<T>)}
+                >
+                    {RAW_MATERIAL_ORIGINS.map(origin => <option key={origin} value={origin}>{t(`rawMaterial.form.originOptions.${origin}`)}</option>)}
+                </Select>
+            </FormField>
+            <p className="-mt-3 mb-5 text-sm text-ink-600">{t(isImported ? "rawMaterial.form.originHintImported" : "rawMaterial.form.originHintPlant")}</p>
+
             <RegisteredField
                 name={"costPerUnit" as Path<T>}
-                label={t("rawMaterial.form.costPerUnit")}
+                label={t(isImported ? "rawMaterial.form.costPerUnitImported" : "rawMaterial.form.costPerUnit")}
                 register={register}
                 errors={errors}
                 required

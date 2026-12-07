@@ -47,7 +47,6 @@ export function ProductRevenuePanel({ products, totalRevenue, className }: Reado
             {visible.length > 0 && totalRevenue > 0 && (
                 <figure className="mb-6">
                     <figcaption className="mb-2 text-xs font-medium text-ink-600">{t("dashboard.productRevenueShare.title")}</figcaption>
-                    {/* La separación de 2 px entre segmentos es el color de la superficie. */}
                     <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
                         {visible.map(segment => (
                             <div

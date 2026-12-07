@@ -1,28 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import {
-    Boxes,
-    Calculator,
-    ClipboardCheck,
-    Carrot,
-    FlaskConical,
-    ClipboardList,
-    Cog,
-    Factory,
-    Contact,
-    FileClock,
-    FolderTree,
-    LayoutDashboard,
-    Layers,
-    MapPin,
-    Package,
-    PackageOpen,
-    Ruler,
-    ShieldCheck,
-    ShoppingBag,
-    GlassWater,
-    UserCog,
-    Users,
-} from "lucide-react"
+import { Boxes, Calculator, ClipboardCheck, Carrot, FlaskConical, ClipboardList, Cog, Factory, Contact, FileClock, FolderTree, LayoutDashboard, Layers, MapPin, Package, PackageOpen, Ruler, ShieldCheck, ShoppingBag, GlassWater, UserCog, Users, SlidersHorizontal, Wheat, Gauge } from "lucide-react"
 
 export type NavItem = {
     url: string
@@ -51,6 +28,18 @@ export const NAV_GROUPS: NavGroup[] = [
         ],
     },
     {
+        id: "production",
+        labelKey: "nav.groups.production",
+        items: [
+            { url: "/admin/production-parameters", labelKey: "transformationOperation.settingsTitle", icon: SlidersHorizontal, permission: "transformationSettings:view" },
+            { url: "/admin/line-capacities", labelKey: "lineCapacity.title", icon: Gauge, permission: "transformationSettings:view" },
+            { url: "/admin/raw-material-sources", labelKey: "unprocessedRawMaterial.title", icon: Wheat, permission: "rawMaterialTransformations:view" },
+            { url: "/admin/raw-material-transformations", labelKey: "rawMaterialTransformation.navTitle", icon: Factory, permission: "rawMaterialTransformations:view" },
+            { url: "/admin/labor-templates", labelKey: "laborTemplate.title", icon: Users, permission: "laborTemplates:view" },
+            { url: "/admin/processing-costs", labelKey: "processingCost.list.title", icon: Cog, permission: "processingCosts:view" },
+        ],
+    },
+    {
         id: "catalog",
         labelKey: "nav.groups.catalog",
         items: [
@@ -61,15 +50,12 @@ export const NAV_GROUPS: NavGroup[] = [
             { url: "/admin/categories", labelKey: "category.list.title", icon: FolderTree, permission: "categories:view" },
             { url: "/admin/sub-categories", labelKey: "subCategory.list.title", icon: Layers, permission: "subCategories:view" },
             { url: "/admin/raw-materials", labelKey: "rawMaterial.list.title", icon: Carrot, permission: "rawMaterials:view" },
-            { url: "/admin/raw-material-transformations", labelKey: "rawMaterialTransformation.navTitle", icon: Factory, permission: "rawMaterialTransformations:view" },
-            { url: "/admin/labor-templates", labelKey: "laborTemplate.title", icon: Users, permission: "laborTemplates:view" },
             { url: "/admin/ingredients", labelKey: "ingredient.list.title", icon: FlaskConical, permission: "ingredients:view" },
             { url: "/admin/packagings", labelKey: "packaging.list.title", icon: Package, permission: "packagings:view" },
             { url: "/admin/packaging-groups", labelKey: "packagingGroup.title", icon: Layers, permission: "packagingGroups:view" },
             { url: "/admin/presentations", labelKey: "presentation.list.title", icon: PackageOpen, permission: "presentations:view" },
             { url: "/admin/units", labelKey: "unit.list.title", icon: Ruler, permission: "units:view" },
             { url: "/admin/destinations", labelKey: "destination.list.title", icon: MapPin, permission: "destinations:view" },
-            { url: "/admin/processing-costs", labelKey: "processingCost.list.title", icon: Cog, permission: "processingCosts:view" },
         ],
     },
     {

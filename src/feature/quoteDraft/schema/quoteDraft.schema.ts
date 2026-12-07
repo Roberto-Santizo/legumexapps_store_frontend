@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { DELIVERY_TERMS } from "@/feature/product/constant/deliveryTerm.constant"
 
 const draftMaterialLineSchema = z.object({
     displayName: z.string(),
@@ -24,6 +25,7 @@ export const quoteDraftSchema = z.object({
     productDisplayName: z.string(),
     variantLabel: z.string().nullable(),
     requestedPallets: z.number(),
+    deliveryTerm: z.enum(DELIVERY_TERMS).optional(),
     totalCost: z.number(),
     packaging: z.object({
         unitMaterials: z.array(draftMaterialLineSchema),

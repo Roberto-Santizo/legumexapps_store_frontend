@@ -4,7 +4,11 @@ import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { getCategoriesAPI } from "@/feature/category/api/category.api"
 import { getSubCategoriesAPI } from "@/feature/category/api/subCategory.api"
-import { SearchableSelect } from "@/shared/component/searchableSelect.component"
+import { CatalogCreatableSelect } from "@/shared/component/catalogCreatableSelect.component"
+import { CreateCategoryModal } from "@/feature/category/component/createCategoryModal.component"
+import { CreateSubCategoryModal } from "@/feature/category/component/createSubCategoryModal.component"
+import type { CategoryResponse } from "@/feature/category/schema/category.schema"
+import type { SubCategoryResponse } from "@/feature/category/schema/subCategory.schema"
 import { FormField } from "@/shared/component/formField.component"
 
 type ProductCategorySelectProps = {
@@ -19,39 +23,43 @@ export function ProductCategorySelect({ inputId, value, onChange, error }: Reado
     const language = i18n.resolvedLanguage ?? i18n.language
     // undefined infiere la categoría al editar; null representa una selección borrada.
     const [categoryId, setCategoryId] = useState<number | null>()
+    const [createdCategory, setCreatedCategory] = useState<CategoryResponse | null>(null)
+    const [createdSubCategory, setCreatedSubCategory] = useState<SubCategoryResponse | null>(null)
     const categories = useQuery({ queryKey: ["categories"], queryFn: getCategoriesAPI })
     const subCategories = useQuery({ queryKey: ["subCategories"], queryFn: getSubCategoriesAPI })
-    const categoryOptions = (categories.data?.data ?? [])
+    const categoryRows = categories.data?.data ?? []
+    const subCategoryRows = subCategories.data?.data ?? []
+    const categoryOptions = (createdCategory && !categoryRows.some(row => row.id === createdCategory.id) ? [...categoryRows, createdCategory] : categoryRows)
         .filter(row => row.isActive)
         .map(row => ({ value: row.id, label: catalogDisplayName(row, language) }))
     const selectedCategory = categoryId === undefined
         ? subCategories.data?.data.find(row => row.id === value)?.categoryId
         : categoryId
-    const subOptions = (subCategories.data?.data ?? [])
+    const subOptions = (createdSubCategory && !subCategoryRows.some(row => row.id === createdSubCategory.id) ? [...subCategoryRows, createdSubCategory] : subCategoryRows)
         .filter(row => row.isActive && row.categoryId === selectedCategory
             && categoryOptions.some(category => category.value === row.categoryId))
         .map(row => ({ value: row.id, label: catalogDisplayName(row, language) }))
 
     return <div>
         <FormField htmlFor={`${inputId}-category`} label={t("subCategory.form.categoryId")} required>
-            <SearchableSelect
+            <CatalogCreatableSelect
                 inputId={`${inputId}-category`}
                 options={categoryOptions}
-                value={categoryOptions.find(row => row.value === selectedCategory) ?? null}
-                onChange={option => { setCategoryId(option?.value ?? null); onChange(undefined) }}
+                value={selectedCategory ?? undefined}
+                onChange={id => { setCategoryId(id ?? null); onChange(undefined) }}
+                renderCreateModal={props => <CreateCategoryModal {...props} onCreated={created => { setCreatedCategory(created); props.onCreated(created) }} />}
                 isDisabled={categories.isLoading || categories.isError}
                 isLoading={categories.isLoading}
-                isClearable
                 placeholder={t("product.form.chooseCategory")}
             />
         </FormField>
         <FormField htmlFor={inputId} label={t("product.form.subCategoryId")} required error={error}>
-            <SearchableSelect
+            <CatalogCreatableSelect
                 inputId={inputId}
                 options={subOptions}
-                value={subOptions.find(row => row.value === value) ?? null}
-                onChange={option => onChange(option?.value)}
-                isClearable
+                value={value}
+                onChange={onChange}
+                renderCreateModal={props => <CreateSubCategoryModal {...props} categoryId={selectedCategory!} onCreated={created => { setCreatedSubCategory(created); props.onCreated(created) }} />}
                 isDisabled={!selectedCategory || subCategories.isLoading || subCategories.isError || categories.isError}
                 isLoading={subCategories.isLoading}
                 hasError={Boolean(error)}

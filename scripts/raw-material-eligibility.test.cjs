@@ -19,6 +19,8 @@ function schemas() {
     return load("src/feature/rawMaterial/schema/rawMaterial.schema.ts", name => {
         if (name === "zod") return require("zod")
         if (name === "@/shared/schema/baseCatalog.schema") return base
+        if (name === "@/feature/rawMaterial/constant/rawMaterial.constant") return load("src/feature/rawMaterial/constant/rawMaterial.constant.ts", () => { throw Error("Constants must not load dependencies") })
+        if (name === "@/shared/schema/costPrecision") return load("src/shared/schema/costPrecision.ts", () => require("zod"))
         throw new Error(`Unexpected schema dependency: ${name}`)
     })
 }

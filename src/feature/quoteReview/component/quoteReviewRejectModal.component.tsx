@@ -6,8 +6,8 @@ import { Textarea } from "@/shared/component/textarea.component"
 import { Button } from "@/shared/component/button.component"
 
 // Mismo rango que el backend (quoteReviewRejectSchema): el motivo es lo que se le explica al representante.
-export const REJECTION_REASON_MIN = 5
-export const REJECTION_REASON_MAX = 500
+const REJECTION_REASON_MIN = 5
+const REJECTION_REASON_MAX = 500
 
 type QuoteReviewRejectModalProps = {
     onConfirm: (reason: string) => void

@@ -1,11 +1,11 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
-import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import {
     transformationDetailSchema,
     transformationListItemSchema,
     transformationPreviewResultSchema,
-    unprocessedSourceSchema,
+    transformationRevisionSchema,
 } from "@/feature/rawMaterialTransformation/schema/rawMaterialTransformation.schema"
 import type { TransformationFormValues, TransformationPreviewInput } from "@/feature/rawMaterialTransformation/schema/rawMaterialTransformation.schema"
 
@@ -14,7 +14,6 @@ const paginatedListSchema = apiPaginatedListResponseSchema(transformationListIte
 const detailResponseSchema = apiItemResponseSchema(transformationDetailSchema)
 const mutationResponseSchema = apiMutationResponseSchema(transformationDetailSchema)
 const previewResponseSchema = apiItemResponseSchema(transformationPreviewResultSchema)
-const sourcesResponseSchema = apiListResponseSchema(unprocessedSourceSchema)
 
 export async function getTransformationsPaginatedAPI(params: { page: number; limit?: number; search?: string }) {
     try {
@@ -34,10 +33,10 @@ export async function getTransformationByIdAPI(id: number) {
     }
 }
 
-export async function getUnprocessedSourcesAPI() {
+export async function getTransformationRevisionsAPI(id: number) {
     try {
-        const { data } = await api.get(`${BASE}/sources`)
-        return sourcesResponseSchema.parse(data)
+        const { data } = await api.get(`${BASE}/${id}/revisions`)
+        return apiListResponseSchema(transformationRevisionSchema).parse(data).data
     } catch (error) {
         handleApiError(error)
     }

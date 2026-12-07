@@ -1,3 +1,4 @@
+import { useConfirm } from "@/shared/hook/useConfirm"
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
@@ -10,6 +11,7 @@ type StatusToggleOptions = {
 
 export function useStatusToggle({ mutationFn, invalidateKey }: StatusToggleOptions) {
     const { t } = useTranslation()
+    const confirm = useConfirm()
     const queryClient = useQueryClient()
 
     const mutation = useMutation({
@@ -23,8 +25,8 @@ export function useStatusToggle({ mutationFn, invalidateKey }: StatusToggleOptio
         },
     })
 
-    function toggle(id: number, displayName: string, isActive: boolean) {
-        if (isActive && !window.confirm(t("common.confirmDeactivate", { name: displayName }))) return
+    async function toggle(id: number, displayName: string, isActive: boolean) {
+        if (isActive && !await confirm({ title: t("common.deactivate"), message: t("common.confirmDeactivate", { name: displayName }), confirmLabel: t("common.deactivate"), tone: "danger" })) return
         mutation.mutate({ id, isActive: !isActive })
     }
 

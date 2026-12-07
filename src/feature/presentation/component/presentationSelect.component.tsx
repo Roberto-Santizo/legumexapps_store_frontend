@@ -12,16 +12,19 @@ type PresentationSelectProps = {
     value: number | undefined
     onChange: (value: number | undefined) => void
     disabled?: boolean
+    disabledPresentationIds?: readonly number[]
 }
 
 // Creatable/searchable: si el usuario tipea una presentación que no existe, "Crear '<texto>'"
 // abre CreatePresentationModal para pedir el peso neto (obligatorio, ver presentation.schema.ts)
 // antes de crearla.
-export function PresentationSelect({ inputId, hasError, value, onChange, disabled }: Readonly<PresentationSelectProps>) {
+export function PresentationSelect({ inputId, hasError, value, onChange, disabled, disabledPresentationIds = [] }: Readonly<PresentationSelectProps>) {
     const { t } = useTranslation()
     const [pendingDisplayLabel, setPendingDisplayLabel] = useState<string | null>(null)
+    const [createdPresentation, setCreatedPresentation] = useState<import("../schema/presentation.schema").PresentationResponse | null>(null)
     const presentationsQuery = useQuery({ queryKey: ["presentations"], queryFn: getPresentationsAPI })
-    const presentations = presentationsQuery.data?.data ?? []
+    const rows = presentationsQuery.data?.data ?? []
+    const presentations = createdPresentation && !rows.some(row => row.id === createdPresentation.id) ? [...rows, createdPresentation] : rows
 
     const options: SearchableSelectOption[] = presentations.map((presentation) => ({
         value: presentation.id,
@@ -37,9 +40,10 @@ export function PresentationSelect({ inputId, hasError, value, onChange, disable
                 placeholder={t("common.searchPlaceholder")}
                 noOptionsMessage={() => t("common.noOptionsFound")}
                 isClearable
-                isDisabled={disabled}
+                isDisabled={disabled || presentationsQuery.isLoading || presentationsQuery.isError}
+                isOptionDisabled={option => disabledPresentationIds.includes(option.value)}
                 value={options.find((option) => option.value === value) ?? null}
-                onChange={(selected) => onChange(selected?.value ?? undefined)}
+                onChange={selected => { if (!selected || !disabledPresentationIds.includes(selected.value)) onChange(selected?.value ?? undefined) }}
                 onCreateOption={(inputValue) => setPendingDisplayLabel(inputValue)}
             />
             {pendingDisplayLabel !== null && (
@@ -47,7 +51,8 @@ export function PresentationSelect({ inputId, hasError, value, onChange, disable
                     initialDisplayLabel={pendingDisplayLabel}
                     onClose={() => setPendingDisplayLabel(null)}
                     onCreated={(presentation) => {
-                        onChange(presentation.id)
+                        setCreatedPresentation(presentation)
+                        if (!disabledPresentationIds.includes(presentation.id)) onChange(presentation.id)
                         setPendingDisplayLabel(null)
                     }}
                 />

@@ -1,5 +1,5 @@
 import { getBulkImportTemplate, postBulkImportPreviewFile } from "@/shared/api/bulkImport.api"
-import { apiItemResponseSchema, apiMutationResponseSchema } from "@/shared/api/apiResponse.schema"
+import { apiItemResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { laborImportPreviewSchema, laborImportResultSchema } from "@/feature/rawMaterialTransformation/schema/laborImport.schema"
 
 const BASE = "/labor-templates/bulk-import"

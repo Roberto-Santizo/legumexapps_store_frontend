@@ -6,7 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import type { z } from "zod"
 import { useMutation } from "@tanstack/react-query"
 import { useLocation, useNavigate } from "react-router-dom"
-import type { Location } from "react-router-dom"
+import { loginReturnPath } from "./authRedirect"
+import type { AuthRoot } from "./authRedirect"
 import { useTranslation } from "react-i18next"
 import type { LucideIcon } from "lucide-react"
 import { getFieldErrorMessage } from "@/shared/i18n/getFieldErrorMessage"
@@ -28,7 +29,7 @@ type CredentialLoginPageProps<TRequest extends LoginRequest, TSession> = {
     isApiError: (error: unknown) => error is Error & { status: number }
     onLogin: (session: TSession) => void
     /** Where to go after logging in when the user wasn't redirected here from a protected page. */
-    fallbackPath: string
+    fallbackPath: AuthRoot
     /** The username/email field; the password field is always the same. */
     identifier: {
         name: Path<TRequest> & keyof TRequest
@@ -75,7 +76,7 @@ export function CredentialLoginPage<TRequest extends LoginRequest, TSession>({
         mutationFn: loginAPI,
         onSuccess: ({ data }) => {
             onLogin(data)
-            const redirectTo = (location.state as { from?: Location })?.from?.pathname ?? fallbackPath
+            const redirectTo = loginReturnPath(location.search, (location.state as { from?: unknown })?.from, fallbackPath)
             navigate(redirectTo, { replace: true })
         },
         onError: (error) => {

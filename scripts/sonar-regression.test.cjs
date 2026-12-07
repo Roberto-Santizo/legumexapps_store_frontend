@@ -76,7 +76,7 @@ test("a representative result shows no amount, only that the price is pending ma
 
 test("informational stepper retains list semantics, active step and horizontal scrolling without a tab stop", () => {
     const effects = []
-    const { CatalogQuoteStepper } = loader({ react: { useEffect: (callback, dependencies) => effects.push({ callback, dependencies }), useRef: value => ({ current: value }) }, "react-i18next": { useTranslation: () => ({ t: key => key }) }, "@/shared/component/button.component": { Button: "Button" } })("src/shared/component/catalogQuoteUi.component.tsx")
+    const { CatalogQuoteStepper } = loader({ react: { useEffect: (callback, dependencies) => effects.push({ callback, dependencies }), useRef: value => ({ current: value }) }, "react-i18next": { useTranslation: () => ({ t: key => key }) }, "@/shared/component/button.component": { Button: "Button" } })("src/feature/customQuote/component/catalogQuoteStepper.component.tsx")
     const nodes = all(CatalogQuoteStepper({ step: "mix" }))
     const list = nodes.find(row => row.type === "ol")
     assert.equal(list.props.tabIndex, undefined)
@@ -215,7 +215,7 @@ test("administrator breakdown shows effective unit and box label consumption wit
             palletMaterials: [{ packagingId: 2, displayName: "Box label", optionGroup: null, quantityPerPallet: 160, requestedPallets: 5, unitCost: 0.05, lineTotal: 40 }] } }
     const before = JSON.stringify(result)
     const rows = rendered(QuoteResultCard({ result, isPending: false })).filter(node => node.props.quantityLabel?.includes("site.quoteRequest.result.materialQuantity"))
-    assert.ok(rows.some(node => node.props.quantityLabel.includes("9600") && node.props.lineTotal === 192))
+    assert.ok(rows.some(node => node.props.quantityLabel.includes("9,600") && node.props.lineTotal === 192))
     assert.ok(rows.some(node => node.props.quantityLabel.includes("800") && node.props.lineTotal === 40))
     assert.equal(JSON.stringify(result), before)
 })

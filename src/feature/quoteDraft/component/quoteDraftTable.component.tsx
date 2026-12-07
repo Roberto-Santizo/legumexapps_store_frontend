@@ -59,6 +59,7 @@ export function QuoteDraftTable({ drafts }: Readonly<{ drafts: QuoteDraft[] }>) 
                                 </Td>
                                 <Td>
                                     <ProductSummary productDisplayName={draft.productDisplayName} variantLabel={draft.variantLabel} />
+                                    {draft.deliveryTerm && <p className="mt-1 text-xs text-ink-600">{t(`quote.deliveryTerm.options.${draft.deliveryTerm}`)}</p>}
                                 </Td>
                                 <Td className="text-right">{draft.requestedPallets}</Td>
                                 <Td className="text-right font-semibold">{formatCurrency(draft.totalCost)}</Td>

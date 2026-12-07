@@ -1,8 +1,9 @@
 import { View, Text, Svg, Path } from "@react-pdf/renderer"
 import { useTranslation } from "react-i18next"
-import { quotePdfStyles as styles, VERDE_PROFUNDO } from "../constant/quotePdfDocument.styles"
+import { quotePdfStyles as styles, BRAND_700 } from "../constant/quotePdfDocument.styles"
 import { buildPdfPackagingMaterials } from "../util/quotePdfPackaging"
 import type { PdfPackagingKind, PdfPackagingSnapshot } from "../util/quotePdfPackaging"
+import { numberLocale } from "@/shared/format/number"
 
 const iconPaths: Record<PdfPackagingKind, string[]> = {
     unit: ["M7 3h10l-1 4 3 13H5L8 7Z", "M8 7h8M8 16h8"],
@@ -16,7 +17,7 @@ const iconPaths: Record<PdfPackagingKind, string[]> = {
 
 function PackagingIcon({ kind }: Readonly<{ kind: PdfPackagingKind }>) {
     return <Svg width={22} height={22} viewBox="0 0 24 24">
-        {iconPaths[kind].map(path => <Path key={path} d={path} fill="none" stroke={VERDE_PROFUNDO} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />)}
+        {iconPaths[kind].map(path => <Path key={path} d={path} fill="none" stroke={BRAND_700} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" />)}
     </Svg>
 }
 
@@ -28,7 +29,7 @@ export function QuotePdfPackaging({ breakdown }: Readonly<{ breakdown: PdfPackag
     return <View style={styles.packagingConfigSection}>
         <View style={styles.packagingConfigTitleRow}>
             <View style={styles.packagingConfigTitleMark} />
-            <Text style={[styles.packagingConfigTitle, { color: VERDE_PROFUNDO }]}>{t("quote.pdf.document.packaging.title")}</Text>
+            <Text style={[styles.packagingConfigTitle, { color: BRAND_700 }]}>{t("quote.pdf.document.packaging.title")}</Text>
         </View>
         <View style={styles.packagingCards}>
             {materials.map((material, index) => <View key={`${material.kind}-${index}`} style={[styles.packagingCard, { flexBasis: basis }]} wrap={false}>
@@ -36,7 +37,7 @@ export function QuotePdfPackaging({ breakdown }: Readonly<{ breakdown: PdfPackag
                 <View style={styles.packagingCardText}>
                     <Text style={styles.packagingMaterialType}>{t(`quote.pdf.document.packaging.${material.kind}`)}</Text>
                     <Text style={styles.packagingMaterialName} hyphenationCallback={word => word.length > 20 ? Array.from(word) : [word]}>{material.name}</Text>
-                    {material.quantity != null && <Text style={styles.packagingMaterialType}>{t("quote.pdf.document.packaging.quantity", { quantity: material.quantity.toLocaleString(i18n.language, { maximumFractionDigits: 6 }) })}</Text>}
+                    {material.quantity != null && <Text style={styles.packagingMaterialType}>{t("quote.pdf.document.packaging.quantity", { quantity: material.quantity.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 6 }) })}</Text>}
                 </View>
             </View>)}
         </View>

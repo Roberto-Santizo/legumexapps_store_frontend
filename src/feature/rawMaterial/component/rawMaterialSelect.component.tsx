@@ -7,13 +7,14 @@ import type { SearchableSelectOption } from "@/shared/component/searchableSelect
 import { CreateRawMaterialModal } from "@/feature/rawMaterial/component/createRawMaterialModal.component"
 import { catalogDisplayName } from "@/shared/utils/catalogDisplayName"
 
-export function RawMaterialSelect(selectProps: Readonly<CatalogSelectProps>) {
+// origin: limita la lista (el recorrido guiado de un PCT solo admite materia prima de planta).
+export function RawMaterialSelect({ origin, ...selectProps }: Readonly<CatalogSelectProps & { origin?: "plant" | "imported" }>) {
     const { i18n } = useTranslation()
     const language = i18n.resolvedLanguage ?? i18n.language
     const rawMaterialsQuery = useQuery({ queryKey: ["rawMaterials"], queryFn: getRawMaterialsAPI })
     const rawMaterials = rawMaterialsQuery.data?.data ?? []
 
-    const options: SearchableSelectOption[] = rawMaterials.map((rawMaterial) => ({
+    const options: SearchableSelectOption[] = rawMaterials.filter((rawMaterial) => !origin || rawMaterial.origin === origin).map((rawMaterial) => ({
         value: rawMaterial.id,
         label: `${rawMaterial.code} - ${catalogDisplayName(rawMaterial, language)}`,
     }))

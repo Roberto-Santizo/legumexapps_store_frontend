@@ -3065,5 +3065,72 @@
     "chooseTitle": "Cost technical sheet",
     "chooseHint": "The order has several products. Choose which one you want the Excel cost breakdown for.",
     "lineDetail": "{{variant}} · {{pallets}} pallets"
+  },
+  "productionImport": {
+    "navTitle": "Production upload",
+    "title": "Production upload",
+    "description": "Load sources, line capacities, routes and transformation costs from a single Excel file. On confirmation, each route creates its processed raw material with the calculated cost per pound, ready to be used in product recipes. Later changes are made in each screen.",
+    "stepsTitle": "What the Excel contains (one sheet per step, in this order)",
+    "prerequisites": "Before uploading, check that the templates and the exchange rate exist:",
+    "exchangeRate": "Exchange rate",
+    "review": "Open screen",
+    "steps": {
+      "sources": {
+        "title": "Sources",
+        "help": "Raw material as purchased: code, type, cost per pound and recovery (%)."
+      },
+      "capacities": {
+        "title": "Line capacities",
+        "help": "Pounds per hour of each template at each stage, per source."
+      },
+      "routes": {
+        "title": "Routes",
+        "help": "One row per stage: which template performs each stage to reach the processed raw material."
+      },
+      "costs": {
+        "title": "Transformation costs",
+        "help": "Freight and additional costs (packaging, other) of each route. Labor comes from the templates."
+      }
+    },
+    "uploadTitle": "Upload the Excel file",
+    "uploadHelp": "Download the template: it includes instructions, an example and the list of active templates.",
+    "download": "Download template",
+    "validate": "Validate file",
+    "validating": "Validating…",
+    "confirm": "Confirm upload",
+    "importing": "Uploading…",
+    "fileError": "Select a non-empty .xlsx file of up to 5 MiB.",
+    "previewTitle": "Review before saving",
+    "issuesTitle_one": "{{count}} problem to fix in the Excel file",
+    "issuesTitle_other": "{{count}} problems to fix in the Excel file",
+    "routesTitle": "Processed raw materials to be created",
+    "sourcesTitle": "Sources",
+    "capacitiesTitle": "Line capacities",
+    "linked": "Links an existing raw material",
+    "fixFirst": "Fix the problems in the Excel file and validate again. Nothing is saved until the file has no errors.",
+    "nothingNew": "The file brings nothing new: everything in it already exists unchanged.",
+    "confirmHelp": "Everything or nothing is saved. The costs per pound shown are the ones that will stay in the raw material catalog.",
+    "status": {
+      "created": "New",
+      "existing": "Already exists · skipped"
+    },
+    "stats": {
+      "sourcesCreated": "New sources",
+      "capacitiesCreated": "New capacities",
+      "routes": "Routes with cost",
+      "linked": "Existing raw materials linked",
+      "sourcesExisting": "Existing sources",
+      "errors": "Problems"
+    },
+    "columns": {
+      "output": "Processed raw material",
+      "source": "Source",
+      "stages": "Stages",
+      "costs": "Additional costs",
+      "costPerPound": "Cost per pound",
+      "status": "Status",
+      "capacity": "Source · template",
+      "lbPerHour": "lb/h"
+    }
   }
 }

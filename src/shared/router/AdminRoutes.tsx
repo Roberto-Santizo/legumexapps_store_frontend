@@ -57,6 +57,7 @@ const EditUnprocessedRawMaterialPage = lazyWithRetry(() => import("@/feature/raw
 const LaborTemplatesPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/laborTemplates.page").then(module => ({ default: module.LaborTemplatesPage })))
 const TransformationConfigurationsPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/transformationConfigurations.page").then(module => ({ default: module.TransformationConfigurationsPage })))
 const EditTransformationConfigurationPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/editTransformationConfiguration.page").then(module => ({ default: module.EditTransformationConfigurationPage })))
+const ProductionImportPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/productionImport.page").then(module => ({ default: module.ProductionImportPage })))
 const LineCapacitiesPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/lineCapacities.page").then(module => ({ default: module.LineCapacitiesPage })))
 const EditLineCapacityPage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/editLineCapacity.page").then(module => ({ default: module.EditLineCapacityPage })))
 const TransformationExchangeRatePage = lazyWithRetry(() => import("@/feature/rawMaterialTransformation/page/transformationExchangeRate.page").then(module => ({ default: module.TransformationExchangeRatePage })))
@@ -244,6 +245,7 @@ const routes = [
     { path: "production-parameters/create", component: EditTransformationConfigurationPage, permission: "transformationSettings:create" },
     { path: "production-parameters/:configurationId/edit", component: EditTransformationConfigurationPage, permission: "transformationSettings:edit" },
     { path: "production-parameters/exchange-rate", component: TransformationExchangeRatePage, permission: "transformationSettings:view" },
+    { path: "production-import", component: ProductionImportPage, permission: "transformationSettings:create" },
     { path: "line-capacities", component: LineCapacitiesPage, permission: "transformationSettings:view" },
     { path: "line-capacities/create", component: EditLineCapacityPage, permission: "transformationSettings:create" },
     { path: "line-capacities/:capacityId/edit", component: EditLineCapacityPage, permission: "transformationSettings:edit" },

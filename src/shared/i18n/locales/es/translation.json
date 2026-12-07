@@ -3065,5 +3065,72 @@
     "chooseTitle": "Hoja técnica de costos",
     "chooseHint": "El pedido tiene varios productos. Elige de cuál quieres el desglose de costos en Excel.",
     "lineDetail": "{{variant}} · {{pallets}} palets"
+  },
+  "productionImport": {
+    "navTitle": "Carga de Producción",
+    "title": "Carga de Producción",
+    "description": "Cargue en un solo Excel los orígenes, los rendimientos por línea, las rutas y los costos de transformación. Al confirmar, cada ruta crea su materia prima procesada con el costo por libra calculado, lista para usarse en las recetas de los productos. Después, los cambios se hacen en cada pantalla.",
+    "stepsTitle": "Qué lleva el Excel (una hoja por paso, en este orden)",
+    "prerequisites": "Antes de cargar, revise que existan las plantillas y el tipo de cambio:",
+    "exchangeRate": "Tipo de cambio",
+    "review": "Ver pantalla",
+    "steps": {
+      "sources": {
+        "title": "Orígenes",
+        "help": "La materia prima tal como se compra: código, tipo, costo por libra y recuperación (%)."
+      },
+      "capacities": {
+        "title": "Rendimientos por línea",
+        "help": "Libras por hora de cada plantilla en cada etapa, por origen."
+      },
+      "routes": {
+        "title": "Rutas",
+        "help": "Una fila por etapa: qué plantilla hace cada etapa para llegar a la materia prima procesada."
+      },
+      "costs": {
+        "title": "Costos de transformación",
+        "help": "Flete y costos adicionales (empaques, otros) de cada ruta. La mano de obra sale de las plantillas."
+      }
+    },
+    "uploadTitle": "Subir el Excel",
+    "uploadHelp": "Descargue la plantilla: trae instrucciones, un ejemplo y la lista de plantillas activas.",
+    "download": "Descargar plantilla",
+    "validate": "Validar archivo",
+    "validating": "Validando…",
+    "confirm": "Confirmar carga",
+    "importing": "Cargando…",
+    "fileError": "Seleccione un archivo .xlsx de hasta 5 MiB que no esté vacío.",
+    "previewTitle": "Revisión antes de guardar",
+    "issuesTitle_one": "{{count}} problema por corregir en el Excel",
+    "issuesTitle_other": "{{count}} problemas por corregir en el Excel",
+    "routesTitle": "Materias primas procesadas que se crearán",
+    "sourcesTitle": "Orígenes",
+    "capacitiesTitle": "Rendimientos por línea",
+    "linked": "Vincula una MP existente",
+    "fixFirst": "Corrija los problemas en el Excel y valide de nuevo. Nada se guarda hasta que el archivo no tenga errores.",
+    "nothingNew": "El archivo no trae nada nuevo: todo lo que contiene ya existe igual en el sistema.",
+    "confirmHelp": "Se guarda todo o nada. Los costos por libra mostrados son los que quedarán en el catálogo de materias primas.",
+    "status": {
+      "created": "Nuevo",
+      "existing": "Ya existe · se omite"
+    },
+    "stats": {
+      "sourcesCreated": "Orígenes nuevos",
+      "capacitiesCreated": "Rendimientos nuevos",
+      "routes": "Rutas con costo",
+      "linked": "MP existentes vinculadas",
+      "sourcesExisting": "Orígenes ya existentes",
+      "errors": "Problemas"
+    },
+    "columns": {
+      "output": "Materia prima procesada",
+      "source": "Origen",
+      "stages": "Etapas",
+      "costs": "Costos adicionales",
+      "costPerPound": "Costo por libra",
+      "status": "Estado",
+      "capacity": "Origen · plantilla",
+      "lbPerHour": "lb/h"
+    }
   }
 }

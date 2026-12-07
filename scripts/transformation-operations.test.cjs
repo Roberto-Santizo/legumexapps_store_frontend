@@ -108,7 +108,9 @@ test("production settings have a direct menu entry outside transformation routes
     assert.equal(production.items[0].permission, "transformationSettings:view")
     assert.equal(navigation.NAV_GROUPS.find(group => group.id === "catalog").items.some(item => item.url === "/admin/production-parameters"), false)
     // Producción agrupa todo lo de transformación y los costos adicionales (hoja técnica); Catálogo ya no los repite.
-    assert.deepEqual(production.items.map(item => item.url), ["/admin/production-parameters", "/admin/line-capacities", "/admin/raw-material-sources", "/admin/raw-material-transformations", "/admin/labor-templates", "/admin/processing-costs"])
+    assert.deepEqual(production.items.map(item => item.url), ["/admin/production-parameters", "/admin/line-capacities", "/admin/raw-material-sources", "/admin/raw-material-transformations", "/admin/labor-templates", "/admin/processing-costs", "/admin/production-import"])
+    // Carga masiva del libro Producción: al final del grupo, solo para quien puede crear parámetros.
+    assert.equal(production.items.at(-1).permission, "transformationSettings:create")
     assert.equal(production.items[1].permission, "transformationSettings:view")
     const catalogUrls = navigation.NAV_GROUPS.find(group => group.id === "catalog").items.map(item => item.url)
     assert.equal(catalogUrls.some(url => ["/admin/raw-material-transformations", "/admin/labor-templates", "/admin/raw-material-sources", "/admin/processing-costs"].includes(url)), false)

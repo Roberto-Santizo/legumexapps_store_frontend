@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { Boxes, Calculator, ClipboardCheck, Carrot, FlaskConical, ClipboardList, Cog, Factory, Contact, FileClock, FolderTree, LayoutDashboard, Layers, MapPin, Package, PackageOpen, Ruler, ShieldCheck, ShoppingBag, GlassWater, UserCog, Users, SlidersHorizontal, Wheat, Gauge } from "lucide-react"
+import { Boxes, Calculator, ClipboardCheck, Carrot, FlaskConical, ClipboardList, Cog, Factory, Contact, FileClock, FolderTree, LayoutDashboard, Layers, MapPin, Package, PackageOpen, Ruler, ShieldCheck, ShoppingBag, GlassWater, UserCog, Users, SlidersHorizontal, Wheat, Gauge, FileSpreadsheet } from "lucide-react"
 
 export type NavItem = {
     url: string
@@ -37,6 +37,7 @@ export const NAV_GROUPS: NavGroup[] = [
             { url: "/admin/raw-material-transformations", labelKey: "rawMaterialTransformation.navTitle", icon: Factory, permission: "rawMaterialTransformations:view" },
             { url: "/admin/labor-templates", labelKey: "laborTemplate.title", icon: Users, permission: "laborTemplates:view" },
             { url: "/admin/processing-costs", labelKey: "processingCost.list.title", icon: Cog, permission: "processingCosts:view" },
+            { url: "/admin/production-import", labelKey: "productionImport.navTitle", icon: FileSpreadsheet, permission: "transformationSettings:create" },
         ],
     },
     {

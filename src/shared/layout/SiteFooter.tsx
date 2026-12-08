@@ -4,9 +4,11 @@ import { SiteContainer } from "@/shared/component/siteContainer.component"
 import { FooterLinkColumn } from "@/shared/layout/FooterLinkColumn"
 import { FooterNewsletterForm } from "@/shared/layout/FooterNewsletterForm"
 import { LegumexLogo } from "@/shared/component/legumexLogo.component"
+import { legumexAboutUrl, legumexContactUrl } from "@/shared/layout/legumexSiteLinks"
 
 export function SiteFooter() {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
+    const language = i18n.resolvedLanguage ?? i18n.language
     const currentYear = new Date().getFullYear()
 
     const catalogLinks = [
@@ -15,12 +17,12 @@ export function SiteFooter() {
         { label: t("site.footer.catalog.compare") },
     ]
     const companyLinks = [
-        { label: t("site.footer.company.aboutUs"), url: "https://agroindustrialegumex.com/about-us/", external: true },
+        { label: t("site.footer.company.aboutUs"), url: legumexAboutUrl(language), external: true },
         { label: t("site.footer.company.quality") },
         { label: t("site.footer.company.blog") },
     ]
     const supportLinks = [
-        { label: t("site.footer.support.contact"), url: "https://agroindustrialegumex.com/contact-us/", external: true },
+        { label: t("site.footer.support.contact"), url: legumexContactUrl(language), external: true },
         { label: t("site.footer.support.request") },
         { label: t("site.footer.support.technicalSheets") },
     ]

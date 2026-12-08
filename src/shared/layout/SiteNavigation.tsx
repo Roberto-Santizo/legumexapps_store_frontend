@@ -1,11 +1,7 @@
 import { useTranslation } from "react-i18next"
+import { legumexAboutUrl, legumexContactUrl } from "@/shared/layout/legumexSiteLinks"
 
 type SiteNavItem = { url: string; labelKey: string }
-
-const SITE_NAV_ITEMS: SiteNavItem[] = [
-    { url: "https://agroindustrialegumex.com/#nosotros", labelKey: "site.nav.about" },
-    { url: "https://agroindustrialegumex.com/contact-us/", labelKey: "site.nav.contact" },
-]
 
 type SiteNavigationOrientation = "horizontal" | "vertical"
 type SiteNavigationTone = "light" | "dark"
@@ -17,7 +13,12 @@ type SiteNavigationProps = {
 }
 
 export function SiteNavigation({ orientation = "horizontal", tone = "light", onLinkClick }: Readonly<SiteNavigationProps>) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
+    const language = i18n.resolvedLanguage ?? i18n.language
+    const siteNavItems: SiteNavItem[] = [
+        { url: legumexAboutUrl(language), labelKey: "site.nav.about" },
+        { url: legumexContactUrl(language), labelKey: "site.nav.contact" },
+    ]
 
     const horizontalClass =
         tone === "dark"
@@ -28,7 +29,7 @@ export function SiteNavigation({ orientation = "horizontal", tone = "light", onL
 
     return (
         <nav className={orientation === "horizontal" ? "flex items-center gap-8" : "flex flex-col gap-1"}>
-            {SITE_NAV_ITEMS.map((item) => (
+            {siteNavItems.map((item) => (
                 <a
                     key={item.url}
                     href={item.url}

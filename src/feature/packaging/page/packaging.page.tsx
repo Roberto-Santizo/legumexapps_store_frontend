@@ -6,6 +6,7 @@ import { usePermission } from "@/shared/auth/usePermission"
 import { PageContainer } from "@/shared/component/pageContainer.component"
 import { buttonClassName } from "@/shared/utils/buttonClassName"
 import { BulkImportPanel } from "@/shared/component/bulkImportPanel.component"
+import { PackagingCostUpdatePanel } from "@/feature/packaging/component/packagingCostUpdatePanel.component"
 
 export function PackagingListPage() {
     const { t } = useTranslation()
@@ -32,6 +33,7 @@ export function PackagingListPage() {
                     invalidateQueryKey={["packagings"]}
                 />
             )}
+            {hasPermission("packagings:edit") && <PackagingCostUpdatePanel />}
             <PackagingTable />
         </PageContainer>
     )

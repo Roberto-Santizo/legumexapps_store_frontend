@@ -747,7 +747,9 @@
     "packaging_volume_pricing_pair": "Complete both the minimum quantity and unit cost for this volume tier, or leave both empty.",
     "packaging_volume_pricing_specific": "Volume pricing applies only to specific packaging materials. Clear its tiers before making it generic.",
     "packaging_volume_pricing_order": "Each limit must exceed the previous tier’s limit.",
-    "packaging_volume_pricing_invalid": "Check the quantity limits and costs for material {{code}}."
+    "packaging_volume_pricing_invalid": "Check the quantity limits and costs for material {{code}}.",
+    "server_route_missing": "The server does not recognize this action. If the system was just updated, restart the backend and try again.",
+    "server_status": "The server responded with an error ({{status}}). Try again; if it persists, tell the administrator."
   },
   "auth": {
     "adminLogin": {
@@ -1271,6 +1273,52 @@
       "unbounded": "No limit",
       "lastTierHint": "Over {{quantity}}: this tier still applies.",
       "configurePrevious": "Set the Tier 3 limit"
+    },
+    "costUpdate": {
+      "title": "Update costs",
+      "subtitle": "Download today’s costs, change what you need and upload them",
+      "description": "1) Download the Excel file with current costs and limits. 2) Change only what went up or down (unchanged rows are left alone; you may delete them). 3) Upload it and review the changes. 4) Save: everything is saved or nothing is.",
+      "download": "Download current costs",
+      "downloading": "Downloading…",
+      "validate": "Review changes",
+      "validating": "Reviewing…",
+      "fileError": "Select an .xlsx file up to 5 MB.",
+      "previewTitle": "Changes found",
+      "issuesTitle": "{{count}} errors: fix them in the Excel file and upload it again",
+      "fixFirst": "Fix the errors to be able to save.",
+      "confirmHelp": "Review the flagged changes. Saved quotes do not change.",
+      "nothingChanged": "The file has no changes: every cost matches the current one.",
+      "confirm": "Save {{count}} changes",
+      "saving": "Saving…",
+      "empty": "empty",
+      "stats": {
+        "changed": "Materials with changes",
+        "unchanged": "Unchanged",
+        "warnings": "To review",
+        "errors": "Errors"
+      },
+      "columns": {
+        "material": "Material",
+        "field": "Field",
+        "before": "Before",
+        "after": "Now",
+        "change": "Change"
+      },
+      "fields": {
+        "unitCost": "Tier 1 cost (USD)",
+        "lowVolumeMaximumQuantity": "Tier 1 limit",
+        "mediumVolumeUnitCost": "Tier 2 cost (USD)",
+        "mediumVolumeMaximumQuantity": "Tier 2 limit",
+        "highVolumeUnitCost": "Tier 3 cost (USD)",
+        "highVolumeMaximumQuantity": "Tier 3 limit",
+        "fourthVolumeUnitCost": "Tier 4 cost (USD)",
+        "fourthVolumeMaximumQuantity": "Tier 4 limit"
+      },
+      "warnings": {
+        "large_change": "Large change",
+        "zero_cost": "Drops to 0",
+        "removed": "Tier removed"
+      }
     }
   },
   "presentation": {

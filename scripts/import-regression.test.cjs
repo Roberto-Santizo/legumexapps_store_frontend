@@ -44,7 +44,7 @@ function frontend() {
         const source = ts.transpileModule(fs.readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
         const localRequire = name => {
             if (name === "@/shared/api/api") return { __esModule: true, default: api }
-            if (name === "@/shared/api/handleApiError") return { handleApiError: error => { throw error } }
+            if (name === "@/shared/api/handleApiError") return { handleApiError: error => { throw error }, apiErrorMessage: response => response.data?.message || `server ${response.status}` }
             if (name.startsWith("@/")) return load(`src/${name.slice(2)}.ts`)
             if (name.startsWith(".")) return load(path.join(path.dirname(file), `${name}.ts`))
             return require(name)
@@ -195,6 +195,11 @@ test("error backend conserva detalles de hoja y fila", async () => {
     const { api, load } = frontend(); const details = [{ sheet: "Materiales de Empaque", row: 2, field: "group", message: "Grupo inexistente" }]
     api.post = async () => { throw { isAxiosError: true, response: { data: { message: "Validation failed", details } } } }
     await assert.rejects(load(productApi).confirmInitialProductImportAPI(file(), "hash"), error => error.message === "Validation failed" && error.rowErrors === details)
+})
+test("error sin mensaje del servidor (404 de ruta desconocida) no deja el recuadro vacío", async () => {
+    const { api, load } = frontend()
+    api.post = async () => { throw { isAxiosError: true, response: { status: 404, data: "<pre>Cannot POST</pre>" } } }
+    await assert.rejects(load(productApi).confirmInitialProductImportAPI(file(), "hash"), error => error.message === "server 404" && error.rowErrors.length === 0)
 })
 test("fallo sin respuesta conserva error original", async () => {
     const { api, load } = frontend(); const failure = new Error("Network unavailable")

@@ -1,7 +1,8 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
 import { apiItemResponseSchema, apiListResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
-import { getBulkImportTemplate, postBulkImportFile } from "@/shared/api/bulkImport.api"
+import { getBulkImportTemplate, postBulkImportFile, postBulkImportPreviewFile } from "@/shared/api/bulkImport.api"
+import { packagingCostUpdatePreviewSchema, packagingCostUpdateResultSchema } from "@/feature/packaging/schema/packagingCostUpdate.schema"
 import { responsePackagingSchema } from "@/feature/packaging/schema/packaging.schema"
 import type { CreatePackagingInput, UpdatePackagingInput } from "@/feature/packaging/schema/packaging.schema"
 
@@ -58,4 +59,15 @@ export async function updatePackagingAPI(id: number, formData: UpdatePackagingIn
 }
 
 export const bulkImportPackagingsAPI = (file: File) => postBulkImportFile("/packagings/bulk-import", file)
+
+// Actualizar costos por Excel: descargar los vigentes → vista previa → confirmar.
+export const downloadPackagingCostsAPI = () => getBulkImportTemplate("/packagings/cost-update/export")
+
+export async function previewPackagingCostUpdateAPI(file: File) {
+    return apiItemResponseSchema(packagingCostUpdatePreviewSchema).parse(await postBulkImportPreviewFile("/packagings/cost-update/preview", file)).data
+}
+
+export async function confirmPackagingCostUpdateAPI(file: File, previewHash: string) {
+    return apiMutationResponseSchema(packagingCostUpdateResultSchema).parse(await postBulkImportPreviewFile("/packagings/cost-update/confirm", file, previewHash))
+}
 export const downloadPackagingImportTemplateAPI = () => getBulkImportTemplate("/packagings/bulk-import/template")

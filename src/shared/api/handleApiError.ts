@@ -4,10 +4,18 @@ import { FrontendI18nError } from "@/shared/i18n/frontendI18nError"
 import i18n from "@/shared/i18n/i18n"
 import type { ApiMessageResponse } from "../schema/apiResponse.schema"
 
+// Texto del error del servidor. Si la respuesta no trae "message" (un 404 de una ruta que el backend no conoce, una
+// página HTML de un proxy), se usa uno propio: el usuario nunca debe ver un recuadro de error vacío.
+export function apiErrorMessage(response: { status: number; data?: unknown }): string {
+    const message = (response.data as { message?: unknown } | undefined)?.message
+    if (typeof message === "string" && message.trim()) return message
+    return response.status === 404 ? i18n.t("errors.server_route_missing") : i18n.t("errors.server_status", { status: response.status })
+}
+
 export function handleApiError(error: unknown): never {
     if (isAxiosError<ApiMessageResponse>(error) && error.response) {
         if (import.meta.env.DEV) console.error("[handleApiError] respuesta de error del API:", error.response.status, error.response.data)
-        throw new Error(error.response.data.message)
+        throw new Error(apiErrorMessage(error.response))
     }
 
     if (isAxiosError(error) && !error.response) {

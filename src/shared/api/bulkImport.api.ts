@@ -1,7 +1,7 @@
 import { isAxiosError } from "axios"
 import { z } from "zod"
 import api from "@/shared/api/api"
-import { handleApiError } from "@/shared/api/handleApiError"
+import { apiErrorMessage, handleApiError } from "@/shared/api/handleApiError"
 
 
 const bulkImportResponseSchema = z.object({
@@ -38,7 +38,7 @@ export async function postBulkImportFile(url: string, file: File): Promise<BulkI
         return bulkImportResponseSchema.parse(data)
     } catch (error) {
         if (isAxiosError<{ message: string; details?: BulkImportRowErrorDetail[] }>(error) && error.response) {
-            throw new BulkImportApiError(error.response.data.message, error.response.data.details ?? [])
+            throw new BulkImportApiError(apiErrorMessage(error.response), Array.isArray(error.response.data?.details) ? error.response.data.details : [])
         }
         handleApiError(error)
     }
@@ -62,7 +62,7 @@ export async function postBulkImportPreviewFile(url: string, file: File, preview
     try { return (await api.post<unknown>(url, form)).data }
     catch (error) {
         if (isAxiosError<{ message: string; details?: BulkImportRowErrorDetail[] }>(error) && error.response) {
-            throw new BulkImportApiError(error.response.data.message, error.response.data.details ?? [])
+            throw new BulkImportApiError(apiErrorMessage(error.response), Array.isArray(error.response.data?.details) ? error.response.data.details : [])
         }
         handleApiError(error)
     }

@@ -747,7 +747,9 @@
     "packaging_volume_pricing_pair": "Completa la cantidad mínima y el costo unitario de este tramo, o deja ambos vacíos.",
     "packaging_volume_pricing_specific": "Los precios por volumen solo aplican a materiales específicos. Borra sus tramos antes de convertirlo en genérico.",
     "packaging_volume_pricing_order": "Cada límite debe superar al del tramo anterior.",
-    "packaging_volume_pricing_invalid": "Revisa los límites y costos por cantidad del material {{code}}."
+    "packaging_volume_pricing_invalid": "Revisa los límites y costos por cantidad del material {{code}}.",
+    "server_route_missing": "El servidor no reconoce esta acción. Si el sistema se acaba de actualizar, reinicia el backend e intenta de nuevo.",
+    "server_status": "El servidor respondió con un error ({{status}}). Intenta de nuevo; si sigue, avisa al administrador."
   },
   "auth": {
     "adminLogin": {
@@ -1271,6 +1273,52 @@
       "unbounded": "Sin límite",
       "lastTierHint": "Más de {{quantity}}: se mantiene este tramo.",
       "configurePrevious": "Define el límite del Tramo 3"
+    },
+    "costUpdate": {
+      "title": "Actualizar costos",
+      "subtitle": "Descarga los costos de hoy, cambia lo que necesites y súbelos",
+      "description": "1) Descarga el Excel con los costos y límites actuales. 2) Cambia solo lo que subió o bajó (las filas iguales no se tocan; puedes borrarlas). 3) Súbelo y revisa los cambios. 4) Guarda: se guarda todo o nada.",
+      "download": "Descargar costos actuales",
+      "downloading": "Descargando…",
+      "validate": "Revisar cambios",
+      "validating": "Revisando…",
+      "fileError": "Selecciona un archivo .xlsx de hasta 5 MB.",
+      "previewTitle": "Cambios encontrados",
+      "issuesTitle": "{{count}} errores: corrígelos en el Excel y vuelve a subirlo",
+      "fixFirst": "Corrige los errores para poder guardar.",
+      "confirmHelp": "Revisa los cambios marcados. Las cotizaciones ya guardadas no cambian.",
+      "nothingChanged": "El archivo no tiene cambios: todos los costos son iguales a los actuales.",
+      "confirm": "Guardar {{count}} cambios",
+      "saving": "Guardando…",
+      "empty": "vacío",
+      "stats": {
+        "changed": "Materiales con cambios",
+        "unchanged": "Sin cambios",
+        "warnings": "Para revisar",
+        "errors": "Errores"
+      },
+      "columns": {
+        "material": "Material",
+        "field": "Dato",
+        "before": "Antes",
+        "after": "Ahora",
+        "change": "Cambio"
+      },
+      "fields": {
+        "unitCost": "Costo tramo 1 (USD)",
+        "lowVolumeMaximumQuantity": "Límite tramo 1",
+        "mediumVolumeUnitCost": "Costo tramo 2 (USD)",
+        "mediumVolumeMaximumQuantity": "Límite tramo 2",
+        "highVolumeUnitCost": "Costo tramo 3 (USD)",
+        "highVolumeMaximumQuantity": "Límite tramo 3",
+        "fourthVolumeUnitCost": "Costo tramo 4 (USD)",
+        "fourthVolumeMaximumQuantity": "Límite tramo 4"
+      },
+      "warnings": {
+        "large_change": "Cambio grande",
+        "zero_cost": "Queda en 0",
+        "removed": "Se quita el tramo"
+      }
     }
   },
   "presentation": {

@@ -3020,7 +3020,7 @@
       "product": "First define how the product is obtained; that decides the next steps. Then its category, client and name.",
       "rawMaterials": "Which raw materials it contains and in what percentage (must add up to 100%). The cost per pound comes from Raw material transformation or the import cost.",
       "ingredients": "Optional. Added ingredients (salt, sugar...), outside the 100% recipe. Many products have none.",
-      "presentation": "The presentation and how it is packed: bags per box, boxes per pallet, fulfillment route and delivery term. Each presentation is a SKU.",
+      "presentation": "The presentation and how it is packed: units per box, boxes per pallet, fulfillment route and delivery term. Each presentation is a SKU.",
       "packaging": "Each SKU's material: bag (unit), intermediate packaging if used (optional) and pallet materials (master case, pallet, corner board, stretch) or the pallet kit.",
       "repacking": "The work of taking it out of the warehouse, bagging, boxing and palletizing. Charged with the repacking template and the presentation's lb/h; only SKUs shipped from the warehouse carry it.",
       "summary": "Review everything. When finished, the product leaves draft and appears in the quoting tools."

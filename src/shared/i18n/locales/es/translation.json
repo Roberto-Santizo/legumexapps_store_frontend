@@ -3020,7 +3020,7 @@
       "product": "Primero define cómo se obtiene el producto; eso decide qué pasos siguen. Luego su categoría, cliente y nombre.",
       "rawMaterials": "Qué materia prima lleva y en qué porcentaje (debe sumar 100 %). El costo por libra viene de Transformación de MP o del costo de importación.",
       "ingredients": "Opcional. Ingredientes agregados (sal, azúcar...), fuera del 100 % de la receta. Muchos productos no llevan.",
-      "presentation": "La presentación y cómo se arma: bolsas por caja, cajas por palet, forma de surtido y término de entrega. Cada presentación es un SKU.",
+      "presentation": "La presentación y cómo se arma: unidades por caja, cajas por palet, forma de surtido y término de entrega. Cada presentación es un SKU.",
       "packaging": "El material de cada SKU: bolsa (unitario), empaque intermedio si lo lleva (opcional) y materiales de palet (caja master, tarima, esquinero, stretch) o el kit de palet.",
       "repacking": "El trabajo de sacar de bodega, embolsar, encajar y paletizar. Se cobra con la plantilla de reempaque y las lb/h de la presentación; solo lo llevan los SKU que salen desde bodega.",
       "summary": "Revisa todo. Al finalizar, el producto sale del borrador y ya aparece en los cotizadores."

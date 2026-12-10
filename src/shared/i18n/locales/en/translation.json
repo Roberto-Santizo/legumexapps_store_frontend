@@ -692,6 +692,7 @@
       "production": "Production",
       "quotes": "Quotes",
       "catalog": "Catalog",
+      "packaging": "Packaging",
       "administration": "Administration"
     }
   },

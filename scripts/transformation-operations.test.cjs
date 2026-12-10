@@ -746,3 +746,13 @@ test("transformation detail shows its cost history with reason, user and catalog
     assert.ok(html.includes("Admin"))
     assert.ok(html.includes("→"))
 })
+
+test("packaging screens live in their own Empaques menu group", () => {
+    const navigation = load("src/shared/layout/adminNavigation.ts")
+    const packagingUrls = ["/admin/packagings", "/admin/packaging-groups", "/admin/generic-packaging", "/admin/pallet-kit"]
+    const packaging = navigation.NAV_GROUPS.find(group => group.id === "packaging")
+    assert.deepEqual(packaging.items.map(item => item.url), packagingUrls)
+    const catalogUrls = navigation.NAV_GROUPS.find(group => group.id === "catalog").items.map(item => item.url)
+    assert.equal(catalogUrls.some(url => packagingUrls.includes(url)), false)
+    for (const locale of ["es", "en"]) assert.ok(JSON.parse(fs.readFileSync(`src/shared/i18n/locales/${locale}/translation.json`, "utf8")).nav.groups.packaging)
+})

@@ -40,20 +40,9 @@ test("presentation choices disable every occupied ID, including inactive SKU res
     select.props.onChange({ value: 5 }); assert.deepEqual(changes, [])
     select.props.onChange({ value: 6 }); assert.deepEqual(changes, [6])
 })
-test("SKU copy cannot submit reserved presentations, while loading, or after a lookup failure", () => {
-    let selection = { skuCode: "NEW", presentationId: 5 }, query = { data: { data: { productVariants: [{ isActive: true, sizePresentation: { id: 5 } }, { isActive: false, sizePresentation: { id: 7 } }] } }, isFetching: false, isError: false }
-    const { DuplicateProductVariantModal } = loader({ react: { ...React, useRef: value => ({ current: value }) }, "react-i18next": { useTranslation: () => ({ t: key => key }) },
-        "react-hook-form": { useForm: () => ({ control: {}, formState: { errors: {} }, watch: () => selection, register: () => ({}), handleSubmit: () => () => {}, setError() {} }), Controller: "Controller" },
-        "@tanstack/react-query": { useQueryClient: () => ({}), useQuery: () => query, useMutation: () => ({ isPending: false }) },
-        "../api/product.api": {}, "../api/productVariant.api": {}, "@/shared/i18n/showErrorToast": {},
-        "@/feature/presentation/component/presentationSelect.component": {},
-    })("src/feature/product/component/duplicateProductVariantModal.component.tsx")
-    const render = () => all(DuplicateProductVariantModal({ variant: { id: 4, productId: 1, presentationId: 5, skuCode: "OLD" }, onClose() {} })).find(node => node.props.type === "submit")
-    assert.equal(render().props.disabled, true)
-    selection = { ...selection, presentationId: 7 }; assert.equal(render().props.disabled, true)
-    selection = { ...selection, presentationId: 6 }; assert.equal(render().props.disabled, false)
-    query = { ...query, isFetching: true }; assert.equal(render().props.disabled, true)
-    query = { ...query, isFetching: false, isError: true }; assert.equal(render().props.disabled, true)
+test("one product = one SKU: the SKU copy modal no longer exists", () => {
+    assert.equal(fs.existsSync("src/feature/product/component/duplicateProductVariantModal.component.tsx"), false)
+    assert.ok(!fs.readFileSync("src/feature/product/api/productVariant.api.ts", "utf8").includes("duplicateProductVariantAPI"))
 })
 test("paste preflight lists the exact old and new job title without changing input rows", () => {
     const { pasteTemplatePositions } = loader()(base + "util/laborClipboard.ts")

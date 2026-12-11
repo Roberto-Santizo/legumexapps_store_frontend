@@ -72,7 +72,7 @@ export function ProductBulkImportSection({ steps }: Readonly<{ steps: ProductImp
                             <span className={`block text-xs font-semibold leading-tight sm:truncate sm:text-sm ${isActive ? "text-ink-900" : "text-ink-600"}`}>
                                 {t(`product.bulkImportSteps.tab${step}`)}
                             </span>
-                            {step === 3 && <span className="hidden text-xs text-ink-600 sm:block">{t("common.optional")}</span>}
+                            {step === 2 && <span className="hidden text-xs text-ink-600 sm:block">{t("common.optional")}</span>}
                         </span>
                     </button>
                 })}

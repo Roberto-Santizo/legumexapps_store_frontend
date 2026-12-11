@@ -15,6 +15,9 @@ import {
     updateProductRawMaterialAPI,
 } from "@/feature/product/api/productRawMaterial.api"
 import { getRawMaterialsAPI } from "@/feature/rawMaterial/api/rawMaterial.api"
+import { getProductVariantsAPI } from "@/feature/product/api/productVariant.api"
+import { getPresentationsAPI } from "@/feature/presentation/api/presentation.api"
+import { boxWeightPounds, formatPounds, poundsShare, RECIPE_TOLERANCE_PERCENT } from "@/feature/product/util/recipePounds"
 import { RawMaterialSelect } from "@/feature/rawMaterial/component/rawMaterialSelect.component"
 import { FormField } from "@/shared/component/formField.component"
 import { Input } from "@/shared/component/input.component"
@@ -24,23 +27,18 @@ import { getFieldErrorMessage } from "@/shared/i18n/getFieldErrorMessage"
 import { toOptionalNumber } from "@/shared/form/toOptionalNumber"
 import { catalogDisplayName } from "@/shared/utils/catalogDisplayName"
 
-// percentage es el % real que el backend convierte a gramos sobre el peso neto de la
-// presentación -- no puede quedar vacío, o esa materia prima "cuesta" $0 sin aviso.
+// Receta por caja en libras, como la fórmula del sistema de Legumex (2026-12-10): el admin escribe las libras de
+// cada materia prima en UNA caja y el % se calcula con el SKU (unidades por caja × peso neto). Una fila anterior
+// que solo tiene % se pasa a libras al editarla.
 const rawMaterialFormSchema = createProductRawMaterialSchema.omit({ productId: true })
 type RawMaterialFormInput = z.infer<typeof rawMaterialFormSchema>
 
-function toFormValues(productRawMaterial: ProductRawMaterialResponse): RawMaterialFormInput {
+function toFormValues(productRawMaterial: ProductRawMaterialResponse): Partial<RawMaterialFormInput> {
     return {
         rawMaterialId: productRawMaterial.rawMaterialId,
-        percentage: Number(productRawMaterial.percentage ?? 0),
+        poundsPerBox: productRawMaterial.poundsPerBox ?? undefined,
     }
 }
-
-// Mismo umbral que quoteService.MIX_PERCENTAGE_TOLERANCE / quoteCalculatorForm.component.tsx --
-// esto es solo un aviso en vivo para el admin (no bloquea el guardado de cada fila individual,
-// ver assertRecipePercentageCeiling en el backend); el gate real que sí bloquea cotizar
-// corre en quote.service.ts al momento de calcular.
-const RECIPE_PERCENTAGE_TOLERANCE = 0.5
 
 type ProductRawMaterialSectionProps = {
     productId: number
@@ -53,7 +51,7 @@ export function ProductRawMaterialSection({ productId, origin }: Readonly<Produc
     const queryClient = useQueryClient()
     const [editingId, setEditingId] = useState<number | null>(null)
     // Fuerza a que el <form> se desmonte/remonte tras guardar -- reset({}) limpia el estado de
-    // react-hook-form, pero el <Input> numérico (percentage) es no
+    // react-hook-form, pero el <Input> numérico (poundsPerBox) es no
     // controlados (register/ref); remontarlo garantiza que el DOM quede realmente en blanco.
     // RawMaterialSelect no lo necesita (es un componente controlado vía Controller/value-onChange),
     // pero remontar no le hace daño.
@@ -64,21 +62,22 @@ export function ProductRawMaterialSection({ productId, origin }: Readonly<Produc
         queryFn: getProductRawMaterialsAPI,
     })
     const rawMaterialsQuery = useQuery({ queryKey: ["rawMaterials"], queryFn: getRawMaterialsAPI })
+    const variantsQuery = useQuery({ queryKey: ["productVariants"], queryFn: getProductVariantsAPI })
+    const presentationsQuery = useQuery({ queryKey: ["presentations"], queryFn: getPresentationsAPI })
 
     const productRawMaterials = (productRawMaterialsQuery.data?.data ?? []).filter(
         (productRawMaterial) => productRawMaterial.productId === productId
     )
     const rawMaterialNameById = new Map((rawMaterialsQuery.data?.data ?? []).map((rawMaterial) => [rawMaterial.id, catalogDisplayName(rawMaterial, i18n.resolvedLanguage ?? i18n.language)]))
 
-    // Total en vivo de los % ya guardados, para que el admin vea si la receta ya suma 100 antes
-    // de intentar cotizar (ver comentario de RECIPE_PERCENTAGE_TOLERANCE arriba).
-    const percentageTotal = productRawMaterials.reduce(
-        (sum, productRawMaterial) => sum + (productRawMaterial.percentage !== null ? Number(productRawMaterial.percentage) : 0),
-        0
-    )
-    const isPercentageComplete = Math.abs(percentageTotal - 100) <= RECIPE_PERCENTAGE_TOLERANCE
-    // Auto-completa 100% cuando es la primera/única materia prima que se está por agregar
-    // (decisión de negocio: conveniencia, no un valor forzado -- el admin puede cambiarlo antes de guardar).
+    // Un producto = un SKU: su caja (unidades por caja × peso de la presentación) es la base de la receta.
+    const sku = (variantsQuery.data?.data ?? []).filter(variant => variant.productId === productId).sort((a, b) => a.id - b.id)[0]
+    const presentation = (presentationsQuery.data?.data ?? []).find(row => row.id === sku?.presentationId)
+    const boxPounds = sku && presentation ? boxWeightPounds(sku.bagsPerBox, presentation.netWeightGrams) : null
+    // Total en vivo: el aviso no bloquea guardar una fila (la receta se arma fila por fila); cotizar sí exige que cuadre.
+    const poundsTotal = productRawMaterials.reduce((sum, row) => sum + (row.poundsPerBox ?? 0), 0)
+    const isComplete = boxPounds !== null && Math.abs(poundsTotal / boxPounds * 100 - 100) <= RECIPE_TOLERANCE_PERCENT
+    // La primera materia prima propone el peso completo de la caja (conveniencia; se puede cambiar antes de guardar).
     const isFirstRawMaterial = !editingId && productRawMaterials.length === 0
 
     const {
@@ -142,13 +141,21 @@ export function ProductRawMaterialSection({ productId, origin }: Readonly<Produc
         reset({})
     }
 
+    if (!variantsQuery.isLoading && !sku) return <p role="status" className="rounded-lg border border-warning-border bg-warning-bg p-3 text-sm text-ink-900">
+        {t("productRawMaterial.form.presentationFirst")}
+    </p>
+
     return (
         <div>
+            {sku && <p className="mb-4 text-sm text-ink-600">
+                {t("productRawMaterial.form.boxBasis", { sku: sku.skuCode, units: sku.bagsPerBox, presentation: presentation?.displayLabel ?? "", pounds: boxPounds === null ? "—" : formatPounds(boxPounds) })}
+            </p>}
             <TableContainer className="mb-4">
                 <Table>
                     <TableHead>
                         <TableRow>
                             <Th>{t("productRawMaterial.form.rawMaterialId")}</Th>
+                            <Th>{t("productRawMaterial.form.poundsPerBox")}</Th>
                             <Th>{t("productRawMaterial.form.percentage")}</Th>
                             <Th>{t("common.actions")}</Th>
                         </TableRow>
@@ -157,7 +164,8 @@ export function ProductRawMaterialSection({ productId, origin }: Readonly<Produc
                         {productRawMaterials.map((productRawMaterial) => (
                             <TableRow key={productRawMaterial.id}>
                                 <Td>{rawMaterialNameById.get(productRawMaterial.rawMaterialId) ?? "-"}</Td>
-                                <Td>{productRawMaterial.percentage !== null ? `${productRawMaterial.percentage}%` : "-"}</Td>
+                                <Td className="tabular-nums">{productRawMaterial.poundsPerBox != null ? `${formatPounds(productRawMaterial.poundsPerBox)} lb` : t("productRawMaterial.form.legacyPercentage", { percentage: productRawMaterial.percentage ?? 0 })}</Td>
+                                <Td className="tabular-nums">{productRawMaterial.poundsPerBox != null && boxPounds ? `${poundsShare(productRawMaterial.poundsPerBox, boxPounds)} %` : "-"}</Td>
                                 <Td className="space-x-3">
                                     <button
                                         type="button"
@@ -177,16 +185,16 @@ export function ProductRawMaterialSection({ productId, origin }: Readonly<Produc
                             </TableRow>
                         ))}
                         {productRawMaterials.length === 0 && (
-                            <TableEmpty message={t("productRawMaterial.table.empty")} colSpan={3} />
+                            <TableEmpty message={t("productRawMaterial.table.empty")} colSpan={4} />
                         )}
                     </TableBody>
                 </Table>
             </TableContainer>
 
             {productRawMaterials.length > 0 && (
-                <p className={`mb-4 text-sm font-semibold ${isPercentageComplete ? "text-ink-900" : "text-danger"}`}>
-                    {t("productRawMaterial.form.percentageTotal", { total: percentageTotal })}
-                    {!isPercentageComplete && ` — ${t("productRawMaterial.form.percentageTotalIncomplete")}`}
+                <p className={`mb-4 text-sm font-semibold ${isComplete ? "text-ink-900" : "text-danger"}`}>
+                    {t("productRawMaterial.form.poundsTotal", { total: formatPounds(poundsTotal), box: boxPounds === null ? "—" : formatPounds(boxPounds) })}
+                    {!isComplete && ` — ${t("productRawMaterial.form.poundsTotalIncomplete")}`}
                 </p>
             )}
 
@@ -213,20 +221,19 @@ export function ProductRawMaterialSection({ productId, origin }: Readonly<Produc
                 </FormField>
 
                 <FormField
-                    label={t("productRawMaterial.form.percentage")}
-                    htmlFor="percentage"
-                    error={getFieldErrorMessage(t, errors.percentage)}
+                    label={t("productRawMaterial.form.poundsPerBoxInput")}
+                    htmlFor="poundsPerBox"
+                    error={getFieldErrorMessage(t, errors.poundsPerBox)}
                     required
                 >
                     <Input
-                        id="percentage"
+                        id="poundsPerBox"
                         type="number"
-                        step="0.01"
+                        step="any"
                         min={0}
-                        max={100}
-                        defaultValue={isFirstRawMaterial ? 100 : undefined}
-                        hasError={!!errors.percentage}
-                        {...register("percentage", { setValueAs: toOptionalNumber })}
+                        defaultValue={isFirstRawMaterial && boxPounds !== null ? formatPounds(boxPounds) : undefined}
+                        hasError={!!errors.poundsPerBox}
+                        {...register("poundsPerBox", { setValueAs: toOptionalNumber })}
                     />
                 </FormField>
 

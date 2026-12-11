@@ -29,8 +29,6 @@ import { Table, TableBody, TableContainer, TableEmpty, TableHead, TableRow, Td, 
 import { getFieldErrorMessage } from "@/shared/i18n/getFieldErrorMessage"
 import { toOptionalNumber } from "@/shared/form/toOptionalNumber"
 
-import { DuplicateProductVariantModal } from "./duplicateProductVariantModal.component"
-import { usePermission } from "@/shared/auth/usePermission"
 
 const variantFormSchema = createProductVariantSchema.omit({ productId: true })
 type VariantFormInput = z.infer<typeof variantFormSchema>
@@ -56,8 +54,6 @@ function toFormValues(variant: ProductVariantResponse): Partial<VariantFormInput
 // sigue eligiendo por SKU.
 export function ProductVariantSection({ productId, defaultFulfillmentRoute }: Readonly<{ productId: number; defaultFulfillmentRoute?: FulfillmentRoute }>) {
     const { t } = useTranslation()
-    const { hasPermission } = usePermission()
-    const [duplicateVariant, setDuplicateVariant] = useState<ProductVariantResponse | null>(null)
     const queryClient = useQueryClient()
     const [editingId, setEditingId] = useState<number | null>(null)
     const [formResetKey, setFormResetKey] = useState(0)
@@ -137,7 +133,6 @@ export function ProductVariantSection({ productId, defaultFulfillmentRoute }: Re
 
     return (
         <div>
-            {duplicateVariant && hasPermission("products:edit") && <DuplicateProductVariantModal variant={duplicateVariant} onClose={() => setDuplicateVariant(null)} />}
             <TableContainer className="mb-4">
                 <Table>
                     <TableHead>
@@ -165,7 +160,6 @@ export function ProductVariantSection({ productId, defaultFulfillmentRoute }: Re
                                 {!routeFromProduct && <Td>{t(`productVariant.form.fulfillmentRouteShort.${variant.defaultFulfillmentRoute}`)}</Td>}
                                 <Td>{t(`quote.deliveryTerm.options.${variant.defaultDeliveryTerm}`)}</Td>
                                 <Td className="space-x-3">
-                                    {hasPermission("products:edit") && <Button variant="secondary" onClick={() => setDuplicateVariant(variant)}>{t("duplication.action")}</Button>}
                                     <button
                                         type="button"
                                         onClick={() => startEdit(variant)}
@@ -188,6 +182,8 @@ export function ProductVariantSection({ productId, defaultFulfillmentRoute }: Re
                 </Table>
             </TableContainer>
 
+            {/* Un producto = un SKU con su propia fórmula (2026-12-10): con su SKU creado, el formulario solo edita. */}
+            {variants.length > 0 && !editingId ? <p role="status" className="rounded-lg border border-line bg-canvas p-3 text-sm text-ink-600">{t("productVariant.singleSku")}</p> :
             <form key={formResetKey} onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
                 <FormField
                     label={t("productVariant.form.skuCode")}
@@ -303,7 +299,7 @@ export function ProductVariantSection({ productId, defaultFulfillmentRoute }: Re
                         </Button>
                     )}
                 </div>
-            </form>
+            </form>}
         </div>
     )
 }

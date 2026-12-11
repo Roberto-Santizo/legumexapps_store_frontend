@@ -1,12 +1,14 @@
 import { z } from "zod"
 import { FULFILLMENT_ROUTES } from "@/feature/product/constant/fulfillmentRoute.constant"
 
-// Recorrido guiado del producto (GET /products/:id/setup). Mismo orden de pasos que el backend.
-export const PRODUCT_SETUP_STEPS = ["product", "rawMaterials", "ingredients", "presentation", "packaging", "repacking", "summary"] as const
+// Recorrido guiado del producto (GET /products/:id/setup). Mismo orden de pasos que el backend: la presentación (SKU)
+// va antes de la receta porque la receta se captura en libras por caja (2026-12-10).
+export const PRODUCT_SETUP_STEPS = ["product", "presentation", "rawMaterials", "ingredients", "packaging", "repacking", "summary"] as const
 export type ProductSetupStep = (typeof PRODUCT_SETUP_STEPS)[number]
 
 const route = z.enum(FULFILLMENT_ROUTES)
-const issueSchema = z.object({ code: z.string(), sku: z.string().optional(), total: z.number().optional() })
+const issueSchema = z.object({ code: z.string(), sku: z.string().optional(), total: z.number().optional(),
+    totalPounds: z.number().optional(), boxPounds: z.number().optional() })
 
 const repackingSchema = z.discriminatedUnion("status", [
     z.object({ status: z.literal("not_applicable") }),
@@ -26,7 +28,8 @@ export const productSetupSchema = z.object({
     currentStep: z.enum(PRODUCT_SETUP_STEPS),
     steps: z.array(z.object({ key: z.enum(PRODUCT_SETUP_STEPS), status: z.enum(["done", "pending", "optional", "not_applicable"]), issues: z.array(issueSchema) })),
     rawMaterials: z.array(z.object({
-        id: z.number().int(), rawMaterialId: z.number().int(), code: z.string(), displayName: z.string(), percentage: z.number(),
+        id: z.number().int(), rawMaterialId: z.number().int(), code: z.string(), displayName: z.string(),
+        poundsPerBox: z.number().nullable().optional(), percentage: z.number(),
         origin: z.enum(["plant", "imported"]), isActive: z.boolean(),
         transformation: z.object({ id: z.number().int(), revision: z.number().int(), sourceCode: z.string(), sourceName: z.string() }).nullable(),
     })),
@@ -34,6 +37,7 @@ export const productSetupSchema = z.object({
     variants: z.array(z.object({
         id: z.number().int(), skuCode: z.string(),
         presentation: z.object({ id: z.number().int(), displayLabel: z.string(), netWeightGrams: z.number() }).nullable(),
+        bagsPerBox: z.number().optional(),
         defaultFulfillmentRoute: route, fulfillmentRoute: route, fulfillmentSource: z.enum(["sku", "imported"]),
         packaging: z.object({ unit: z.number().int(), intermediate: z.number().int(), pallet: z.number().int(), usesPalletKit: z.boolean() }),
         repacking: repackingSchema,

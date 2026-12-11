@@ -12,6 +12,7 @@ import { StatusBadge } from "@/shared/component/statusBadge.component"
 import { numberLocale } from "@/shared/format/number"
 
 import { usePermission } from "@/shared/auth/usePermission"
+import { boxWeightPounds, poundsShare } from "@/feature/product/util/recipePounds"
 import { DuplicateProductModal } from "./duplicateProductModal.component"
 
 function Section({ title, icon, children }: Readonly<{ title: string; icon: ReactNode; children: ReactNode }>) {
@@ -47,16 +48,20 @@ function MaterialCost({ cost, unit, label }: Readonly<{ cost: number | null | un
 function Recipe({ product }: Readonly<{ product: ProductDetails }>) {
     const { t, i18n } = useTranslation()
     const format = (value: number) => new Intl.NumberFormat(numberLocale(i18n.language), { maximumFractionDigits: 3 }).format(value)
+    // Receta por caja en libras: el % se calcula con la caja del SKU (un producto = un SKU).
+    const sku = product.productVariants.find(variant => variant.isActive) ?? product.productVariants[0]
+    const boxPounds = boxWeightPounds(sku?.bagsPerBox, sku?.sizePresentation?.netWeightGrams)
     return <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Section title={t("productDetails.rawMaterials")} icon={<Leaf size={19} aria-hidden="true" />}>
             {!product.productRawMaterials.length && <p className="text-sm text-ink-600">{t("productDetails.noRecipe")}</p>}
             <ul className="space-y-4">{product.productRawMaterials.map(row => {
                 const material = row.usedRawMaterial
-                const percentage = row.percentage
+                const pounds = row.poundsPerBox ?? null
+                const percentage = pounds != null ? (boxPounds ? poundsShare(pounds, boxPounds) : null) : row.percentage
                 const progress = Math.max(0, Math.min(100, percentage ?? 0))
                 return <li key={row.id} className="min-w-0 rounded-xl border border-line p-3">
                     <div className="flex items-start justify-between gap-3"><MaterialIdentity name={material?.displayName} code={material?.code} />
-                        <span className="shrink-0 rounded-lg bg-customize-mint px-2 py-1 text-sm font-semibold text-brand-700">{percentage == null ? t("productDetails.unavailable") : `${format(percentage)} %`}</span></div>
+                        <span className="shrink-0 rounded-lg bg-customize-mint px-2 py-1 text-sm font-semibold text-brand-700">{pounds != null && `${format(pounds)} lb · `}{percentage == null ? t("productDetails.unavailable") : `${format(percentage)} %`}</span></div>
                     {percentage != null && <div className="mt-3 h-2 overflow-hidden rounded-full bg-canvas" role="progressbar" aria-label={material?.displayName ?? t("productDetails.rawMaterials")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={`${format(percentage)} %`}>
                         <div className="h-full rounded-full bg-brand-500" style={{ width: `${progress}%` }} />
                     </div>}

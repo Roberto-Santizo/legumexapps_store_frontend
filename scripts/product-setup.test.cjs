@@ -24,7 +24,7 @@ const locale = lang => JSON.parse(read(`src/shared/i18n/locales/${lang}/translat
 const SAMPLE = {
     productId: 1, displayName: "Bolsa Piña Mix", supplyRoute: "warehouse", setupStatus: "draft", isJuice: false, hasImportedRawMaterial: true,
     complete: false, currentStep: "repacking",
-    steps: ["product", "rawMaterials", "ingredients", "presentation", "packaging", "repacking", "summary"].map(key => ({ key, status: key === "repacking" ? "pending" : "done", issues: [] })),
+    steps: ["product", "presentation", "rawMaterials", "ingredients", "packaging", "repacking", "summary"].map(key => ({ key, status: key === "repacking" ? "pending" : "done", issues: [] })),
     rawMaterials: [
         { id: 1, rawMaterialId: 10, code: "PCS-PIN", displayName: "Piña", percentage: 60, origin: "plant", isActive: true, transformation: { id: 5, revision: 3, sourceCode: "PIN-F", sourceName: "Piña fresca" } },
         { id: 2, rawMaterialId: 11, code: "PCI-PIN", displayName: "Piña importada", percentage: 40, origin: "imported", isActive: true, transformation: null },
@@ -37,7 +37,7 @@ const SAMPLE = {
 
 test("the setup response schema accepts the backend shape with PCS/PCI trace and repacking states", () => {
     const { productSetupSchema, PRODUCT_SETUP_STEPS } = load("src/feature/product/schema/productSetup.schema.ts")
-    assert.deepEqual([...PRODUCT_SETUP_STEPS], ["product", "rawMaterials", "ingredients", "presentation", "packaging", "repacking", "summary"])
+    assert.deepEqual([...PRODUCT_SETUP_STEPS], ["product", "presentation", "rawMaterials", "ingredients", "packaging", "repacking", "summary"])
     const parsed = productSetupSchema.parse(SAMPLE)
     assert.equal(parsed.rawMaterials[0].transformation.revision, 3)
     assert.equal(parsed.variants[0].repacking.status, "missing")

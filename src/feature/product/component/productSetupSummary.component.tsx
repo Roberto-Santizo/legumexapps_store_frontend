@@ -23,7 +23,7 @@ export function ProductCompositionTrace({ setup }: Readonly<{ setup: ProductSetu
     return (
         <ul className="space-y-2">
             {rows.map(row => <li key={row.id} className="rounded-action border border-line bg-surface p-3 text-sm">
-                <span className="font-semibold tabular-nums">{row.percentage} %</span> · {row.code} — {row.displayName}<OriginBadge origin={row.origin} />
+                <span className="font-semibold tabular-nums">{row.poundsPerBox != null && `${row.poundsPerBox} lb · `}{row.percentage} %</span> · {row.code} — {row.displayName}<OriginBadge origin={row.origin} />
                 <span className="mt-1 block text-ink-600">
                     {row.origin === "imported"
                         ? t("productSetup.trace.imported")

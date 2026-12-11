@@ -475,7 +475,7 @@ function importPanelHarness({ preview = null, file = null, validateError = null,
 
 const issue = (row, message, sheet = "Productos y SKUs", field = "skuCode") => ({ sheet, row, field, message })
 const material = (row, overrides = {}) => ({ row, skuCode: "SKU", packagingCode: "MP", materialName: "Box", materialType: "CAJA", level: "pallet", group: null, isDefault: false, quantityBasis: "per_pallet", consumptionRule: "1 por palet", quantityPerPallet: null, ruleSource: null, quantity: 1, unitCost: 1, action: "new", previous: null, issues: [], warnings: [], ...overrides })
-const preview = (overrides = {}) => ({ previewHash: "hash-1", summary: { products: 1, variants: 1, unit: 0, intermediate: 0, pallet: 2, errors: 0, warnings: 0 }, products: [], materials: [], issues: [], ...overrides })
+const preview = (overrides = {}) => ({ previewHash: "hash-1", summary: { products: 1, variants: 1, recipes: 1, unit: 0, intermediate: 0, pallet: 2, errors: 0, warnings: 0 }, products: [], recipes: [], materials: [], issues: [], warnings: [], ...overrides })
 const keysOf = nodes => nodes.map(node => node.key)
 
 test("initial product import row errors keep order with stable, unique keys", () => {
@@ -502,7 +502,7 @@ test("initial product import preview: summary output, default column, issues and
     assert.ok(summary.props.className.includes("grid") && summary.props.role === undefined)
     const stats = all(summary).filter(node => node.type === "div")
     const expectedSummary = preview().summary
-    assert.deepEqual(stats.map(node => node.key), Object.keys(expectedSummary))
+    assert.deepEqual(stats.map(node => node.key), Object.keys(expectedSummary).filter(key => key !== "variants"))
     for (const tile of stats) {
         const values = all(tile).filter(node => node.type === "p")
         assert.equal(values[0].props.children, expectedSummary[tile.key])

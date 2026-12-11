@@ -35,7 +35,7 @@ function withContentKeys<T>(items: readonly T[], contentKey: (item: T) => string
 const issueKey = (issue: { sheet?: string; row: number; field: string; message: string }) => `${issue.sheet ?? ""}|${issue.row}|${issue.field}|${issue.message}`
 
 const SUMMARY_STATS: { field: keyof PreviewSummary; tone?: "danger" | "warning" }[] = [
-    { field: "products" }, { field: "variants" }, { field: "unit" }, { field: "intermediate" }, { field: "pallet" },
+    { field: "products" }, { field: "recipes" }, { field: "unit" }, { field: "intermediate" }, { field: "pallet" },
     { field: "errors", tone: "danger" }, { field: "warnings", tone: "warning" },
 ]
 
@@ -59,7 +59,7 @@ export function InitialProductImportPanel({ bare = false }: Readonly<{ bare?: bo
     const confirm = useMutation({ mutationFn: ({ file, hash }: { file: File; hash: string }) => confirmInitialProductImportAPI(file, hash),
         onSuccess: result => {
             toast.success(result.message)
-            for (const queryKey of ["products", "productVariants", "productVariantUnitMaterials", "productVariantIntermediateMaterials", "productVariantPalletMaterials", "quoteProducts", "adminQuoteProducts"]) queryClient.invalidateQueries({ queryKey: [queryKey] })
+            for (const queryKey of ["products", "productVariants", "productRawMaterials", "productVariantUnitMaterials", "productVariantIntermediateMaterials", "productVariantPalletMaterials", "quoteProducts", "adminQuoteProducts"]) queryClient.invalidateQueries({ queryKey: [queryKey] })
             setPreview(null); setFile(null); setFileError(null)
             validate.reset(); confirm.reset()
             if (input.current) input.current.value = ""
@@ -133,13 +133,27 @@ export function InitialProductImportPanel({ bare = false }: Readonly<{ bare?: bo
                     {t(key("products"))}<span className={statusPillClassName("brand")}>{preview.products.length}</span>
                 </h4>
                 <TableContainer className="max-h-80 overflow-auto"><Table>
-                    <TableHead className="sticky top-0 z-10"><TableRow>{["row", "sku", "productGroup", "name", "presentation", "boxes", "units", "intermediate"].map(column => <Th key={column}>{t(key(`columns.${column}`))}</Th>)}</TableRow></TableHead>
+                    <TableHead className="sticky top-0 z-10"><TableRow>{["row", "sku", "name", "presentation", "boxes", "units", "intermediate"].map(column => <Th key={column}>{t(key(`columns.${column}`))}</Th>)}</TableRow></TableHead>
                     <TableBody>{preview.products.map(row => <TableRow key={row.row}>
-                        <Td className="tabular-nums text-ink-600">{row.row}</Td><Td className="font-semibold">{row.skuCode}</Td><Td>{row.productGroup}</Td><Td>{row.displayName}</Td>
+                        <Td className="tabular-nums text-ink-600">{row.row}</Td><Td className="font-semibold">{row.skuCode}</Td><Td>{row.displayName}</Td>
                         <Td>{row.presentation}</Td><Td className="tabular-nums">{row.boxesPerPallet}</Td><Td className="tabular-nums">{row.bagsPerBox}</Td><Td className="tabular-nums">{row.unitsPerIntermediatePackage ?? "—"}</Td>
                     </TableRow>)}</TableBody>
                 </Table></TableContainer>
             </div>
+
+            {preview.recipes.length > 0 && <div>
+                <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink-900">
+                    {t(key("recipes"))}<span className={statusPillClassName("brand")}>{preview.recipes.length}</span>
+                </h4>
+                <TableContainer className="max-h-80 overflow-auto"><Table>
+                    <TableHead className="sticky top-0 z-10"><TableRow>{["row", "sku", "rawMaterial", "poundsPerBox", "percentage"].map(column => <Th key={column}>{t(key(`columns.${column}`))}</Th>)}</TableRow></TableHead>
+                    <TableBody>{preview.recipes.map(row => <TableRow key={row.row}>
+                        <Td className="tabular-nums text-ink-600">{row.row}</Td><Td className="font-semibold">{row.skuCode}</Td>
+                        <Td><span className="block font-medium">{row.displayName}</span><span className="text-xs text-ink-600">{row.code}</span></Td>
+                        <Td className="tabular-nums">{row.poundsPerBox} lb</Td><Td className="tabular-nums">{row.percentage == null ? "—" : `${row.percentage} %`}</Td>
+                    </TableRow>)}</TableBody>
+                </Table></TableContainer>
+            </div>}
 
             {preview.materials.length > 0 && <div>
                 <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink-900">
@@ -161,6 +175,14 @@ export function InitialProductImportPanel({ bare = false }: Readonly<{ bare?: bo
                         </Td>
                     </TableRow>)}</TableBody>
                 </Table></TableContainer>
+            </div>}
+
+            {preview.warnings.length > 0 && <div role="status" className="rounded-control border border-warning-border bg-warning-bg p-4 text-sm">
+                <ul className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+                    {withContentKeys(preview.warnings, issueKey).map(({ item: warning, key: warningId }) => <li key={warningId} className="text-ink-900">
+                        <span className="font-semibold">{warning.sheet} · </span>{t("initialProductImport.rowError", { row: warning.row, message: warning.message })}
+                    </li>)}
+                </ul>
             </div>}
 
             {preview.issues.length > 0 && <div role="alert" className="rounded-control border border-danger-border bg-danger-bg p-4 text-sm">

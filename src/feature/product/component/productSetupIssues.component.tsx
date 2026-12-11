@@ -9,7 +9,7 @@ export function ProductSetupIssues({ issues }: Readonly<{ issues: ProductSetupIs
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink-900">
             {issues.map((issue, index) => <li key={`${issue.code}-${issue.sku ?? ""}-${index}`}>
                 {issue.sku && <span className="font-mono">{issue.sku}: </span>}
-                {t(`productSetup.issues.${issue.code}`, { total: issue.total })}
+                {t(`productSetup.issues.${issue.code}`, { total: issue.total, totalPounds: issue.totalPounds, boxPounds: issue.boxPounds })}
             </li>)}
         </ul>
     )

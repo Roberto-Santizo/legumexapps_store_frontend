@@ -1397,16 +1397,14 @@
     },
     "bulkImportSteps": {
       "title": "Carga masiva por Excel",
-      "intro": "Cargue Productos y Variantes con sus materiales de empaque en un solo Excel; después cargue Recetas e Ingredientes (opcional). Cada archivo se valida completo y se guarda de forma atómica. Las imágenes se configuran en la edición del producto. Complete la receta y los empaques antes de cotizar.",
-      "requires1": "Paso 1 · Productos, Variantes y materiales — requiere Categorías, Subcategorías, Clientes y Presentaciones activos; códigos MP y grupos existentes cuando se incluyen materiales. Los productos importados se crean como no orgánicos. La columna Orgánico de plantillas anteriores se ignora. Para registrar un producto orgánico, usa la creación o edición individual.",
-      "requires2": "Paso 2 · Recetas — referencia cada producto mediante el SKU de una variante del paso 1; requiere Materias Primas en su catálogo.",
-      "requires3": "Paso 3 · Ingredientes (opcional) — referencia cada producto mediante el SKU de una variante del paso 1; requiere Ingredientes en su catálogo.",
-      "subtitle": "Productos y variantes, recetas e ingredientes en 3 pasos",
+      "intro": "Cargue los productos con su fórmula (receta en libras por caja y empaques) en un solo Excel; después los Ingredientes (opcional). Cada archivo se valida completo y se guarda de forma atómica. Las imágenes se configuran en la edición del producto.",
+      "requires1": "Paso 1 · Productos y fórmula — requiere Categorías, Subcategorías, Clientes y Presentaciones activos; los códigos de la fórmula deben existir en Materias primas o Empaques. Un producto = un SKU. Los productos importados se crean como no orgánicos.",
+      "requires2": "Paso 2 · Ingredientes (opcional) — referencia cada producto mediante su SKU del paso 1; requiere Ingredientes en su catálogo.",
+      "subtitle": "Productos con su fórmula e ingredientes en 2 pasos",
       "show": "Mostrar",
       "hide": "Ocultar",
-      "tab1": "Productos y variantes",
-      "tab2": "Recetas",
-      "tab3": "Ingredientes"
+      "tab1": "Productos y fórmula",
+      "tab2": "Ingredientes"
     },
     "prerequisites": {
       "title": "Antes de crear el producto falta:",
@@ -1446,30 +1444,27 @@
     },
     "table": {
       "empty": "No hay variantes registradas"
-    }
+    },
+    "singleSku": "Este producto ya tiene su SKU. Cada producto tiene un solo SKU con su propia fórmula: para otra presentación, duplica el producto desde la lista de productos."
   },
   "productRawMaterial": {
     "form": {
       "rawMaterialId": "Materia Prima",
-      "percentage": "Ingrese el porcentaje de la materia prima",
-      "percentageTotal": "Total: {{total}}%",
-      "percentageTotalIncomplete": "Los porcentajes deben sumar 100% para poder cotizar este producto.",
-      "addButton": "Agregar materia prima"
+      "percentage": "% de la caja",
+      "addButton": "Agregar materia prima",
+      "poundsPerBox": "Libras por caja",
+      "poundsPerBoxInput": "Libras de esta materia prima en una caja",
+      "poundsTotal": "Total: {{total}} de {{box}} lb",
+      "poundsTotalIncomplete": "La receta debe sumar el peso de la caja para poder cotizar este producto.",
+      "presentationFirst": "Primero crea la presentación (SKU) en el paso anterior: la receta se escribe en libras por caja y necesita las unidades por caja y el peso de la presentación.",
+      "boxBasis": "Caja del SKU {{sku}}: {{units}} × {{presentation}} = {{pounds}} lb. Escribe las libras de cada materia prima en una caja, como en la fórmula de su sistema; el % se calcula solo.",
+      "legacyPercentage": "{{percentage}} % (anterior: edítala para pasarla a libras)"
     },
     "list": {
       "title": "Materias Primas"
     },
     "table": {
       "empty": "No hay materias primas registradas"
-    },
-    "bulkImport": {
-      "title": "Carga masiva de Recetas desde Excel",
-      "description": "Descarga la plantilla, llénala con la receta de cada producto (una fila por materia prima) y súbela. Los productos ya deben existir (paso 1) y cada materia prima se busca por su código. \"Porcentaje\" es obligatorio en cada fila y las filas del producto deben sumar 100%. El archivo se valida completo primero: si una sola fila tiene un error, no se crea ninguna receta. Solo CREA recetas: un producto que ya tiene receta se rechaza (edítala desde su pantalla). Los productos se identifican mediante «SKU de una variante del producto», no mediante un código de producto. La receta y los ingredientes se comparten entre todas sus variantes; usar distintos SKUs del mismo producto no permite duplicar filas.",
-      "downloadTemplate": "Descargar plantilla",
-      "importButton": "Importar archivo",
-      "importing": "Importando...",
-      "rowErrorsTitle": "El archivo tiene {{count}} error(es). No se importó ninguna receta:",
-      "rowErrorItem": "Fila {{row}}: {{message}}"
     }
   },
   "productIngredient": {
@@ -2318,18 +2313,17 @@
     "hint": "Grupos para empaque individual. Desactivar impide nuevas asociaciones; las alternativas existentes siguen funcionando."
   },
   "initialProductImport": {
-    "description": "Un solo Excel: Productos y Variantes y la hoja opcional Materiales de Empaque. Valide ambas hojas, revise el preview y confirme todo junto. Las imágenes, recetas e ingredientes se configuran después. Para mantenimiento, busque el producto/SKU y edite la variante y sus materiales desde Productos → Editar.",
-    "products": "Productos y Variantes",
-    "materials": "Materiales de Empaque",
+    "description": "Un solo Excel: hoja Productos (una fila por producto con su único SKU) y hoja Fórmula (copie la fórmula de su sistema: materia prima en libras por caja, bolsa en unidades por caja, caja 1, etiqueta su cantidad por caja). Valide, revise la vista previa y confirme todo junto.",
+    "products": "Productos",
+    "materials": "Fórmula: empaques",
     "summary": "{{products}} productos · {{variants}} variantes · {{unit}} individuales · {{intermediate}} intermedios · {{pallet}} pallet · {{errors}} errores · {{warnings}} advertencias",
-    "confirmation": "La confirmación crea productos, variantes y todos los materiales en una sola transacción. Si cambia la configuración, valide de nuevo.",
+    "confirmation": "La confirmación crea productos, SKU, recetas y empaques en una sola transacción. Si cambia la configuración, valide de nuevo.",
     "confirm": "Confirmar carga inicial",
     "ready": "LISTO",
     "error": "ERROR",
     "columns": {
       "row": "Fila",
       "sku": "SKU",
-      "productGroup": "Grupo de producto",
       "name": "Producto",
       "boxes": "Cajas por pallet",
       "units": "Unidades por caja",
@@ -2341,7 +2335,10 @@
       "default": "Predeterminado",
       "rule": "Regla efectiva",
       "state": "Estado",
-      "presentation": "Presentación"
+      "presentation": "Presentación",
+      "rawMaterial": "Materia prima",
+      "poundsPerBox": "Libras por caja",
+      "percentage": "% de la caja"
     },
     "types": {
       "INDIVIDUAL": "Individual",
@@ -2376,8 +2373,10 @@
       "intermediate": "Mat. intermedios",
       "pallet": "Mat. de paletizado",
       "errors": "Errores",
-      "warnings": "Advertencias"
-    }
+      "warnings": "Advertencias",
+      "recipes": "Líneas de receta"
+    },
+    "recipes": "Fórmula: materias primas (lb por caja)"
   },
   "catalogQuote": {
     "ui": {
@@ -2956,16 +2955,15 @@
     "suffix": " (copia)",
     "copying": "Duplicando {{name}}",
     "productTitle": "Duplicar producto",
-    "variantTitle": "Duplicar SKU",
     "newName": "Nombre del producto nuevo",
     "newSku": "SKU nuevo",
-    "selectSkus": "Selecciona los SKU que deseas copiar. Escribe un código nuevo para cada uno.",
+    "selectSkus": "Elige el SKU que deseas copiar y escribe un código nuevo. Cada producto tiene un solo SKU.",
     "copySku": "Copiar {{sku}}",
     "imageHelp": "La copia empieza sin imagen. Los costos adicionales y el estado orgánico se conservan.",
-    "otherPresentation": "Elige otra presentación: cada producto admite un solo SKU por presentación.",
     "reviewMaterials": "Se copiarán los mismos materiales. Revisa sus cantidades y compatibilidad con la presentación nueva.",
     "repeatedSku": "Los SKU nuevos no pueden repetirse.",
-    "save": "Crear copia"
+    "save": "Crear copia",
+    "singleSku": "Elige un solo SKU: cada producto tiene un solo SKU con su propia fórmula."
   },
   "laborClipboard": {
     "lineTitle": "Pegar desde Excel (Código · Puesto)",
@@ -3018,9 +3016,9 @@
     },
     "descriptions": {
       "product": "Primero define cómo se obtiene el producto; eso decide qué pasos siguen. Luego su categoría, cliente y nombre.",
-      "rawMaterials": "Qué materia prima lleva y en qué porcentaje (debe sumar 100 %). El costo por libra viene de Transformación de MP o del costo de importación.",
+      "rawMaterials": "Qué materia prima lleva y cuántas libras de cada una van en una caja, como en la fórmula de su sistema (debe sumar el peso de la caja). El costo por libra viene de Transformación de MP o del costo de importación.",
       "ingredients": "Opcional. Ingredientes agregados (sal, azúcar...), fuera del 100 % de la receta. Muchos productos no llevan.",
-      "presentation": "La presentación y cómo se arma: unidades por caja, cajas por palet, forma de surtido y término de entrega. Cada presentación es un SKU.",
+      "presentation": "La presentación y cómo se arma: unidades por caja, cajas por palet, forma de surtido y término de entrega. Cada producto tiene un solo SKU.",
       "packaging": "El material de cada SKU: bolsa (unitario), empaque intermedio si lo lleva (opcional) y materiales de palet (caja master, tarima, esquinero, stretch) o el kit de palet.",
       "repacking": "El trabajo de sacar de bodega, embolsar, encajar y paletizar. Se cobra con la plantilla de reempaque y las lb/h de la presentación; solo lo llevan los SKU que salen desde bodega.",
       "summary": "Revisa todo. Al finalizar, el producto sale del borrador y ya aparece en los cotizadores."
@@ -3097,7 +3095,9 @@
       "repacking_capacity_missing": "su presentación no tiene rendimiento de reempaque (ni hay uno general).",
       "repacking_template_unavailable": "la plantilla de reempaque está inactiva o su línea no está disponible.",
       "repacking_rate_required": "falta el tipo de cambio GTQ/USD (en Rutas de producción).",
-      "presentation_missing_net_weight": "la presentación no tiene peso neto."
+      "presentation_missing_net_weight": "la presentación no tiene peso neto.",
+      "pounds_not_box_weight": "La receta suma {{totalPounds}} lb y la caja pesa {{boxPounds}} lb.",
+      "presentation_first": "Primero crea la presentación (SKU): la receta se escribe en libras por caja."
     },
     "progress": "Paso {{number}} de {{total}}",
     "productData": "Datos del producto",

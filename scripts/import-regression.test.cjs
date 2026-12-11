@@ -58,8 +58,8 @@ const productApi = "src/feature/product/api/initialProductImport.api.ts"
 const laborApi = "src/feature/rawMaterialTransformation/api/laborImport.api.ts"
 const file = () => new File(["xlsx"], "products.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
 const row = { row: 2, skuCode: "NEW", packagingCode: "MP", materialName: "Box", materialType: "CAJA", level: "pallet", group: null, isDefault: false, quantityBasis: "per_box", consumptionRule: "1 por caja", quantityPerPallet: 198, ruleSource: "legacy", quantity: 1, unitCost: 2, action: "new", previous: null, issues: [], warnings: [] }
-const summary = { products: 1, variants: 1, unit: 0, intermediate: 0, pallet: 1, errors: 0, warnings: 0 }
-const product = { row: 2, productGroup: "G", skuCode: "NEW", displayName: "Product", presentationId: 1, presentation: "Bag", boxesPerPallet: 198, bagsPerBox: 6, unitsPerIntermediatePackage: null }
+const summary = { products: 1, variants: 1, recipes: 1, unit: 0, intermediate: 0, pallet: 1, errors: 0, warnings: 0 }
+const product = { row: 2, skuCode: "NEW", displayName: "Product", presentationId: 1, presentation: "Bag", boxesPerPallet: 198, bagsPerBox: 6, unitsPerIntermediatePackage: null }
 
 const laborPreview = { previewHash: "a".repeat(64), summary: { selected: 1, templates: 1, positions: 2, includedPositions: 2, errors: 0 }, issues: [], templates: [{ code: "MOD-LINE", displayName: "Real line", lineCode: "LINE", positions: 2, includedPositions: 2, monthlyCostGtq: 2400, hourlyCostGtq: 13.808219178082 }] }
 
@@ -176,7 +176,7 @@ test("validación del archivo conserva extensión, tamaño y límite", () => {
 })
 for (const includeMaterials of [false, true]) test(`preview productos ${includeMaterials ? "con materiales" : "archivo antiguo sin materiales"}`, async () => {
     const { api, calls, load } = frontend()
-    api.response = { message: "Ready", data: { previewHash: "hash", summary, products: [product], materials: includeMaterials ? [row] : [], issues: [{ sheet: "Productos y Variantes", row: 3, field: "skuCode", message: "Duplicate SKU" }] } }
+    api.response = { message: "Ready", data: { previewHash: "hash", summary, products: [product], recipes: [], materials: includeMaterials ? [row] : [], warnings: [], issues: [{ sheet: "Productos y Variantes", row: 3, field: "skuCode", message: "Duplicate SKU" }] } }
     const result = await load(productApi).previewInitialProductImportAPI(file())
     assert.equal(result.materials.length, includeMaterials ? 1 : 0)
     assert.equal(result.issues[0].message, "Duplicate SKU")
@@ -225,14 +225,12 @@ test("la página conserva carga inicial y editor sin panel separado", () => {
         "@/feature/product/component/initialProductImportPanel.component": { InitialProductImportPanel: "initial-panel" },
     })
     let permissions = []
-    const rawMaterials = { bulkImportProductRawMaterialsAPI() {}, downloadProductRawMaterialImportTemplateAPI() {} }
     const ingredients = { bulkImportProductIngredientsAPI() {}, downloadProductIngredientImportTemplateAPI() {} }
     const { ProductListPage } = h.load("src/feature/product/page/product.page.tsx", {
         "react-router-dom": { Link: "a" }, "react-i18next": translation,
         "@/feature/product/component/productTable.component": { ProductTable: "product-table" },
         "@/feature/product/component/productExportButton.component": { ProductExportButton: "product-export" },
         "@/feature/product/component/productBulkImportSection.component": { ProductBulkImportSection },
-        "@/feature/product/api/productRawMaterial.api": rawMaterials,
         "@/feature/product/api/productIngredient.api": ingredients,
         "@/shared/auth/usePermission": { usePermission: () => ({ hasPermission: permission => permissions.includes(permission) }) },
         "@/shared/component/pageContainer.component": { PageContainer: ({ children }) => React.createElement("main", null, children) },
@@ -242,7 +240,7 @@ test("la página conserva carga inicial y editor sin panel separado", () => {
     try {
         globalThis.localStorage = { getItem: () => "1" }
         for (const [allowed, expectedSteps] of [
-            [[], []], [["products:create"], [1]], [["products:edit"], [2, 3]], [["products:create", "products:edit"], [1, 2, 3]],
+            [[], []], [["products:create"], [1]], [["products:edit"], [2]], [["products:create", "products:edit"], [1, 2]],
         ]) {
             permissions = allowed
             const { nodes } = h.render(ProductListPage)
@@ -253,10 +251,9 @@ test("la página conserva carga inicial y editor sin panel separado", () => {
             assert.equal(initial.length, expectedSteps.includes(1) ? 1 : 0)
             if (initial.length) assert.equal(initial[0].props.bare, true)
             const panels = nodes.filter(node => node.type === "bulk-panel")
-            assert.equal(panels.length, expectedSteps.includes(2) ? 2 : 0)
+            assert.equal(panels.length, expectedSteps.includes(2) ? 1 : 0)
             if (panels.length) {
-                assert.equal(panels[0].props.bulkImport, rawMaterials.bulkImportProductRawMaterialsAPI)
-                assert.equal(panels[1].props.bulkImport, ingredients.bulkImportProductIngredientsAPI)
+                assert.equal(panels[0].props.bulkImport, ingredients.bulkImportProductIngredientsAPI)
             }
             const tabs = nodes.filter(node => node.props.role === "tab")
             assert.equal(tabs.length, expectedSteps.length)

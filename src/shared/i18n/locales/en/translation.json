@@ -1397,16 +1397,14 @@
     },
     "bulkImportSteps": {
       "title": "Bulk upload from Excel",
-      "intro": "Import Products and Variants together with their packaging materials in one Excel file, then import Recipes and Ingredients (optional). Each file is fully validated and saved atomically. Configure images in the product editor. Complete recipes and packaging before quoting.",
-      "requires1": "Step 1 · Products, Variants and materials — requires active Categories, Subcategories, Clients and Presentations; existing packaging codes and groups when materials are included. Imported products are created as non-organic. The Organic column in older templates is ignored. Use individual creation or editing to register an organic product.",
-      "requires2": "Step 2 · Recipes — references each product through a variant SKU from step 1; requires Raw Materials in their catalog.",
-      "requires3": "Step 3 · Ingredients (optional) — references each product through a variant SKU from step 1; requires Ingredients in their catalog.",
-      "subtitle": "Products and variants, recipes and ingredients in 3 steps",
+      "intro": "Import products with their formula (recipe in pounds per box and packaging) in one Excel file, then Ingredients (optional). Each file is fully validated and saved atomically. Configure images in the product editor.",
+      "requires1": "Step 1 · Products and formula — requires active Categories, Subcategories, Clients and Presentations; formula codes must exist in Raw materials or Packaging. One product = one SKU. Imported products are created as non-organic.",
+      "requires2": "Step 2 · Ingredients (optional) — references each product through its SKU from step 1; requires Ingredients in their catalog.",
+      "subtitle": "Products with their formula and ingredients in 2 steps",
       "show": "Show",
       "hide": "Hide",
-      "tab1": "Products & variants",
-      "tab2": "Recipes",
-      "tab3": "Ingredients"
+      "tab1": "Products & formula",
+      "tab2": "Ingredients"
     },
     "prerequisites": {
       "title": "Before creating the product you still need to:",
@@ -1446,30 +1444,27 @@
     },
     "table": {
       "empty": "No variants registered"
-    }
+    },
+    "singleSku": "This product already has its SKU. Each product has a single SKU with its own formula: for another presentation, duplicate the product from the product list."
   },
   "productRawMaterial": {
     "form": {
       "rawMaterialId": "Raw Material",
-      "percentage": "Enter the raw material's percentage",
-      "percentageTotal": "Total: {{total}}%",
-      "percentageTotalIncomplete": "The percentages must total 100% before this product can be quoted.",
-      "addButton": "Add raw material"
+      "percentage": "% of the box",
+      "addButton": "Add raw material",
+      "poundsPerBox": "Pounds per box",
+      "poundsPerBoxInput": "Pounds of this raw material in one box",
+      "poundsTotal": "Total: {{total}} of {{box}} lb",
+      "poundsTotalIncomplete": "The recipe must add up to the box weight before this product can be quoted.",
+      "presentationFirst": "Create the presentation (SKU) in the previous step first: the recipe is written in pounds per box and needs the units per box and the presentation weight.",
+      "boxBasis": "Box of SKU {{sku}}: {{units}} × {{presentation}} = {{pounds}} lb. Enter the pounds of each raw material in one box, as in your system's formula; the % is calculated automatically.",
+      "legacyPercentage": "{{percentage}} % (legacy: edit it to switch to pounds)"
     },
     "list": {
       "title": "Raw Materials"
     },
     "table": {
       "empty": "No raw materials registered"
-    },
-    "bulkImport": {
-      "title": "Bulk upload Recipes from Excel",
-      "description": "Download the template, fill it in with each product's recipe (one row per raw material) and upload it. The products must already exist (step 1) and each raw material is looked up by its code. \"Porcentaje\" (percentage) is required on every row and the product's rows must total 100%. The whole file is validated first: if a single row has an error, no recipe is created. This importer only CREATES recipes: a product that already has one is rejected (edit it from its screen). Identify each product using \"SKU de una variante del producto\" (SKU of a product variant). Recipes and ingredients are shared by all its variants; using different SKUs of the same product does not allow duplicate rows.",
-      "downloadTemplate": "Download template",
-      "importButton": "Import file",
-      "importing": "Importing...",
-      "rowErrorsTitle": "The file has {{count}} error(s). No recipe was imported:",
-      "rowErrorItem": "Row {{row}}: {{message}}"
     }
   },
   "productIngredient": {
@@ -2318,18 +2313,17 @@
     "hint": "Groups for individual packaging. Deactivation prevents new assignments; existing alternatives keep working."
   },
   "initialProductImport": {
-    "description": "One Excel: Products and Variants plus optional Packaging Materials sheet. Validate both sheets, review preview and confirm together. Configure images, recipes and ingredients afterward. For maintenance, find the product/SKU and edit its variant and materials from Products → Edit.",
-    "products": "Products and Variants",
-    "materials": "Packaging Materials",
+    "description": "One Excel: Productos sheet (one row per product with its single SKU) and Fórmula sheet (copy your system's formula: raw material in pounds per box, bag in units per box, box 1, label its quantity per box). Validate, review the preview and confirm everything together.",
+    "products": "Products",
+    "materials": "Formula: packaging",
     "summary": "{{products}} products · {{variants}} variants · {{unit}} unit · {{intermediate}} intermediate · {{pallet}} pallet · {{errors}} errors · {{warnings}} warnings",
-    "confirmation": "Confirmation creates products, variants and all materials in one transaction. Revalidate if configuration changes.",
+    "confirmation": "Confirmation creates products, SKUs, recipes and packaging in one transaction. Revalidate if configuration changes.",
     "confirm": "Confirm initial import",
     "ready": "READY",
     "error": "ERROR",
     "columns": {
       "row": "Row",
       "sku": "SKU",
-      "productGroup": "Product group",
       "name": "Product",
       "boxes": "Boxes per pallet",
       "units": "Units per box",
@@ -2341,7 +2335,10 @@
       "default": "Default",
       "rule": "Effective rule",
       "state": "State",
-      "presentation": "Presentation"
+      "presentation": "Presentation",
+      "rawMaterial": "Raw material",
+      "poundsPerBox": "Pounds per box",
+      "percentage": "% of the box"
     },
     "types": {
       "INDIVIDUAL": "Unit",
@@ -2376,8 +2373,10 @@
       "intermediate": "Intermediate materials",
       "pallet": "Pallet materials",
       "errors": "Errors",
-      "warnings": "Warnings"
-    }
+      "warnings": "Warnings",
+      "recipes": "Recipe lines"
+    },
+    "recipes": "Formula: raw materials (lb per box)"
   },
   "catalogQuote": {
     "ui": {
@@ -2956,16 +2955,15 @@
     "suffix": " (copy)",
     "copying": "Duplicating {{name}}",
     "productTitle": "Duplicate product",
-    "variantTitle": "Duplicate SKU",
     "newName": "New product name",
     "newSku": "New SKU",
-    "selectSkus": "Select the SKUs to copy. Enter a new code for each selected SKU.",
+    "selectSkus": "Choose the SKU to copy and enter a new code. Each product has a single SKU.",
     "copySku": "Copy {{sku}}",
     "imageHelp": "The copy starts without an image. Additional costs and organic status are preserved.",
-    "otherPresentation": "Choose another presentation: each product allows one SKU per presentation.",
     "reviewMaterials": "The same materials will be copied. Review their quantities and compatibility with the new presentation.",
     "repeatedSku": "New SKUs must be unique.",
-    "save": "Create copy"
+    "save": "Create copy",
+    "singleSku": "Choose a single SKU: each product has a single SKU with its own formula."
   },
   "laborClipboard": {
     "lineTitle": "Paste from Excel (Code · Position)",
@@ -3018,9 +3016,9 @@
     },
     "descriptions": {
       "product": "First define how the product is obtained; that decides the next steps. Then its category, client and name.",
-      "rawMaterials": "Which raw materials it contains and in what percentage (must add up to 100%). The cost per pound comes from Raw material transformation or the import cost.",
+      "rawMaterials": "Which raw materials it has and how many pounds of each go in one box, as in your system's formula (it must add up to the box weight). Cost per pound comes from Raw material transformation or the import cost.",
       "ingredients": "Optional. Added ingredients (salt, sugar...), outside the 100% recipe. Many products have none.",
-      "presentation": "The presentation and how it is packed: units per box, boxes per pallet, fulfillment route and delivery term. Each presentation is a SKU.",
+      "presentation": "The presentation and how it is packed: units per box, boxes per pallet, fulfillment route and delivery term. Each product has a single SKU.",
       "packaging": "Each SKU's material: bag (unit), intermediate packaging if used (optional) and pallet materials (master case, pallet, corner board, stretch) or the pallet kit.",
       "repacking": "The work of taking it out of the warehouse, bagging, boxing and palletizing. Charged with the repacking template and the presentation's lb/h; only SKUs shipped from the warehouse carry it.",
       "summary": "Review everything. When finished, the product leaves draft and appears in the quoting tools."
@@ -3097,7 +3095,9 @@
       "repacking_capacity_missing": "its presentation has no repacking throughput (and there is no general one).",
       "repacking_template_unavailable": "the repacking template is inactive or its line is unavailable.",
       "repacking_rate_required": "the GTQ/USD exchange rate is missing (in Production routes).",
-      "presentation_missing_net_weight": "the presentation has no net weight."
+      "presentation_missing_net_weight": "the presentation has no net weight.",
+      "pounds_not_box_weight": "The recipe adds up to {{totalPounds}} lb and the box weighs {{boxPounds}} lb.",
+      "presentation_first": "Create the presentation (SKU) first: the recipe is written in pounds per box."
     },
     "progress": "Step {{number}} of {{total}}",
     "productData": "Product details",

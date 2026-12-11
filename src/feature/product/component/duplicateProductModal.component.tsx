@@ -60,6 +60,7 @@ function DuplicateProductForm({ product, variants, onClose }: Readonly<{ product
                         <Input id={`copy-sku-${variant.id}`} maxLength={60} disabled={!selected[index]?.selected} hasError={!!errors.variants?.[index]?.skuCode} {...form.register(`variants.${index}.skuCode`)} />
                     </FormField>
                 </li>)}</ul>
+                {errors.variants?.root?.message === "duplication.singleSku" || errors.variants?.message === "duplication.singleSku" ? <p role="alert" className="mt-2 text-sm text-danger">{t("duplication.singleSku")}</p> : null}
             </fieldset>
             {mutation.isError && <p role="alert" className="break-words text-sm text-danger">{mutation.error.message}</p>}
             <div className="flex flex-wrap justify-end gap-3"><Button variant="secondary" disabled={mutation.isPending} onClick={onClose}>{t("common.cancel")}</Button><Button type="submit" disabled={mutation.isPending}>{t(mutation.isPending ? "common.loading" : "duplication.save")}</Button></div>

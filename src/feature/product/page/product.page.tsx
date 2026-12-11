@@ -4,7 +4,6 @@ import { ProductTable } from "@/feature/product/component/productTable.component
 import { ProductExportButton } from "@/feature/product/component/productExportButton.component"
 import { ProductBulkImportSection } from "@/feature/product/component/productBulkImportSection.component"
 import type { ProductImportStep } from "@/feature/product/component/productBulkImportSection.component"
-import { bulkImportProductRawMaterialsAPI, downloadProductRawMaterialImportTemplateAPI } from "@/feature/product/api/productRawMaterial.api"
 import { bulkImportProductIngredientsAPI, downloadProductIngredientImportTemplateAPI } from "@/feature/product/api/productIngredient.api"
 import { usePermission } from "@/shared/auth/usePermission"
 import { PageContainer } from "@/shared/component/pageContainer.component"
@@ -14,7 +13,7 @@ export function ProductListPage() {
     const { t } = useTranslation()
     const { hasPermission } = usePermission()
 
-    // Tres pasos: Productos y Variantes -> Recetas -> Ingredientes (opcional).
+    // Dos pasos: Productos con su fórmula (receta en lb por caja y empaques) -> Ingredientes (opcional).
     // Los números mantienen el orden de dependencia aunque un permiso oculte un paso.
     const importSteps: (ProductImportStep & { permission: string })[] = [
         {
@@ -24,17 +23,6 @@ export function ProductListPage() {
         },
         {
             step: 2,
-            permission: "products:edit",
-            panel: {
-                translationNamespace: "productRawMaterial.bulkImport",
-                templateFilename: "plantilla-recetas.xlsx",
-                downloadTemplate: downloadProductRawMaterialImportTemplateAPI,
-                bulkImport: bulkImportProductRawMaterialsAPI,
-                invalidateQueryKey: ["productRawMaterials"],
-            },
-        },
-        {
-            step: 3,
             permission: "products:edit",
             panel: {
                 translationNamespace: "productIngredient.bulkImport",

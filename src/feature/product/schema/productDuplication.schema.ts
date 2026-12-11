@@ -7,12 +7,14 @@ export const duplicateProductSchema = z.object({
     displayName: createProductSchema.shape.displayName,
     clientId: createProductSchema.shape.clientId,
     subCategoryId: createProductSchema.shape.subCategoryId,
-    variants: z.array(z.object({ fromVariantId: z.number().int().positive(), skuCode }).strict()),
+    // Un producto = un SKU (2026-12-10): la copia lleva a lo sumo el SKU del original, con código nuevo.
+    variants: z.array(z.object({ fromVariantId: z.number().int().positive(), skuCode }).strict()).max(1),
 }).strict()
 export const duplicateProductFormSchema = duplicateProductSchema.omit({ variants: true }).extend({
     variants: z.array(z.object({ fromVariantId: z.number().int().positive(), selected: z.boolean(), skuCode: z.string() })),
 }).superRefine((value, ctx) => {
     const used = new Set<string>()
+    if (value.variants.filter(row => row.selected).length > 1) ctx.addIssue({ code: "custom", message: "duplication.singleSku", path: ["variants"] })
     value.variants.forEach((row, index) => {
         if (!row.selected) return
         const result = skuCode.safeParse(row.skuCode)
@@ -22,7 +24,5 @@ export const duplicateProductFormSchema = duplicateProductSchema.omit({ variants
         used.add(key)
     })
 })
-export const duplicateProductVariantSchema = z.object({ skuCode, presentationId: createProductVariantSchema.shape.presentationId }).strict()
 export type DuplicateProductInput = z.infer<typeof duplicateProductSchema>
 export type DuplicateProductFormValues = z.infer<typeof duplicateProductFormSchema>
-export type DuplicateProductVariantInput = z.infer<typeof duplicateProductVariantSchema>

@@ -101,13 +101,12 @@ test("product form only requires selected SKU codes and rejects repeated codes i
     values.variants.push({ fromVariantId: 5, selected: true, skuCode: " new " }); assert.equal(duplicateProductFormSchema.safeParse(values).success, false)
     assert.equal(duplicateProductFormSchema.safeParse({ ...values, displayName: "x".repeat(121) }).success, false)
 })
-test("duplication APIs use the two new endpoints and validate the normal mutation envelopes", async () => {
+test("product duplication API uses its endpoint and validate the normal mutation envelopes", async () => {
     const calls = [], stamp = { isActive: true, createdAt: "2026-11-29", updatedAt: "2026-11-29" }
     const product = { ...stamp, id: 10, subCategoryId: 2, clientId: 1, displayName: "Copy", urlSlug: "copy", isOrganic: true, additionalCostPerUnit: "0.1257", imageUrl: null, translations: [] }
     const variant = { ...stamp, id: 20, skuCode: "NEW", productId: 10, presentationId: 3, boxesPerPallet: 100, bagsPerBox: 6, unitsPerIntermediatePackage: 2, usesPalletKit: false, defaultFulfillmentRoute: "warehouse" }
     const loadApi = loader({ "@/shared/api/api": { __esModule: true, default: { post: async (url, body) => { calls.push([url, body]); return { data: { message: "Created", data: url.startsWith("/products/") ? product : variant } } } } }, "@/shared/api/handleApiError": { handleApiError: error => { throw error } }, "@/shared/api/bulkImport.api": {} })
     const input = { displayName: "Copy", clientId: 1, subCategoryId: 2, variants: [] }
     assert.equal((await loadApi("src/feature/product/api/product.api.ts").duplicateProductAPI(1, input)).data.imageUrl, null)
-    assert.equal((await loadApi("src/feature/product/api/productVariant.api.ts").duplicateProductVariantAPI(4, { skuCode: "NEW", presentationId: 3 })).data.id, 20)
-    assert.deepEqual(calls, [["/products/1/duplicate", input], ["/product-variants/4/duplicate", { skuCode: "NEW", presentationId: 3 }]])
+    assert.deepEqual(calls, [["/products/1/duplicate", input]])
 })

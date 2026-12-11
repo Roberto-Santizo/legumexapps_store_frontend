@@ -1,4 +1,5 @@
 import { packagingName } from "@/shared/i18n/packagingName"
+import { typePalletConsumption } from "@/feature/packaging/util/palletTypeConsumption"
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
 import { useState } from "react"
 import { useForm, Controller } from "react-hook-form"
@@ -121,8 +122,10 @@ export function ProductVariantPalletMaterialSection({ productId }: Readonly<{ pr
     const selectedPackagingId = watch("packagingId")
     const selectedPackaging = packagingsQuery.data?.data.find(item => item.id === selectedPackagingId)
     const existingMaterial = palletMaterials.find(item => item.id === editingId && item.packagingId === selectedPackagingId)
-    const effectiveBasis = existingMaterial?.quantityBasis ?? selectedPackaging?.defaultQuantityBasis
-    const effectiveQuantity = existingMaterial?.quantityValue ?? selectedPackaging?.defaultQuantityValue
+    // The catalog keeps no consumption: a new association starts from its type rule (labels and others have none).
+    const typeRule = typePalletConsumption(selectedPackaging?.materialType)
+    const effectiveBasis = existingMaterial?.quantityBasis ?? typeRule?.quantityBasis
+    const effectiveQuantity = existingMaterial?.quantityValue ?? typeRule?.quantityValue
     const hasRule = !!effectiveBasis && effectiveQuantity != null && Number(effectiveQuantity) > 0
     const existingGroupId = palletMaterials.find(item => item.id === editingId)?.optionGroupId
     const groupOptions = (groupsQuery.data?.data ?? [])

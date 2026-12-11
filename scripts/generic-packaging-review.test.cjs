@@ -71,31 +71,34 @@ test("editing keeps items deactivated in their catalog visible and explains them
  assert.match(card(value.groups[1]), /Bolsa vieja \(ya no disponible\)/)
 })
 
-test("new groups are always included and pallet materials take their catalog consumption", () => {
- const { newGenericGroup, newGenericOption, withCatalogConsumption, usesCatalogConsumption, groupUsage } = formUtil()
+test("new groups are always included and pallet materials take their type consumption", () => {
+ const { newGenericGroup, newGenericOption, withTypeConsumption, usesTypeConsumption, groupUsage } = formUtil()
  assert.equal(groupUsage(newGenericGroup("pallet")), "always")
- const stretch = { id: 7, defaultQuantityBasis: "per_pallet", defaultQuantityValue: "93.30" }
- const option = withCatalogConsumption(newGenericOption("pallet", 7), "pallet", stretch)
+ const stretch = { id: 7, materialType: "STRETCH" }, box = { id: 9, materialType: "CAJA" }
+ const option = withTypeConsumption(newGenericOption("pallet", 7), "pallet", stretch)
  assert.deepEqual(option, { packagingId: 7, quantityBasis: "per_pallet", quantityValue: 93.3 })
- assert.equal(usesCatalogConsumption(option, stretch), true)
- assert.equal(usesCatalogConsumption({ ...option, quantityValue: 90 }, stretch), false)
- assert.deepEqual(withCatalogConsumption(newGenericOption("pallet", 8), "pallet", { id: 8 }), { packagingId: 8, quantityBasis: "per_pallet", quantityValue: null })
- assert.deepEqual(withCatalogConsumption(newGenericOption("unit", 7), "unit", stretch), { packagingId: 7, quantityBasis: "per_unit", quantityValue: 1 })
+ assert.equal(usesTypeConsumption(option, stretch), true)
+ assert.equal(usesTypeConsumption({ ...option, quantityValue: 90 }, stretch), false)
+ assert.deepEqual(withTypeConsumption(newGenericOption("pallet", 9), "pallet", box), { packagingId: 9, quantityBasis: "per_box", quantityValue: 1 })
+ // Labels and other materials have no fixed consumption: the admin enters it.
+ assert.deepEqual(withTypeConsumption(newGenericOption("pallet", 8), "pallet", { id: 8, materialType: "OTRO" }), { packagingId: 8, quantityBasis: "per_pallet", quantityValue: null })
+ assert.equal(usesTypeConsumption({ packagingId: 8, quantityBasis: "per_box", quantityValue: 1 }, { id: 8, materialType: "OTRO" }), false)
+ assert.deepEqual(withTypeConsumption(newGenericOption("unit", 7), "unit", stretch), { packagingId: 7, quantityBasis: "per_unit", quantityValue: 1 })
 })
 
-for (const language of ["es", "en"]) test(`generic group card shows catalog consumption, usage and translated controls (${language})`, () => {
+for (const language of ["es", "en"]) test(`generic group card shows type consumption, usage and translated controls (${language})`, () => {
  const t = (key, params = {}) => { const value = key.split(".").reduce((item, part) => item?.[part], resources[language]); assert.equal(typeof value, "string", `Missing ${language} translation: ${key}`); return value.replace(/\{\{(\w+)\}\}/g, (_, name) => params[name] ?? "") }
  const { GenericGroupCard } = load("src/feature/genericPackaging/component/genericGroupCard.component.tsx", { "react-i18next": { useTranslation: () => ({ t, i18n: { language } }) } })
- const catalog = { categories: [], presentations: [], groups: [{ id: 3, displayName: "Cajas" }], materials: [{ id: 7, code: "G", displayName: "Caja genérica", displayNameEn: null, packagingRole: "pallet", unitCost: 1, defaultQuantityBasis: "per_box", defaultQuantityValue: "1.00", materialType: "CAJA" }] }
+ const catalog = { categories: [], presentations: [], groups: [{ id: 3, displayName: "Cajas" }], materials: [{ id: 7, code: "G", displayName: "Caja genérica", displayNameEn: null, packagingRole: "pallet", unitCost: 1, materialType: "CAJA" }] }
  const html = renderToStaticMarkup(React.createElement(GenericGroupCard, { group: { packagingGroupId: 3, level: "pallet", selectionMode: "all", isRequired: true, options: [{ packagingId: 7, quantityBasis: "per_box", quantityValue: 1 }] }, index: 0, catalog, onChange: () => {}, onRemove: () => {}, onCreateMaterial: () => {} }))
- for (const text of [resources[language].genericPackaging.form.catalogConsumption, resources[language].genericPackaging.usages.always, "Caja genérica", resources[language].genericPackaging.form.createMaterial]) assert.ok(html.includes(text), text)
+ for (const text of [resources[language].genericPackaging.form.typeConsumption, resources[language].genericPackaging.usages.always, "Caja genérica", resources[language].genericPackaging.form.createMaterial]) assert.ok(html.includes(text), text)
  assert.ok(!html.includes(resources[language].genericPackaging.usages.optionalAll))
 })
 
 test("tarima, esquinero and stretch (pallet kit types) are never offered inside a configuration", () => {
     const t = (key, params = {}) => { const value = key.split(".").reduce((item, part) => item?.[part], resources.es); return String(value ?? key).replace(/\{\{(\w+)\}\}/g, (_, name) => params[name] ?? "") }
     const { GenericGroupCard } = load("src/feature/genericPackaging/component/genericGroupCard.component.tsx", { "@/shared/component/searchableSelect.component": { SearchableSelect: "SearchableSelect" }, "react-i18next": { useTranslation: () => ({ t, i18n: { language: "es" } }) } })
-    const material = (id, displayName, materialType) => ({ id, code: `GEN-PAL-${id}`, displayName, displayNameEn: null, packagingRole: "pallet", unitCost: 1, defaultQuantityBasis: "per_box", defaultQuantityValue: "1.00", materialType })
+    const material = (id, displayName, materialType) => ({ id, code: `GEN-PAL-${id}`, displayName, displayNameEn: null, packagingRole: "pallet", unitCost: 1, materialType })
     const catalog = { categories: [], presentations: [], groups: [{ id: 3, displayName: "Caja" }], materials: [material(1, "Caja genérica", "CAJA"), material(2, "Tarima genérica", "TARIMA"), material(4, "Fleje genérico", "OTRO")] }
     const tree = GenericGroupCard({ group: { packagingGroupId: 3, level: "pallet", selectionMode: "one", isRequired: true, options: [{ packagingId: 0, quantityBasis: "per_pallet", quantityValue: null }] }, index: 0, catalog, onChange: () => {}, onRemove: () => {}, onCreateMaterial: () => {} })
     const nodes = node => !node || typeof node !== "object" ? [] : [node, ...[].concat(node.props?.children ?? []).flat(Infinity).flatMap(nodes)]
@@ -129,16 +132,16 @@ test("configuration details keeps category translations through the API schema a
 })
 
 
-for (const language of ["es", "en"]) test(`generic material combobox searches both names and code, preserves IDs and catalog consumption (${language})`, () => {
+for (const language of ["es", "en"]) test(`generic material combobox searches both names and code, preserves IDs and type consumption (${language})`, () => {
  const t = (key, params = {}) => String(key.split(".").reduce((item, part) => item?.[part], resources[language]) ?? key).replace(/\{\{(\w+)\}\}/g, (_, name) => params[name] ?? "")
  const { GenericGroupCard } = load("src/feature/genericPackaging/component/genericGroupCard.component.tsx", {
   "react-i18next": { useTranslation: () => ({ t, i18n: { resolvedLanguage: language, language } }) },
   "@/shared/component/searchableSelect.component": { SearchableSelect: "SearchableSelect" },
  })
  const catalog = { categories: [], presentations: [], groups: [{ id: 1, displayName: "Options" }], materials: [
-  { id: 11, code: "GEN-PAL-0011", displayName: "Caja térmica", displayNameEn: "Thermal box", packagingRole: "pallet", materialType: "CAJA", defaultQuantityBasis: "per_box", defaultQuantityValue: 1 },
-  { id: 12, code: "GEN-PAL-0012", displayName: "Otra caja", displayNameEn: "Other box", packagingRole: "pallet", materialType: "CAJA", defaultQuantityBasis: "per_box", defaultQuantityValue: 1 },
-  { id: 13, code: "GEN-PAL-0013", displayName: "Fleje", displayNameEn: "Strap", packagingRole: "pallet", materialType: "OTRO", defaultQuantityBasis: "per_pallet", defaultQuantityValue: 2.5 },
+  { id: 11, code: "GEN-PAL-0011", displayName: "Caja térmica", displayNameEn: "Thermal box", packagingRole: "pallet", materialType: "CAJA" },
+  { id: 12, code: "GEN-PAL-0012", displayName: "Otra caja", displayNameEn: "Other box", packagingRole: "pallet", materialType: "CAJA" },
+  { id: 13, code: "GEN-PAL-0013", displayName: "Fleje", displayNameEn: "Strap", packagingRole: "pallet", materialType: "OTRO" },
   { id: 14, code: "GEN-IND-0014", displayName: "Bolsa", packagingRole: "unit", materialType: "INDIVIDUAL" },
  ] }
  const group = { packagingGroupId: 1, level: "pallet", selectionMode: "one", isRequired: true, options: [
@@ -161,7 +164,7 @@ for (const language of ["es", "en"]) test(`generic material combobox searches bo
  assert.equal(select.props.filterOption(candidate, "nothing matches"), false)
  assert.equal(changes.length, 0)
  select.props.onChange(select.props.options.find(option => option.value === 13))
- assert.deepEqual(changes[0].options, [{ packagingId: 13, quantityBasis: "per_pallet", quantityValue: 2.5 }, group.options[1]])
+ assert.deepEqual(changes[0].options, [{ packagingId: 13, quantityBasis: "per_pallet", quantityValue: null }, group.options[1]])
  select.props.onChange(null)
  assert.deepEqual(changes[1].options, [{ packagingId: 0, quantityBasis: "per_pallet", quantityValue: null }, group.options[1]])
  assert.equal(render(true)[0].props.isDisabled, true)

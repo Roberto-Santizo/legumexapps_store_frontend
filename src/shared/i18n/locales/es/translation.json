@@ -452,9 +452,9 @@
       "removeMaterial": "Quitar material {{name}}",
       "perUnitQuantity": "Cantidad por unidad",
       "intermediateRule": "Se calcula con las unidades por empaque intermedio.",
-      "catalogConsumption": "Consumo del catálogo",
+      "typeConsumption": "Consumo fijo del tipo",
       "unavailable": "{{name}} (ya no disponible)",
-      "noCatalogConsumption": "Este material no tiene consumo en el catálogo: ingrésalo aquí.",
+      "noTypeConsumption": "Etiquetas y otros materiales no tienen consumo fijo: ingrésalo aquí.",
       "noMaterials": "Agrega al menos un material a este grupo.",
       "createMaterial": "Crear material genérico",
       "problemsTitle": "Antes de guardar, revisa:",
@@ -739,8 +739,7 @@
       "custom": "Valor inválido",
       "minimumCharacters": "mínimo {{minimum}} caracteres"
     },
-    "packaging_consumption_defaults": "Configure ambos campos de consumo o deje ambos vacíos; solamente aplican a paletización.",
-    "packaging_consumption_missing": "El material {{code}} no tiene configurada su regla de consumo en el catálogo de materiales de empaque.",
+    "packaging_consumption_missing": "El material {{code}} no tiene una regla de consumo: indique la cantidad y la forma de consumo.",
     "pallet_consumption_invalid": "Indique forma de consumo y cantidad positiva con máximo dos decimales.",
     "pallet_boxes_required": "La variante debe tener un número válido de cajas por pallet.",
     "network": "No se pudo conectar con el servidor. Revisá tu conexión e intentá de nuevo.",
@@ -1209,8 +1208,8 @@
     "consumption": {
       "materialType": "Tipo de material",
       "chooseType": "Selecciona el tipo de material",
-      "keepExisting": "Conservar consumo actual",
-      "fixedHelp": "Caja: 1 por caja; tarima: 1, esquineros: 4 y stretch: 93.3 metros por pallet. El costo del stretch debe ser por metro. Para una etiqueta de caja, elige Etiquetas y otros materiales y configura Por caja y su cantidad. Cada material conserva su propio costo; no cambia asociaciones existentes.",
+      "keepExisting": "Conservar tipo actual",
+      "fixedHelp": "Caja: 1 por caja. Tarima, esquineros y stretch toman su cantidad por pallet del Kit de paletizado (el stretch se costea por metro). Etiquetas y otros materiales llevan su cantidad en la fórmula del producto. Aquí solo se guardan los datos del material y su costo.",
       "types": {
         "CAJA": "Caja",
         "TARIMA": "Tarima",
@@ -1218,14 +1217,8 @@
         "STRETCH": "Stretch",
         "OTRO": "Etiquetas y otros materiales"
       },
-      "basis": "Forma de consumo",
-      "quantity": "Cantidad",
-      "per_box": "Por caja",
-      "per_pallet": "Por pallet",
-      "unconfigured": "Sin configurar",
-      "help": "Esta regla se copiará al crear nuevas asociaciones. No modifica asociaciones existentes. Complete ambos campos o deje ambos vacíos; configure el consumo antes de asociar el material.",
       "rule": "Regla de consumo",
-      "missing": "Configure el consumo de este material en el catálogo.",
+      "missing": "Etiquetas y otros materiales no tienen consumo fijo: personaliza la regla e indica su cantidad.",
       "existing": "Se conserva la regla efectiva de esta asociación.",
       "customize": "Personalizar regla para esta variante",
       "overrideWarning": "Esta excepción cambia únicamente esta asociación y sus costos futuros; no cambia el catálogo.",
@@ -1457,8 +1450,7 @@
       "poundsTotal": "Total: {{total}} de {{box}} lb",
       "poundsTotalIncomplete": "La receta debe sumar el peso de la caja para poder cotizar este producto.",
       "presentationFirst": "Primero crea la presentación (SKU) en el paso anterior: la receta se escribe en libras por caja y necesita las unidades por caja y el peso de la presentación.",
-      "boxBasis": "Caja del SKU {{sku}}: {{units}} × {{presentation}} = {{pounds}} lb. Escribe las libras de cada materia prima en una caja, como en la fórmula de su sistema; el % se calcula solo.",
-      "legacyPercentage": "{{percentage}} % (anterior: edítala para pasarla a libras)"
+      "boxBasis": "Caja del SKU {{sku}}: {{units}} × {{presentation}} = {{pounds}} lb. Escribe las libras de cada materia prima en una caja, como en la fórmula de su sistema; el % se calcula solo."
     },
     "list": {
       "title": "Materias Primas"
@@ -2690,7 +2682,7 @@
   },
   "palletKit": {
     "title": "Kit de paletizado",
-    "hint": "Tarima, esquineros y stretch que lleva cada pallet. Se suman solos a cada cotización con su cantidad fija; los materiales se crean en Empaques (genéricos de paletización) y aquí se eligen.",
+    "hint": "Tarima, esquineros y stretch que lleva cada pallet. La cantidad por pallet se define aquí y las cotizaciones la usan tal cual, sin poder cambiarla; los materiales se crean en Empaques (genéricos de paletización) y aquí se eligen.",
     "createMaterial": "Crear material en Empaques",
     "complete": "El kit está completo: se suma a cada cotización.",
     "incomplete": "Falta asignar algún tipo: mientras tanto no se puede cotizar.",
@@ -2701,9 +2693,9 @@
     "add": "Agregar",
     "remove": "Quitar {{name}} del kit",
     "quantity": {
-      "TARIMA": "1 por pallet",
-      "ESQUINERO": "4 por pallet",
-      "STRETCH": "93.3 m por pallet. El costo se captura por metro: si lo compras por rollo, divide el costo del rollo entre sus metros (p. ej. un Excel con 0.1 rollo por pallet = costo del rollo × 0.1 ÷ 93.3 por metro)."
+      "TARIMA": "Cantidad sugerida al agregar: 1 por pallet.",
+      "ESQUINERO": "Cantidad sugerida al agregar: 4 por pallet.",
+      "STRETCH": "Cantidad sugerida al agregar: 93.3 m por pallet. El costo se captura por metro: si lo compras por rollo, divide el costo del rollo entre sus metros (p. ej. un Excel con 0.1 rollo por pallet = costo del rollo × 0.1 ÷ 93.3 por metro)."
     },
     "rules": {
       "title": "Tarima por cliente",
@@ -2735,7 +2727,12 @@
       "chooseClient": "Elige un cliente"
     },
     "perMeter": "por metro",
-    "perPallet": "≈ {{value}} por pallet"
+    "perPallet": "≈ {{value}} por pallet",
+    "quantityLabel": "Cantidad por pallet",
+    "unitsPerPallet": "unidades",
+    "metersPerPallet": "metros",
+    "saveQuantity": "Guardar cantidad",
+    "invalidQuantity": "Ingresa una cantidad mayor que 0 con máximo 2 decimales."
   },
   "quoteReview": {
     "status": {

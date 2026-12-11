@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import type { GenericAdminOptions, GenericLevel, GenericProfileInput } from "../schema/genericPackaging.schema";
-import { GENERIC_LEVELS, catalogAvailability, genericFormProblems, newGenericGroup, newGenericOption, withCatalogConsumption, type SavedNames } from "../util/genericPackagingForm";
+import { GENERIC_LEVELS, catalogAvailability, genericFormProblems, newGenericGroup, newGenericOption, withTypeConsumption, type SavedNames } from "../util/genericPackagingForm";
 import { GenericGroupCard } from "./genericGroupCard.component";
 import { GenericMaterialModal } from "./genericMaterialModal.component";
 import { Card } from "@/shared/component/card.component";
@@ -65,7 +65,7 @@ export function GenericProfileForm({ value, onChange, catalog, savedNames, editi
         // Add the new material to the group that asked for it, with its catalog consumption, on the current
         // value: anything edited while the catalog reloaded is kept.
         onChange(current => ({ ...current, groups: current.groups.map((group, i) => i !== target.groupIndex ? group
-            : { ...group, options: [...group.options.filter(option => option.packagingId), withCatalogConsumption(newGenericOption(group.level, packagingId), group.level, material)] }) }));
+            : { ...group, options: [...group.options.filter(option => option.packagingId), withTypeConsumption(newGenericOption(group.level, packagingId), group.level, material)] }) }));
     }
     const unavailable = (name: string | undefined) => t("genericPackaging.form.unavailable", { name: name ?? "" });
     const categoryUnavailable = !!value.categoryId && !catalog.categories.some(row => row.id === value.categoryId);

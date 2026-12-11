@@ -1,4 +1,5 @@
 import type { GenericAdminMaterial, GenericAdminOptions, GenericProfileInput, GenericSavedProfile } from "../schema/genericPackaging.schema";
+import { typePalletConsumption } from "@/feature/packaging/util/palletTypeConsumption";
 type Group = GenericProfileInput["groups"][number];
 type Option = Group["options"][number];
 // Tarima, esquinero and stretch come from the pallet kit on every quote, never inside a configuration.
@@ -35,11 +36,11 @@ export function groupUsage(group: Pick<Group, "selectionMode" | "isRequired">): 
     if (group.selectionMode === "all") return group.isRequired ? "always" : "optionalAll";
     return group.isRequired ? "choose" : "optional";
 }
-// Pallet materials take the catalog consumption (e.g. corner boards 4, pallet 1, stretch 93.3 per pallet),
-// like fixed SKUs; without a catalog rule the current values stay for the admin to complete.
-export function withCatalogConsumption(option: Option, level: Group["level"], material: GenericAdminMaterial | undefined): Option {
-    if (level !== "pallet" || !material?.defaultQuantityBasis || material.defaultQuantityValue == null) return option;
-    return { ...option, quantityBasis: material.defaultQuantityBasis, quantityValue: Number(material.defaultQuantityValue) };
+// Pallet materials take their type rule (box 1 per box; pallet 1, corner boards 4, stretch 93.3 per pallet),
+// like fixed SKUs; labels and other materials have none, so the admin enters it.
+export function withTypeConsumption(option: Option, level: Group["level"], material: GenericAdminMaterial | undefined): Option {
+    const rule = level === "pallet" ? typePalletConsumption(material?.materialType) : null;
+    return rule ? { ...option, ...rule } : option;
 }
 export const GENERIC_LEVELS = ["unit", "intermediate", "pallet"] as const;
 export const emptyGenericProfile = (): GenericProfileInput => ({ reference: "", displayName: "", categoryId: 0, presentationId: 0, bagsPerBox: 1, boxesPerPallet: 1, unitsPerIntermediatePackage: null, isActive: true, groups: [] });
@@ -51,9 +52,9 @@ export function newGenericOption(level: Group["level"], packagingId = 0): Option
     if (level === "intermediate") return { packagingId, quantityBasis: "per_intermediate", quantityValue: null };
     return { packagingId, quantityBasis: "per_pallet", quantityValue: null };
 }
-export function usesCatalogConsumption(option: Option, material: GenericAdminMaterial | undefined) {
-    return !!material?.defaultQuantityBasis && material.defaultQuantityValue != null
-        && option.quantityBasis === material.defaultQuantityBasis && option.quantityValue === Number(material.defaultQuantityValue);
+export function usesTypeConsumption(option: Option, material: GenericAdminMaterial | undefined) {
+    const rule = typePalletConsumption(material?.materialType);
+    return !!rule && option.quantityBasis === rule.quantityBasis && option.quantityValue === rule.quantityValue;
 }
 export type FormProblem = { key: string; params?: Record<string, string> };
 // Plain-language list of what is still missing, shown before sending; the server validates again.

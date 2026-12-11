@@ -97,9 +97,10 @@ test("single presentation and absent optional data have explicit empty states wi
     assert.ok(!single.includes("<select"))
     assert.ok(single.includes("No hay materiales de empaque"))
 })
-test("orphaned materials and null percentages remain unknown, not zero or generated codes", () => {
+test("orphaned materials and a SKU without box weight leave the percentage unknown, not zero or generated codes", () => {
     const product = structuredClone(fixedProduct)
-    product.productRawMaterials = [{ id: 2, isActive: false, percentage: null, usedRawMaterial: null }]
+    product.productRawMaterials = [{ id: 2, isActive: false, poundsPerBox: 2, usedRawMaterial: null }]
+    product.productVariants = []
     const html = renderToStaticMarkup(harness().render(product))
     assert.ok(html.includes("Material no disponible"))
     assert.ok(html.includes("No registrado"))
@@ -145,10 +146,10 @@ test("details schema preserves null quantities and accepts PostgreSQL decimal st
     const h = harness()
     const { productDetailsSchema } = h.load("src/feature/product/schema/productDetails.schema.ts")
     const input = structuredClone(fixedProduct)
-    input.productRawMaterials[0].percentage = "60.00"
+    input.productRawMaterials[0].poundsPerBox = "7.936641"
     input.productVariants[0].boxesPerPallet = null
     const parsed = productDetailsSchema.parse(input)
-    assert.equal(parsed.productRawMaterials[0].percentage, 60)
+    assert.equal(parsed.productRawMaterials[0].poundsPerBox, 7.936641)
     assert.equal(parsed.productVariants[0].boxesPerPallet, null)
 })
 test("new translations have matching interpolation and keys", () => {

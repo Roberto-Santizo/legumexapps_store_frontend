@@ -29,7 +29,7 @@ export const productSetupSchema = z.object({
     steps: z.array(z.object({ key: z.enum(PRODUCT_SETUP_STEPS), status: z.enum(["done", "pending", "optional", "not_applicable"]), issues: z.array(issueSchema) })),
     rawMaterials: z.array(z.object({
         id: z.number().int(), rawMaterialId: z.number().int(), code: z.string(), displayName: z.string(),
-        poundsPerBox: z.number().nullable().optional(), percentage: z.number(),
+        poundsPerBox: z.number(), percentage: z.number(),
         origin: z.enum(["plant", "imported"]), isActive: z.boolean(),
         transformation: z.object({ id: z.number().int(), revision: z.number().int(), sourceCode: z.string(), sourceName: z.string() }).nullable(),
     })),

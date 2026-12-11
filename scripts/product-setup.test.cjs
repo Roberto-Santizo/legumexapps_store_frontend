@@ -26,8 +26,8 @@ const SAMPLE = {
     complete: false, currentStep: "repacking",
     steps: ["product", "presentation", "rawMaterials", "ingredients", "packaging", "repacking", "summary"].map(key => ({ key, status: key === "repacking" ? "pending" : "done", issues: [] })),
     rawMaterials: [
-        { id: 1, rawMaterialId: 10, code: "PCS-PIN", displayName: "Piña", percentage: 60, origin: "plant", isActive: true, transformation: { id: 5, revision: 3, sourceCode: "PIN-F", sourceName: "Piña fresca" } },
-        { id: 2, rawMaterialId: 11, code: "PCI-PIN", displayName: "Piña importada", percentage: 40, origin: "imported", isActive: true, transformation: null },
+        { id: 1, rawMaterialId: 10, code: "PCS-PIN", displayName: "Piña", poundsPerBox: 6, percentage: 60, origin: "plant", isActive: true, transformation: { id: 5, revision: 3, sourceCode: "PIN-F", sourceName: "Piña fresca" } },
+        { id: 2, rawMaterialId: 11, code: "PCI-PIN", displayName: "Piña importada", poundsPerBox: 4, percentage: 40, origin: "imported", isActive: true, transformation: null },
     ],
     ingredientCount: 0,
     variants: [{ id: 1, skuCode: "SKU-1", presentation: { id: 3, displayLabel: "Bolsa 1 lb", netWeightGrams: 453.59 }, defaultFulfillmentRoute: "warehouse",

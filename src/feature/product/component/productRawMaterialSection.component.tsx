@@ -36,7 +36,7 @@ type RawMaterialFormInput = z.infer<typeof rawMaterialFormSchema>
 function toFormValues(productRawMaterial: ProductRawMaterialResponse): Partial<RawMaterialFormInput> {
     return {
         rawMaterialId: productRawMaterial.rawMaterialId,
-        poundsPerBox: productRawMaterial.poundsPerBox ?? undefined,
+        poundsPerBox: productRawMaterial.poundsPerBox,
     }
 }
 
@@ -75,7 +75,7 @@ export function ProductRawMaterialSection({ productId, origin }: Readonly<Produc
     const presentation = (presentationsQuery.data?.data ?? []).find(row => row.id === sku?.presentationId)
     const boxPounds = sku && presentation ? boxWeightPounds(sku.bagsPerBox, presentation.netWeightGrams) : null
     // Total en vivo: el aviso no bloquea guardar una fila (la receta se arma fila por fila); cotizar sí exige que cuadre.
-    const poundsTotal = productRawMaterials.reduce((sum, row) => sum + (row.poundsPerBox ?? 0), 0)
+    const poundsTotal = productRawMaterials.reduce((sum, row) => sum + row.poundsPerBox, 0)
     const isComplete = boxPounds !== null && Math.abs(poundsTotal / boxPounds * 100 - 100) <= RECIPE_TOLERANCE_PERCENT
     // La primera materia prima propone el peso completo de la caja (conveniencia; se puede cambiar antes de guardar).
     const isFirstRawMaterial = !editingId && productRawMaterials.length === 0
@@ -164,8 +164,8 @@ export function ProductRawMaterialSection({ productId, origin }: Readonly<Produc
                         {productRawMaterials.map((productRawMaterial) => (
                             <TableRow key={productRawMaterial.id}>
                                 <Td>{rawMaterialNameById.get(productRawMaterial.rawMaterialId) ?? "-"}</Td>
-                                <Td className="tabular-nums">{productRawMaterial.poundsPerBox != null ? `${formatPounds(productRawMaterial.poundsPerBox)} lb` : t("productRawMaterial.form.legacyPercentage", { percentage: productRawMaterial.percentage ?? 0 })}</Td>
-                                <Td className="tabular-nums">{productRawMaterial.poundsPerBox != null && boxPounds ? `${poundsShare(productRawMaterial.poundsPerBox, boxPounds)} %` : "-"}</Td>
+                                <Td className="tabular-nums">{`${formatPounds(productRawMaterial.poundsPerBox)} lb`}</Td>
+                                <Td className="tabular-nums">{boxPounds ? `${poundsShare(productRawMaterial.poundsPerBox, boxPounds)} %` : "-"}</Td>
                                 <Td className="space-x-3">
                                     <button
                                         type="button"

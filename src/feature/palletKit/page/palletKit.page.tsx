@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
-import { addPalletKitMaterialAPI, getPalletKitAPI, getPalletKitCandidatesAPI, removePalletKitMaterialAPI, getPalletRuleClientsAPI, savePalletRulesAPI } from "../api/palletKit.api"
+import { addPalletKitMaterialAPI, getPalletKitAPI, getPalletKitCandidatesAPI, removePalletKitMaterialAPI, setPalletKitQuantityAPI, getPalletRuleClientsAPI, savePalletRulesAPI } from "../api/palletKit.api"
 import { PalletKitRules } from "../component/palletKitRules.component"
 import { PalletKitTypeCard } from "../component/palletKitTypeCard.component"
 import { PageContainer } from "@/shared/component/pageContainer.component"
@@ -44,7 +44,8 @@ export function PalletKitPage() {
             {kit.data.types.map(({ type, materials }) => <PalletKitTypeCard key={type} type={type} materials={materials} automaticPallet={type === "TARIMA" && kit.data.palletRules?.defaultPackagingId != null} palletRules={type === "TARIMA" ? kit.data.palletRules : undefined} canEdit={canEdit} busy={busy}
                 candidates={(candidates.data ?? []).filter(material => material.materialType === type)}
                 onAdd={packagingId => void run(() => addPalletKitMaterialAPI(packagingId))}
-                onRemove={material => void run(() => removePalletKitMaterialAPI(material.id))} />)}
+                onRemove={material => void run(() => removePalletKitMaterialAPI(material.id))}
+                onQuantity={(material, quantity) => void run(() => setPalletKitQuantityAPI(material.id, quantity))} />)}
         </div>
         {/* Reglas vigentes visibles para todos; solo quien edita ve los controles. */}
         {canEdit && ruleClients.isError ? <p role="alert">{t("common.loadError")}</p>

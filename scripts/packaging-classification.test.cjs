@@ -24,7 +24,7 @@ function harness(lang = "es", extra = {}) {
         "@/shared/component/editLink.component": { EditLink: "EditLink" },
         "@/shared/i18n/getFieldErrorMessage": { getFieldErrorMessage: () => undefined },
         "./packagingBaseFields.component": { PackagingBaseFields: "BaseFields" },
-        "./packagingConsumptionFields.component": { PackagingConsumptionFields: "ConsumptionFields" },
+        "./packagingMaterialTypeField.component": { PackagingMaterialTypeField: "MaterialTypeField" },
         "@/shared/component/registeredField.component": { RegisteredField: "RegisteredField" },
         "@/shared/component/input.component": { Input: "Input" },
         "@/shared/component/button.component": { Button: "Button" },
@@ -84,7 +84,7 @@ for (const language of ["es", "en"]) {
         const classification = nodes(base.props.leadingField).find(node => node.type === "select" && node.props.id === "classification")
         assert.deepEqual(nodes(classification).filter(node => node.type === "option").map(node => node.props.value), ["specific", "generic"])
         assert.ok(nodes(tree).some(node => node.type === "input" && node.props.name === "isActive"))
-        assert.ok(nodes(tree).some(node => node.type === "ConsumptionFields"))
+        assert.ok(nodes(tree).some(node => node.type === "MaterialTypeField"))
         assert.equal(base.props.systemCode, undefined, "specific materials ask for their code")
     })
     test(`generic materials show the system code instead of a code input (${language})`, () => {
@@ -168,7 +168,7 @@ for (const language of ["es", "en"]) {
         const { PackagingTable } = h.load("src/feature/packaging/component/packagingTable.component.tsx")
         const table = nodes(h.render(PackagingTable)).find(node => node.type === "Table")
         const column = table.props.columns.find(column => column.key === "unitCost")
-        const material = { classification: "specific", unitCost: 3, lowVolumeMaximumQuantity: 6000, mediumVolumeMaximumQuantity: 30000, mediumVolumeMinimumQuantity: 25000, mediumVolumeUnitCost: 0, highVolumeUnitCost: 0.123456789012 }
+        const material = { classification: "specific", unitCost: 3, lowVolumeMaximumQuantity: 6000, mediumVolumeMaximumQuantity: 30000, mediumVolumeUnitCost: 0, highVolumeUnitCost: 0.123456789012 }
         const text = JSON.stringify(column.render(material))
         assert.ok(text.includes((6000).toLocaleString(language === "en" || String(language).startsWith("en") ? "en-US" : "es-GT")))
         assert.ok(text.includes((30000).toLocaleString(language === "en" || String(language).startsWith("en") ? "en-US" : "es-GT")))
@@ -205,7 +205,7 @@ test("volume pricing translations preserve Spanish accents and readable separato
 
 test("editing loads existing tiers, preserves zero and explicitly clears tiers when becoming generic", async () => {
     const material = { id: 1, code: "BAG-1", classification: "specific", packagingRole: "unit", materialType: "INDIVIDUAL", displayName: "Bolsa", displayNameEn: "Bag", unitCost: 0.12, isActive: true,
-        lowVolumeMaximumQuantity: 6000, mediumVolumeMinimumQuantity: 25000, mediumVolumeUnitCost: 0, highVolumeMinimumQuantity: 50000, highVolumeUnitCost: 0.08 }
+        lowVolumeMaximumQuantity: 6000, mediumVolumeUnitCost: 0, highVolumeUnitCost: 0.08 }
     let resetValues, sent
     const values = { classification: "generic", packagingRole: "unit", unitCost: 0.12 }
     const h = harness("es", {
@@ -226,7 +226,7 @@ test("editing loads existing tiers, preserves zero and explicitly clears tiers w
     assert.equal(resetValues.mediumVolumeUnitCost,0)
     assert.equal(resetValues.highVolumeUnitCost,0.08)
     await nodes(tree).find(node => node.type === "form").props.onSubmit()
-    assert.deepEqual(JSON.parse(JSON.stringify(sent)),{id:1,value:{...values,lowVolumeMaximumQuantity:null,mediumVolumeMaximumQuantity:null,mediumVolumeMinimumQuantity:null,mediumVolumeUnitCost:null,highVolumeMinimumQuantity:null,highVolumeUnitCost:null,highVolumeMaximumQuantity:null,fourthVolumeMaximumQuantity:null,fourthVolumeUnitCost:null}})
+    assert.deepEqual(JSON.parse(JSON.stringify(sent)),{id:1,value:{...values,lowVolumeMaximumQuantity:null,mediumVolumeMaximumQuantity:null,mediumVolumeUnitCost:null,highVolumeUnitCost:null,highVolumeMaximumQuantity:null,fourthVolumeMaximumQuantity:null,fourthVolumeUnitCost:null}})
 })
 
 test("administrative snapshots retain volume pricing while representative schemas and historical lines remain compatible", () => {
@@ -276,10 +276,10 @@ for (const language of ["es", "en"]) for (const [tier, priceTier] of [["high", "
     assert.ok(!historical.includes(resources[language].packaging.volumePricing[tier]))
 })
 
-test("effective catalog limits prefer current values over legacy references and ignore the old high minimum", () => {
+test("effective catalog limits use stored values and fall back to the approved defaults", () => {
     const { getPackagingVolumeLimits } = harness().load("src/feature/packaging/schema/packagingVolumePricing.schema.ts")
-    for (const [input, low, medium] of [[{}, 5000, 25000], [{ mediumVolumeMinimumQuantity: 30000, highVolumeMinimumQuantity: 80000 }, 5000, 30000],
-        [{ lowVolumeMaximumQuantity: 6000, mediumVolumeMaximumQuantity: 35000, mediumVolumeMinimumQuantity: 30000 }, 6000, 35000]]) {
+    for (const [input, low, medium] of [[{}, 5000, 25000], [{ mediumVolumeMaximumQuantity: 30000 }, 5000, 30000],
+        [{ lowVolumeMaximumQuantity: 6000, mediumVolumeMaximumQuantity: 35000 }, 6000, 35000]]) {
         const limits = getPackagingVolumeLimits(input)
         assert.equal(limits.low, low)
         assert.equal(limits.medium, medium)
@@ -346,16 +346,18 @@ test("packaging PDFs and draft summaries use the selected stored language withou
 })
 
 for (const language of ["es", "en"]) {
-    test(`individual material type selector replaces editable consumption (${language})`, () => {
+    test(`the packaging catalog asks only for the material type, never its consumption (${language})`, () => {
         const h = harness(language)
-        const { PackagingConsumptionFields } = h.load("src/feature/packaging/component/packagingConsumptionFields.component.tsx")
+        const { PackagingMaterialTypeField } = h.load("src/feature/packaging/component/packagingMaterialTypeField.component.tsx")
+        for (const materialType of [undefined, "OTRO"]) {
         const registered = []
-        const tree = PackagingConsumptionFields({ register: (name, options) => { registered.push(name); return { name, ...options } }, errors: {} })
+        const tree = PackagingMaterialTypeField({ materialType, register: (name, options) => { registered.push(name); return { name, ...options } }, errors: {} })
         assert.deepEqual(registered, ["materialType"])
         const select = nodes(tree).find(node => node.type === "select")
         assert.equal(select.props.required, true)
         assert.deepEqual(nodes(tree).filter(node => node.type === "option").map(node => node.props.value), ["", "CAJA", "TARIMA", "ESQUINERO", "STRETCH", "OTRO"])
         assert.equal(nodes(tree).some(node => node.type === "input"), false)
+        }
     })
 }
 
@@ -364,17 +366,7 @@ test("the packaging form no longer marks the pallet kit: it is managed in its ow
     const { PackagingForm } = h.load("src/feature/packaging/component/packagingForm.component.tsx")
     const tree = nodes(PackagingForm({ register: name => ({ name }), errors: {}, packagingRole: "pallet", classification: "generic" }))
     assert.equal(tree.some(node => node.props?.id === "palletKitType"), false)
-    assert.ok(tree.some(node => node.type === "ConsumptionFields"))
-})
-
-for (const language of ["es", "en"]) test(`OTHER materials expose existing catalog consumption fields (${language})`, () => {
-    const h = harness(language)
-    const { PackagingConsumptionFields } = h.load("src/feature/packaging/component/packagingConsumptionFields.component.tsx")
-    const registered = []
-    const tree = PackagingConsumptionFields({ materialType: "OTRO", register: (name, options) => { registered.push(name); return { name, ...options } }, errors: {} })
-    assert.deepEqual(registered, ["materialType", "defaultQuantityBasis", "defaultQuantityValue"])
-    const basis = nodes(tree).find(node => node.props?.id === "defaultQuantityBasis")
-    assert.deepEqual(nodes(basis).filter(node => node.type === "option").map(node => node.props.value), ["", "per_box", "per_pallet"])
+    assert.ok(tree.some(node => node.type === "MaterialTypeField"))
 })
 
 test("effective label quantities match production and PDF snapshots without changing material costs", () => {

@@ -56,12 +56,12 @@ function Recipe({ product }: Readonly<{ product: ProductDetails }>) {
             {!product.productRawMaterials.length && <p className="text-sm text-ink-600">{t("productDetails.noRecipe")}</p>}
             <ul className="space-y-4">{product.productRawMaterials.map(row => {
                 const material = row.usedRawMaterial
-                const pounds = row.poundsPerBox ?? null
-                const percentage = pounds != null ? (boxPounds ? poundsShare(pounds, boxPounds) : null) : row.percentage
+                const pounds = row.poundsPerBox
+                const percentage = boxPounds ? poundsShare(pounds, boxPounds) : null
                 const progress = Math.max(0, Math.min(100, percentage ?? 0))
                 return <li key={row.id} className="min-w-0 rounded-xl border border-line p-3">
                     <div className="flex items-start justify-between gap-3"><MaterialIdentity name={material?.displayName} code={material?.code} />
-                        <span className="shrink-0 rounded-lg bg-customize-mint px-2 py-1 text-sm font-semibold text-brand-700">{pounds != null && `${format(pounds)} lb · `}{percentage == null ? t("productDetails.unavailable") : `${format(percentage)} %`}</span></div>
+                        <span className="shrink-0 rounded-lg bg-customize-mint px-2 py-1 text-sm font-semibold text-brand-700">{`${format(pounds)} lb · `}{percentage == null ? t("productDetails.unavailable") : `${format(percentage)} %`}</span></div>
                     {percentage != null && <div className="mt-3 h-2 overflow-hidden rounded-full bg-canvas" role="progressbar" aria-label={material?.displayName ?? t("productDetails.rawMaterials")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={`${format(percentage)} %`}>
                         <div className="h-full rounded-full bg-brand-500" style={{ width: `${progress}%` }} />
                     </div>}

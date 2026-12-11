@@ -11,35 +11,21 @@ const packagingFields = z.object({
     displayNameEn: z.string().trim().max(80).nullable().optional(),
     packagingRole: packagingRoleEnum,
     classification: z.enum(["specific", "generic"]),
-    // Chosen for pallet materials (OTRO = consumption set per SKU); unit and intermediate ones get theirs from the level.
+    // Chosen for pallet materials; unit and intermediate ones get theirs from the level. The catalog keeps no
+    // consumption: the formula sets per-box quantities and the Kit de paletizado its per-pallet ones.
     materialType: z.enum(["CAJA", "TARIMA", "ESQUINERO", "STRETCH", "OTRO"]).optional(),
 
     unitCost: packagingUnitCostSchema,
     ...packagingVolumePricingFields,
-    defaultQuantityBasis: z.enum(["per_box", "per_pallet"]).nullable().optional(),
-    defaultQuantityValue: z.number().positive().max(99999999.99).refine(value => Math.abs(value * 100 - Math.round(value * 100)) < 0.000001).nullable().optional(),
 })
 
-function validateDefaults(value: { packagingRole: string; defaultQuantityBasis?: string | null; defaultQuantityValue?: number | null }, ctx: z.RefinementCtx) {
-    const hasBasis = value.defaultQuantityBasis != null
-    const hasValue = value.defaultQuantityValue != null
-    if (hasBasis !== hasValue || (value.packagingRole !== "pallet" && (hasBasis || hasValue))) {
-        ctx.addIssue({ code: "custom", path: [hasBasis ? "defaultQuantityValue" : "defaultQuantityBasis"], message: "errors.packaging_consumption_defaults" })
-    }
-}
-
-const validatePackaging = (value: Parameters<typeof validateDefaults>[0] & Parameters<typeof validatePackagingVolumePricing>[0], ctx: z.RefinementCtx) => {
-    validateDefaults(value, ctx)
-    validatePackagingVolumePricing(value, ctx)
-}
-
-export const createPackagingSchema = packagingFields.extend({ displayNameEn: z.string().trim().min(1).max(80) }).superRefine(validatePackaging)
+export const createPackagingSchema = packagingFields.extend({ displayNameEn: z.string().trim().min(1).max(80) }).superRefine(validatePackagingVolumePricing)
 export const updatePackagingSchema = packagingFields.partial().extend({
     classification: packagingFields.shape.classification.optional(),
     isActive: z.boolean().optional(),
     packagingRole: packagingFields.shape.packagingRole,
     unitCost: packagingFields.shape.unitCost,
-}).superRefine(validatePackaging)
+}).superRefine(validatePackagingVolumePricing)
 
 export const responsePackagingSchema = baseCatalogSchema.extend({
     code: z.string(),
@@ -49,8 +35,6 @@ export const responsePackagingSchema = baseCatalogSchema.extend({
     classification: z.enum(["specific", "generic"]),
     unitCost: z.coerce.number().nullable(),
     ...packagingVolumePricingFields,
-    defaultQuantityBasis: z.enum(["per_box", "per_pallet"]).nullable().optional(),
-    defaultQuantityValue: z.coerce.number().nullable().optional(),
     materialType: z.enum(["INDIVIDUAL", "INTERMEDIO", "CAJA", "TARIMA", "ESQUINERO", "STRETCH", "OTRO"]),
 })
 

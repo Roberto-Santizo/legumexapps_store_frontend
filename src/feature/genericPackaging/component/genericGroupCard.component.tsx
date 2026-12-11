@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
+import { typePalletConsumption } from "@/feature/packaging/util/palletTypeConsumption";
 import { createFilter } from "react-select";
 import { packagingName } from "@/shared/i18n/packagingName";
 import { SearchableSelect, type SearchableSelectOption } from "@/shared/component/searchableSelect.component";
 import { Check, Plus, Trash2 } from "lucide-react";
 import type { GenericAdminOptions, GenericProfileInput } from "../schema/genericPackaging.schema";
-import { GROUP_USAGES, groupUsage, newGenericOption, offeredMaterials, usesCatalogConsumption, withCatalogConsumption, type GroupUsage, type SavedNames } from "../util/genericPackagingForm";
+import { GROUP_USAGES, groupUsage, newGenericOption, offeredMaterials, usesTypeConsumption, withTypeConsumption, type GroupUsage, type SavedNames } from "../util/genericPackagingForm";
 import { FormField } from "@/shared/component/formField.component";
 import { Select } from "@/shared/component/select.component";
 import { Input } from "@/shared/component/input.component";
@@ -35,7 +36,7 @@ export function GenericGroupCard({ group, index, catalog, savedNames, disabled =
     const groupName = catalog.groups.find(row => row.id === group.packagingGroupId)?.displayName ?? (savedNames?.groups.get(group.packagingGroupId) || t("genericPackaging.group"));
     const patchOption = (position: number, value: Partial<Group["options"][number]>) => onChange({ options: group.options.map((option, k) => k === position ? { ...option, ...value } : option) });
     const chooseMaterial = (position: number, packagingId: number) => onChange({ options: group.options.map((option, k) => k === position
-        ? withCatalogConsumption(newGenericOption(group.level, packagingId), group.level, catalog.materials.find(row => row.id === packagingId)) : option) });
+        ? withTypeConsumption(newGenericOption(group.level, packagingId), group.level, catalog.materials.find(row => row.id === packagingId)) : option) });
     return <div className="rounded-xl border border-line bg-surface p-4">
         <div className="grid gap-x-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
             <FormField label={t("genericPackaging.group")} htmlFor={`group-${index}`} required>
@@ -95,9 +96,9 @@ export function GenericGroupCard({ group, index, catalog, savedNames, disabled =
                         </div>
                         <button type="button" className={`${iconButton} sm:mt-7`} aria-label={t("genericPackaging.form.removeMaterial", { name: material?.displayName ?? t("genericPackaging.material") })} onClick={() => onChange({ options: group.options.filter((_, k) => k !== j) })}><Trash2 size={18} aria-hidden="true" /></button>
                     </div>
-                    {group.level === "pallet" && material && (usesCatalogConsumption(option, material)
-                        ? <p className="-mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-700 dark:text-brand-500"><Check size={14} aria-hidden="true" />{t("genericPackaging.form.catalogConsumption")}</p>
-                        : !material.defaultQuantityBasis && <p className="-mt-3 text-xs text-ink-600">{t("genericPackaging.form.noCatalogConsumption")}</p>)}
+                    {group.level === "pallet" && material && (usesTypeConsumption(option, material)
+                        ? <p className="-mt-3 inline-flex items-center gap-1 text-xs font-medium text-brand-700 dark:text-brand-500"><Check size={14} aria-hidden="true" />{t("genericPackaging.form.typeConsumption")}</p>
+                        : !typePalletConsumption(material.materialType) && <p className="-mt-3 text-xs text-ink-600">{t("genericPackaging.form.noTypeConsumption")}</p>)}
                 </li>;
             })}
         </ul>

@@ -1,15 +1,16 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { AlertTriangle, Plus, Trash2 } from "lucide-react"
-import type { PalletKitMaterial, PalletRules } from "../schema/palletKit.schema"
+import type { PalletKitEntry, PalletKitMaterial, PalletRules } from "../schema/palletKit.schema"
 import { Card } from "@/shared/component/card.component"
+import { Input } from "@/shared/component/input.component"
 import { Select } from "@/shared/component/select.component"
 import { Button } from "@/shared/component/button.component"
 import { formatCurrency } from "@/shared/format/currency"
 
 type Props = {
     type: PalletKitMaterial["materialType"]
-    materials: PalletKitMaterial[]
+    materials: PalletKitEntry[]
     candidates: PalletKitMaterial[]
     canEdit: boolean
     automaticPallet?: boolean
@@ -17,14 +18,34 @@ type Props = {
     palletRules?: PalletRules
     busy: boolean
     onAdd: (packagingId: number) => void
-    onRemove: (material: PalletKitMaterial) => void
+    onRemove: (material: PalletKitEntry) => void
+    onQuantity: (material: PalletKitEntry, quantityPerPallet: number) => void
 }
 
-// Consumo fijo por pallet del kit (mismo que el backend): el stretch se cuesta por metro.
-const KIT_QUANTITY_PER_PALLET: Record<PalletKitMaterial["materialType"], number> = { TARIMA: 1, ESQUINERO: 4, STRETCH: 93.3 }
+// Positive with at most two decimals, the same rule the backend applies.
+const validQuantity = (value: number) => Number.isFinite(value) && value > 0 && value <= 99999999.99 && Math.abs(value * 100 - Math.round(value * 100)) < 0.000001
+
+// Quantity per pallet of one kit material: set here and nowhere else; quotes only read it.
+function KitQuantity({ material, type, canEdit, busy, onSave }: Readonly<{ material: PalletKitEntry; type: PalletKitMaterial["materialType"]; canEdit: boolean; busy: boolean; onSave: (value: number) => void }>) {
+    const { t } = useTranslation()
+    const [draft, setDraft] = useState(String(material.kitQuantityPerPallet))
+    const value = Number(draft)
+    const changed = draft.trim() !== "" && value !== material.kitQuantityPerPallet
+    const invalid = draft.trim() === "" || !validQuantity(value)
+    const unit = t(type === "STRETCH" ? "palletKit.metersPerPallet" : "palletKit.unitsPerPallet")
+    if (!canEdit) return <span className="block text-xs text-ink-700">{t("palletKit.quantityLabel")}: <span className="font-semibold">{material.kitQuantityPerPallet}</span> {unit}</span>
+    return <span className="mt-2 flex flex-wrap items-center gap-2">
+        <label htmlFor={`kit-quantity-${material.id}`} className="text-xs font-medium text-ink-700">{t("palletKit.quantityLabel")}</label>
+        <Input id={`kit-quantity-${material.id}`} type="number" inputMode="decimal" min="0.01" step="0.01" value={draft} hasError={invalid} disabled={busy} className="max-w-28 text-sm"
+            aria-invalid={invalid} onChange={event => setDraft(event.target.value)} />
+        <span className="text-xs text-ink-600">{unit}</span>
+        {changed && <Button variant="secondary" disabled={busy || invalid} onClick={() => onSave(value)}>{t("palletKit.saveQuantity")}</Button>}
+        {invalid && <span role="alert" className="basis-full text-xs text-danger">{t("palletKit.invalidQuantity")}</span>}
+    </span>
+}
 
 // One kit type: its fixed quantity per pallet and its materials (several = the representative chooses one).
-export function PalletKitTypeCard({ type, materials, candidates, canEdit, busy, onAdd, onRemove, automaticPallet, palletRules }: Readonly<Props>) {
+export function PalletKitTypeCard({ type, materials, candidates, canEdit, busy, onAdd, onRemove, onQuantity, automaticPallet, palletRules }: Readonly<Props>) {
     const { t } = useTranslation()
     const [selected, setSelected] = useState("")
     return <Card className={materials.length ? "" : "border-warning-border bg-warning-bg"}>
@@ -38,7 +59,8 @@ export function PalletKitTypeCard({ type, materials, candidates, canEdit, busy, 
                 <span className="min-w-0">
                     <span className="block break-words font-medium text-ink-900">{material.displayName}</span>
                     <span className="block text-ink-600">{material.code} · {formatCurrency(material.unitCost)}{type === "STRETCH" ? ` ${t("palletKit.perMeter")}` : ""}</span>
-                    <span className="block text-xs text-ink-600">{t("palletKit.perPallet", { value: formatCurrency(Number(material.unitCost) * KIT_QUANTITY_PER_PALLET[type]) })}</span>
+                    <span className="block text-xs text-ink-600">{t("palletKit.perPallet", { value: formatCurrency(Number(material.unitCost) * material.kitQuantityPerPallet) })}</span>
+                    <KitQuantity key={material.kitQuantityPerPallet} material={material} type={type} canEdit={canEdit} busy={busy} onSave={value => onQuantity(material, value)} />
                     {palletRules && palletRules.defaultPackagingId === material.id && <span className="mt-1 block text-xs font-medium text-success">{t("palletKit.rules.usedByDefault")}</span>}
                     {palletRules && palletRules.overrides.some(row => row.packagingId === material.id) && <span className="mt-1 block text-xs font-medium text-focus">
                         {t("palletKit.rules.usedBy", { clients: palletRules.overrides.filter(row => row.packagingId === material.id).map(row => row.clientName ?? `#${row.clientId}`).join(", ") })}</span>}

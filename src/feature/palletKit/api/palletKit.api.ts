@@ -13,6 +13,9 @@ export async function getPalletKitCandidatesAPI() {
 export async function addPalletKitMaterialAPI(packagingId: number) {
     try { return (await api.post(`${url}/materials`, { packagingId })).data as { message: string } } catch (error) { handleApiError(error) }
 }
+export async function setPalletKitQuantityAPI(packagingId: number, quantityPerPallet: number) {
+    try { return (await api.put(`${url}/materials/${packagingId}/quantity`, { quantityPerPallet })).data as { message: string } } catch (error) { handleApiError(error) }
+}
 export async function removePalletKitMaterialAPI(packagingId: number) {
     try { return (await api.delete(`${url}/materials/${packagingId}`)).data as { message: string } } catch (error) { handleApiError(error) }
 }

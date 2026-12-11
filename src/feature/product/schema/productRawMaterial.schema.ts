@@ -14,11 +14,9 @@ const updateProductRawMaterialSchema = createProductRawMaterialSchema.partial()
 export const responseProductRawMaterialSchema = baseCatalogSchema.extend({
     productId: z.number().int(),
     rawMaterialId: z.number().int(),
-    // DECIMAL en Postgres: Sequelize lo devuelve como string en un SELECT normal, pero como
-    // número tras un .update() -- z.coerce.number() acepta ambos formatos.
-    percentage: z.coerce.number().nullable(),
-    // Libras por caja (receta nueva); null en filas anteriores que solo tienen %.
-    poundsPerBox: z.coerce.number().nullable().optional(),
+    // Libras por caja: la única cantidad guardada (el % se deriva con el SKU). DECIMAL en Postgres:
+    // llega como string en un SELECT y como número tras un .update(); z.coerce.number() acepta ambos.
+    poundsPerBox: z.coerce.number(),
 })
 
 export type CreateProductRawMaterialInput = z.infer<typeof createProductRawMaterialSchema>

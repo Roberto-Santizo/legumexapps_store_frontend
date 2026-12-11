@@ -452,9 +452,9 @@
       "removeMaterial": "Remove material {{name}}",
       "perUnitQuantity": "Quantity per unit",
       "intermediateRule": "Calculated from units per intermediate package.",
-      "catalogConsumption": "Catalog consumption",
+      "typeConsumption": "Fixed type consumption",
       "unavailable": "{{name}} (no longer available)",
-      "noCatalogConsumption": "This material has no catalog consumption: enter it here.",
+      "noTypeConsumption": "Labels and other materials have no fixed consumption: enter it here.",
       "noMaterials": "Add at least one material to this group.",
       "createMaterial": "Create generic material",
       "problemsTitle": "Before saving, check:",
@@ -739,8 +739,7 @@
       "custom": "Invalid value",
       "minimumCharacters": "at least {{minimum}} characters"
     },
-    "packaging_consumption_defaults": "Configure both consumption fields or leave both blank; they apply only to pallet materials.",
-    "packaging_consumption_missing": "Material {{code}} has no consumption rule configured in the packaging catalog.",
+    "packaging_consumption_missing": "Material {{code}} has no consumption rule: enter the quantity and how it is consumed.",
     "pallet_consumption_invalid": "Specify a consumption basis and a positive quantity with at most two decimal places.",
     "pallet_boxes_required": "The variant must have a valid number of boxes per pallet.",
     "network": "Could not connect to the server. Check your connection and try again.",
@@ -1209,8 +1208,8 @@
     "consumption": {
       "materialType": "Material type",
       "chooseType": "Select the material type",
-      "keepExisting": "Keep current consumption",
-      "fixedHelp": "Box: 1 per box; pallet: 1, corners: 4 and stretch: 93.3 metres per pallet. Enter the stretch cost per metre. For a box label, choose Labels and other materials and configure Per box and its quantity. Each material keeps its own cost; existing associations are unchanged.",
+      "keepExisting": "Keep current type",
+      "fixedHelp": "Box: 1 per box. Pallet, corner boards and stretch take their quantity per pallet from the Pallet kit (stretch is costed per metre). Labels and other materials get their quantity in the product formula. Only the material data and its cost are stored here.",
       "types": {
         "CAJA": "Box",
         "TARIMA": "Pallet",
@@ -1218,14 +1217,8 @@
         "STRETCH": "Stretch film",
         "OTRO": "Labels and other materials"
       },
-      "basis": "Consumption basis",
-      "quantity": "Quantity",
-      "per_box": "Per box",
-      "per_pallet": "Per pallet",
-      "unconfigured": "Not configured",
-      "help": "This rule is copied when creating new associations. Existing associations remain unchanged. Complete both fields or leave both blank; configure consumption before associating this material.",
       "rule": "Consumption rule",
-      "missing": "Configure consumption for this material in the catalog.",
+      "missing": "Labels and other materials have no fixed consumption: customize the rule and enter its quantity.",
       "existing": "The effective rule of this association is preserved.",
       "customize": "Customize rule for this variant",
       "overrideWarning": "This exception changes only this association and its future costs; it does not change the catalog.",
@@ -1457,8 +1450,7 @@
       "poundsTotal": "Total: {{total}} of {{box}} lb",
       "poundsTotalIncomplete": "The recipe must add up to the box weight before this product can be quoted.",
       "presentationFirst": "Create the presentation (SKU) in the previous step first: the recipe is written in pounds per box and needs the units per box and the presentation weight.",
-      "boxBasis": "Box of SKU {{sku}}: {{units}} × {{presentation}} = {{pounds}} lb. Enter the pounds of each raw material in one box, as in your system's formula; the % is calculated automatically.",
-      "legacyPercentage": "{{percentage}} % (legacy: edit it to switch to pounds)"
+      "boxBasis": "Box of SKU {{sku}}: {{units}} × {{presentation}} = {{pounds}} lb. Enter the pounds of each raw material in one box, as in your system's formula; the % is calculated automatically."
     },
     "list": {
       "title": "Raw Materials"
@@ -2690,7 +2682,7 @@
   },
   "palletKit": {
     "title": "Pallet kit",
-    "hint": "Pallet, corner boards and stretch film used on every pallet. They are added to every quote with their fixed quantity; materials are created in Packaging (generic pallet materials) and chosen here.",
+    "hint": "Pallet, corner boards and stretch film used on every pallet. The quantity per pallet is set here and quotes use it as is, without changing it; materials are created in Packaging (generic pallet materials) and chosen here.",
     "createMaterial": "Create material in Packaging",
     "complete": "The kit is complete: it is added to every quote.",
     "incomplete": "A type is not assigned: quoting is blocked until then.",
@@ -2701,9 +2693,9 @@
     "add": "Add",
     "remove": "Remove {{name}} from the kit",
     "quantity": {
-      "TARIMA": "1 per pallet",
-      "ESQUINERO": "4 per pallet",
-      "STRETCH": "93.3 m per pallet. Cost is entered per metre: if you buy it by roll, divide the roll cost by its metres (e.g. a sheet using 0.1 roll per pallet = roll cost × 0.1 ÷ 93.3 per metre)."
+      "TARIMA": "Suggested quantity when added: 1 per pallet.",
+      "ESQUINERO": "Suggested quantity when added: 4 per pallet.",
+      "STRETCH": "Suggested quantity when added: 93.3 m per pallet. Cost is entered per metre: if you buy it by roll, divide the roll cost by its metres (e.g. a sheet using 0.1 roll per pallet = roll cost × 0.1 ÷ 93.3 per metre)."
     },
     "rules": {
       "title": "Pallet by client",
@@ -2735,7 +2727,12 @@
       "chooseClient": "Choose a client"
     },
     "perMeter": "per metre",
-    "perPallet": "≈ {{value}} per pallet"
+    "perPallet": "≈ {{value}} per pallet",
+    "quantityLabel": "Quantity per pallet",
+    "unitsPerPallet": "units",
+    "metersPerPallet": "metres",
+    "saveQuantity": "Save quantity",
+    "invalidQuantity": "Enter a quantity above 0 with at most 2 decimals."
   },
   "quoteReview": {
     "status": {

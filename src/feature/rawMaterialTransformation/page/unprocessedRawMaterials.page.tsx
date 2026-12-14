@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
+import { SourceBulkUpdatePanel } from "@/feature/rawMaterialTransformation/component/sourceBulkUpdatePanel.component"
 import { getUnprocessedRawMaterialsAPI } from "@/feature/rawMaterialTransformation/api/unprocessedRawMaterial.api"
 import type { UnprocessedRawMaterial } from "@/feature/rawMaterialTransformation/schema/unprocessedRawMaterial.schema"
 import { UNPROCESSED_RAW_MATERIALS_PATH } from "@/feature/rawMaterialTransformation/constant/unprocessedRawMaterial.constant"
@@ -26,6 +27,9 @@ export function UnprocessedRawMaterialsPage() {
                     <Link to={`${UNPROCESSED_RAW_MATERIALS_PATH}/create`} className={buttonClassName("primary")}>{t("unprocessedRawMaterial.create")}</Link>
                 )}
             </div>
+            {hasPermission("rawMaterialTransformations:create") && hasPermission("rawMaterialTransformations:edit") && (
+                <SourceBulkUpdatePanel />
+            )}
             <Card>
                 <PaginatedAdminTable<UnprocessedRawMaterial>
                     queryKey={["unprocessedRawMaterials", "paginated"]}

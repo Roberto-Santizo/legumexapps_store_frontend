@@ -1,7 +1,9 @@
 import api from "@/shared/api/api"
+import { getBulkImportTemplate, postBulkImportPreviewFile } from "@/shared/api/bulkImport.api"
 import { handleApiError } from "@/shared/api/handleApiError"
 import { apiItemResponseSchema, apiMutationResponseSchema, apiPaginatedListResponseSchema } from "@/shared/schema/apiResponse.schema"
 import { unprocessedRawMaterialSchema, unprocessedRawMaterialUpdateResultSchema } from "@/feature/rawMaterialTransformation/schema/unprocessedRawMaterial.schema"
+import { sourceBulkPreviewSchema, sourceBulkResultSchema } from "@/feature/rawMaterialTransformation/schema/sourceBulkUpdate.schema"
 import type { UnprocessedRawMaterialFormValues } from "@/feature/rawMaterialTransformation/schema/unprocessedRawMaterial.schema"
 
 const BASE = "/unprocessed-raw-materials"
@@ -39,4 +41,15 @@ export async function updateUnprocessedRawMaterialAPI(id: number, values: Omit<U
     } catch (error) {
         handleApiError(error)
     }
+}
+
+// Carga masiva: Excel con los orígenes de hoy → vista previa (crear / cambiar / recalcular) → confirmar todo o nada.
+export const downloadUnprocessedRawMaterialsWorkbookAPI = () => getBulkImportTemplate(`${BASE}/bulk/export`)
+
+export async function previewUnprocessedRawMaterialsBulkAPI(file: File) {
+    return apiItemResponseSchema(sourceBulkPreviewSchema).parse(await postBulkImportPreviewFile(`${BASE}/bulk/preview`, file)).data
+}
+
+export async function confirmUnprocessedRawMaterialsBulkAPI(file: File, previewHash: string) {
+    return apiMutationResponseSchema(sourceBulkResultSchema).parse(await postBulkImportPreviewFile(`${BASE}/bulk/confirm`, file, previewHash))
 }

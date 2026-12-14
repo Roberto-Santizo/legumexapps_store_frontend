@@ -2678,7 +2678,53 @@
     "costChange": "Costo: {{from}} → {{to}}.",
     "yieldChange": "Recuperación: {{from}} → {{to}}.",
     "recalculationWarning_one": "Al guardar se recalcula {{count}} transformación y su costo en el catálogo. Las cotizaciones ya guardadas no cambian.",
-    "recalculationWarning_other": "Al guardar se recalculan {{count}} transformaciones y su costo en el catálogo. Las cotizaciones ya guardadas no cambian."
+    "recalculationWarning_other": "Al guardar se recalculan {{count}} transformaciones y su costo en el catálogo. Las cotizaciones ya guardadas no cambian.",
+    "bulk": {
+      "title": "Carga masiva (Excel)",
+      "subtitle": "Crea y actualiza materias primas de origen desde un Excel",
+      "description": "1) Descarga el Excel con las materias primas de origen de hoy. 2) Agrega una fila por cada origen nuevo, o cambia nombre, tipo, costo o recuperación de los existentes (las filas iguales no se tocan; puedes borrarlas). 3) Súbelo y revisa qué se crea, qué cambia y cómo queda el costo de cada transformación. 4) Guarda: se guarda todo o nada.",
+      "download": "Descargar Excel de orígenes",
+      "downloading": "Descargando…",
+      "validate": "Revisar archivo",
+      "validating": "Revisando…",
+      "fileError": "Selecciona un archivo .xlsx de hasta 5 MB.",
+      "previewTitle": "Resultado de la revisión",
+      "issuesTitle": "{{count}} errores: corrígelos en el Excel y vuelve a subirlo",
+      "createdTitle": "Se crean {{count}} materias primas de origen",
+      "updatedTitle": "Cambian {{count}} materias primas de origen",
+      "transformationsTitle": "Se recalculan {{count}} transformaciones (costo por libra en Materias Primas):",
+      "perPound": "por lb",
+      "fixFirst": "Corrige los errores para poder guardar.",
+      "confirmHelp": "Revisa los cambios marcados. Las cotizaciones ya guardadas no cambian.",
+      "nothingChanged": "El archivo no tiene cambios: todas las filas son iguales a lo guardado.",
+      "confirm": "Guardar {{count}} cambios",
+      "saving": "Guardando…",
+      "stats": {
+        "created": "Nuevas",
+        "updated": "Con cambios",
+        "recalculated": "Transformaciones recalculadas",
+        "unchanged": "Sin cambios",
+        "warnings": "Para revisar",
+        "errors": "Errores"
+      },
+      "columns": {
+        "source": "Origen",
+        "field": "Dato",
+        "before": "Antes",
+        "after": "Ahora",
+        "change": "Cambio"
+      },
+      "fields": {
+        "displayName": "Nombre",
+        "ingredientType": "Tipo de materia prima",
+        "costPerPound": "Costo por libra (USD)",
+        "yieldPercentage": "Recuperación (%)"
+      },
+      "warnings": {
+        "large_change": "Cambio grande",
+        "zero_cost": "Queda en 0"
+      }
+    }
   },
   "palletKit": {
     "title": "Kit de paletizado",

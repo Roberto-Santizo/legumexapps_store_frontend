@@ -2678,7 +2678,53 @@
     "costChange": "Cost: {{from}} → {{to}}.",
     "yieldChange": "Recovery yield: {{from}} → {{to}}.",
     "recalculationWarning_one": "Saving recalculates {{count}} transformation and its catalog cost. Saved quotes do not change.",
-    "recalculationWarning_other": "Saving recalculates {{count}} transformations and their catalog cost. Saved quotes do not change."
+    "recalculationWarning_other": "Saving recalculates {{count}} transformations and their catalog cost. Saved quotes do not change.",
+    "bulk": {
+      "title": "Bulk load (Excel)",
+      "subtitle": "Create and update source raw materials from a workbook",
+      "description": "1) Download the workbook with today's source raw materials. 2) Add a row for each new source, or change the name, type, cost or yield of existing ones (unchanged rows are skipped; you can delete them). 3) Upload it and review what is created, what changes and the new cost of each transformation. 4) Save: everything or nothing is saved.",
+      "download": "Download sources workbook",
+      "downloading": "Downloading…",
+      "validate": "Review file",
+      "validating": "Reviewing…",
+      "fileError": "Select an .xlsx file up to 5 MB.",
+      "previewTitle": "Review result",
+      "issuesTitle": "{{count}} errors: fix them in the workbook and upload it again",
+      "createdTitle": "{{count}} source raw materials will be created",
+      "updatedTitle": "{{count}} source raw materials change",
+      "transformationsTitle": "{{count}} transformations are recalculated (cost per pound in Raw Materials):",
+      "perPound": "per lb",
+      "fixFirst": "Fix the errors before saving.",
+      "confirmHelp": "Review the highlighted changes. Saved quotes do not change.",
+      "nothingChanged": "The file has no changes: every row matches what is saved.",
+      "confirm": "Save {{count}} changes",
+      "saving": "Saving…",
+      "stats": {
+        "created": "New",
+        "updated": "Changed",
+        "recalculated": "Recalculated transformations",
+        "unchanged": "Unchanged",
+        "warnings": "To review",
+        "errors": "Errors"
+      },
+      "columns": {
+        "source": "Source",
+        "field": "Field",
+        "before": "Before",
+        "after": "Now",
+        "change": "Change"
+      },
+      "fields": {
+        "displayName": "Name",
+        "ingredientType": "Raw material type",
+        "costPerPound": "Cost per pound (USD)",
+        "yieldPercentage": "Yield (%)"
+      },
+      "warnings": {
+        "large_change": "Large change",
+        "zero_cost": "Becomes 0"
+      }
+    }
   },
   "palletKit": {
     "title": "Pallet kit",

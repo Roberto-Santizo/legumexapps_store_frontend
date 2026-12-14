@@ -344,7 +344,9 @@ for (const language of ["es", "en"]) {
             "react-i18next": { useTranslation: () => ({ t: i18n.t.bind(i18n), i18n }) },
             "@/shared/auth/usePermission": { usePermission: () => ({ hasPermission: () => true }) },
             "@/feature/rawMaterialTransformation/api/rawMaterialTransformation.api": { previewTransformationAPI: async () => undefined },
-            "@/feature/rawMaterialTransformation/api/unprocessedRawMaterial.api": { getUnprocessedRawMaterialsAPI: async () => ({ data: [source], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } }), getUnprocessedRawMaterialAPI: async () => ({ data: source }) },
+            "@/feature/rawMaterialTransformation/api/unprocessedRawMaterial.api": { getUnprocessedRawMaterialsAPI: async () => ({ data: [source], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } }), getUnprocessedRawMaterialAPI: async () => ({ data: source }),
+                downloadUnprocessedRawMaterialsWorkbookAPI: async () => undefined, previewUnprocessedRawMaterialsBulkAPI: async () => undefined, confirmUnprocessedRawMaterialsBulkAPI: async () => undefined },
+            "@/shared/api/bulkImport.api": { BulkImportApiError: class BulkImportApiError extends Error { rowErrors = [] } },
             "@/feature/rawMaterialTransformation/api/lineCapacity.api": { getLineCapacitiesForSourceAPI: async () => capacities, getLineCapacitiesAPI: async () => ({ data: capacities, meta: { page: 1, limit: 10, total: 2, totalPages: 1 } }),
                 getLineCapacityAPI: async () => capacities[0], createLineCapacityAPI: async () => {}, updateLineCapacityAPI: async () => {} },
             "@/feature/rawMaterialTransformation/api/repackingCapacity.api": { getRepackingCapacitiesAPI: async () => [repacking], createRepackingCapacityAPI: async () => {}, updateRepackingCapacityAPI: async () => {} },
@@ -553,6 +555,8 @@ for (const language of ["es", "en"]) {
         assert.ok(sourcesHtml.includes(source.code))
         assert.ok(sourcesHtml.includes(formatSourceCost(0.3, language)))
         assert.ok(sourcesHtml.includes('href="/admin/raw-material-sources/3/edit"'))
+        // Carga masiva (crear y actualizar por Excel) en la misma pantalla, para quien puede crear y editar.
+        assert.ok(sourcesHtml.includes(i18n.t("unprocessedRawMaterial.bulk.title")))
         assert.ok(sourcesHtml.includes(i18n.t("unprocessedRawMaterial.yield")))
         assert.ok(sourcesHtml.includes(percent(45)))
         client.setQueryData(["unprocessedRawMaterials", "paginated", 1, ""], { data: [{ ...source, yieldPercentage: null }], meta: { page: 1, limit: 10, total: 1, totalPages: 1 } })

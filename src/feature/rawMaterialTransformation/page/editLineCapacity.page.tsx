@@ -3,7 +3,7 @@ import { useUnsavedChangesWarning } from "@/shared/hook/useUnsavedChangesWarning
 import { MissingFieldsNotice } from "@/shared/component/missingFieldsNotice.component"
 import { TemplateCatalogActions } from "@/feature/rawMaterialTransformation/component/templateCatalogActions.component"
 import { useState } from "react"
-import { useForm, useWatch } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import type { FieldError } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -22,7 +22,8 @@ import { Card } from "@/shared/component/card.component"
 import { FormField } from "@/shared/component/formField.component"
 import { Input } from "@/shared/component/input.component"
 import { PageContainer } from "@/shared/component/pageContainer.component"
-import { Select } from "@/shared/component/select.component"
+import { SearchableSelect } from "@/shared/component/searchableSelect.component"
+import type { SearchableSelectOption } from "@/shared/component/searchableSelect.component"
 import { toOptionalNumber } from "@/shared/form/toOptionalNumber"
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
 import { buttonClassName } from "@/shared/utils/buttonClassName"
@@ -46,6 +47,11 @@ export function LineCapacityForm({ capacity, isSaving, onSubmit }: Readonly<Form
             : { templateId: presetTemplate, skuCode: params.get("skuCode")?.trim().toUpperCase() ?? "", capacityLbPerHour: presetCapacity, isPrimary: params.get("isPrimary") === "true", isActive: true },
     })
     const { errors } = formState
+    // Selector con búsqueda: hay ~50 líneas y se busca por código de línea (1LNDTA), plantilla o nombre.
+    const templateOptions: SearchableSelectOption[] = (templates.data?.templates ?? []).map(template => {
+        const label = `${template.code} · ${template.displayName} · ${template.shift} · ${template.lineName}`
+        return { value: template.id, label, searchText: label }
+    })
     useUnsavedChangesWarning(formState.isDirty && !isSaving && !formState.isSubmitting && !formState.isSubmitSuccessful)
     const value = useWatch({ control, name: "capacityLbPerHour" })
     const active = useWatch({ control, name: "isActive" })
@@ -67,10 +73,12 @@ export function LineCapacityForm({ capacity, isSaving, onSubmit }: Readonly<Form
                 {capacity
                     ? <div><p id="capacity-template" className={fixed}>{capacity.template.lineCode || capacity.template.code} · {capacity.template.lineName} · {capacity.template.shift}</p>
                         <Link className="mt-1 inline-block py-1 text-sm font-medium underline" to={`${LINE_CAPACITIES_PATH}/create?${new URLSearchParams({ skuCode: capacity.skuCode, capacityLbPerHour: String(capacity.capacityLbPerHour), isPrimary: String(capacity.isPrimary), replace: String(capacity.id) })}`}>{t("lineCapacity.replaceTemplate")}</Link></div>
-                    : <Select id="capacity-template" {...register("templateId", { setValueAs: toOptionalNumber })}>
-                        <option value="">{templates.isLoading ? t("common.loading") : t("common.selectPlaceholder")}</option>
-                        {(templates.data?.templates ?? []).map(template => <option key={template.id} value={template.id}>{template.code} · {template.displayName} · {template.shift} · {template.lineName}</option>)}
-                    </Select>}
+                    : <Controller control={control} name="templateId" render={({ field }) => <SearchableSelect inputId="capacity-template"
+                        placeholder={templates.isLoading ? t("common.loading") : t("transformationOperation.templateSearch")}
+                        isLoading={templates.isLoading} isClearable hasError={!!errors.templateId} options={templateOptions} maxMenuHeight={260}
+                        value={templateOptions.find(option => option.value === field.value) ?? null}
+                        filterOption={(option, input) => (option.data.searchText ?? option.label).toLowerCase().includes(input.trim().toLowerCase())}
+                        onChange={option => field.onChange(option ? option.value : undefined)} onBlur={field.onBlur} />} />}
                 {!capacity && <TemplateCatalogActions onRefresh={() => { void templates.refetch() }} isRefreshing={templates.isFetching} />}
                 <p className="mt-1.5 text-xs text-ink-600">{t(capacity ? "lineCapacity.templateFixedHint" : "lineCapacity.templateHint")}</p>
             </FormField>

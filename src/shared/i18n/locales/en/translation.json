@@ -3170,7 +3170,8 @@
       "alreadyPrimary": "This is already the SKU's main line ({{value}} lb/h).",
       "capacityMissing": "This line has no yield for this SKU yet: enter the lb/h it packs.",
       "capacity": "Yield (lb/h)",
-      "capacityRequired": "Enter a yield greater than 0."
+      "capacityRequired": "Enter a yield greater than 0.",
+      "setRate": "Enter exchange rate"
     },
     "summary": {
       "supplyRoute": "How it is obtained",
@@ -3187,7 +3188,8 @@
       "finish": "Finish product",
       "finishHint": "Everything is complete. When finished, the product appears in the quoting tools.",
       "finishBlocked": "Complete the pending steps to finish. Meanwhile it stays as a draft and is not offered for quoting.",
-      "finished": "Product complete: it is now available in the quoting tools."
+      "finished": "Product complete: it is now available in the quoting tools.",
+      "finishedWithPending": "This product already shows in the quoters, but it cannot be quoted until the pending items above are done."
     },
     "issues": {
       "no_supply_route": "Choose how the product is obtained.",
@@ -3202,7 +3204,8 @@
       "repacking_rate_required": "the GTQ/USD exchange rate is missing (in Production routes).",
       "presentation_missing_net_weight": "the presentation has no net weight.",
       "pounds_not_box_weight": "The recipe adds up to {{totalPounds}} lb and the box weighs {{boxPounds}} lb.",
-      "presentation_first": "Create the presentation (SKU) first: the recipe is written in pounds per box."
+      "presentation_first": "Create the presentation (SKU) first: the recipe is written in pounds per box.",
+      "repacking_line_ambiguous": "this SKU has several repacking lines and none is the main one."
     },
     "progress": "Step {{number}} of {{total}}",
     "productData": "Product details",

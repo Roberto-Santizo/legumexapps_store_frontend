@@ -97,6 +97,22 @@ test("repacking picks the SKU's main line with a searchable select and reuses th
     }
 })
 
+test("the repacking action matches what is missing and the summary never says complete with pending steps", () => {
+    const step = read("src/feature/product/component/productRepackingStep.component.tsx")
+    // Sin tipo de cambio se va a capturarlo; elegir otra línea no lo resuelve.
+    assert.match(step, /repacking\.code === "repacking_rate_required"/)
+    assert.match(step, /to="\/admin\/production-parameters\/exchange-rate">\{t\("productSetup\.repacking\.setRate"\)\}/)
+    assert.match(step, /LINE_ISSUES = new Set\(\["repacking_capacity_missing", "repacking_line_ambiguous", "repacking_template_unavailable"\]\)/)
+    // La línea que ya es principal no ofrece un Guardar deshabilitado: solo Cerrar.
+    assert.match(step, /alreadyPrimary\s*\?\s*<Button type="button" variant="secondary" onClick=\{onClose\}>\{t\("common\.close"\)\}/)
+    const summary = read("src/feature/product/component/productSetupSummary.component.tsx")
+    assert.match(summary, /finished && pending\.length > 0\s*\?\s*<p role="status"[^>]*>\{t\("productSetup\.summary\.finishedWithPending"\)\}/)
+    for (const lang of ["es", "en"]) {
+        const setup = JSON.parse(read(`src/shared/i18n/locales/${lang}/translation.json`)).productSetup
+        assert.ok(setup.repacking.setRate && setup.summary.finishedWithPending && setup.issues.repacking_line_ambiguous, lang)
+    }
+})
+
 test("finishing the product returns to the product list", () => {
     assert.match(read("src/feature/product/component/productSetupSummary.component.tsx"), /navigate\("\/admin\/products"\)/)
 })

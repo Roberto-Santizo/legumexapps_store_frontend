@@ -3170,7 +3170,8 @@
       "alreadyPrimary": "Esta ya es la línea principal del SKU ({{value}} lb/h).",
       "capacityMissing": "Esta línea todavía no tiene rendimiento para este SKU: escribe las lb/h que empaca.",
       "capacity": "Rendimiento (lb/h)",
-      "capacityRequired": "Escribe un rendimiento mayor que 0."
+      "capacityRequired": "Escribe un rendimiento mayor que 0.",
+      "setRate": "Capturar tipo de cambio"
     },
     "summary": {
       "supplyRoute": "Cómo se obtiene",
@@ -3187,7 +3188,8 @@
       "finish": "Finalizar producto",
       "finishHint": "Todo está completo. Al finalizar, el producto aparece en los cotizadores.",
       "finishBlocked": "Completa los pasos pendientes para poder finalizar. Mientras tanto queda en borrador y no sale en los cotizadores.",
-      "finished": "Producto completo: ya está disponible en los cotizadores."
+      "finished": "Producto completo: ya está disponible en los cotizadores.",
+      "finishedWithPending": "Este producto ya sale en los cotizadores, pero no se podrá cotizar hasta completar lo pendiente de arriba."
     },
     "issues": {
       "no_supply_route": "Falta elegir cómo se obtiene el producto.",
@@ -3202,7 +3204,8 @@
       "repacking_rate_required": "falta el tipo de cambio GTQ/USD (en Rutas de producción).",
       "presentation_missing_net_weight": "la presentación no tiene peso neto.",
       "pounds_not_box_weight": "La receta suma {{totalPounds}} lb y la caja pesa {{boxPounds}} lb.",
-      "presentation_first": "Primero crea la presentación (SKU): la receta se escribe en libras por caja."
+      "presentation_first": "Primero crea la presentación (SKU): la receta se escribe en libras por caja.",
+      "repacking_line_ambiguous": "este SKU tiene varias líneas de reempaque y ninguna es la principal."
     },
     "progress": "Paso {{number}} de {{total}}",
     "productData": "Datos del producto",

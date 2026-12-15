@@ -107,7 +107,11 @@ export function ProductSetupSummary({ setup }: Readonly<{ setup: ProductSetup }>
                 </div>)}
             </section>}
 
-            {finished
+            {/* Un producto terminado (o cargado por Excel) con pendientes sale en los cotizadores, pero no se puede
+                cotizar hasta resolverlos: no se presenta como completo. */}
+            {finished && pending.length > 0
+                ? <p role="status" className="text-sm font-medium text-ink-900">{t("productSetup.summary.finishedWithPending")}</p>
+                : finished
                 ? <p role="status" className="flex items-center gap-2 font-medium text-brand-700"><CheckCircle2 size={20} aria-hidden="true" />{t("productSetup.summary.finished")}</p>
                 : <div>
                     <Button type="button" disabled={!setup.complete || complete.isPending} onClick={() => complete.mutate()}>

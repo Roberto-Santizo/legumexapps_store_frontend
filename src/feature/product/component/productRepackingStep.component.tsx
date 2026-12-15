@@ -18,6 +18,10 @@ import { Table, TableBody, TableContainer, TableEmpty, TableHead, TableRow, Td, 
 import { toOptionalNumber } from "@/shared/form/toOptionalNumber"
 import { numberLocale } from "@/shared/format/number"
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
+import { buttonClassName } from "@/shared/utils/buttonClassName"
+
+// Faltantes que se resuelven eligiendo (o cambiando) la línea de reempaque del SKU.
+const LINE_ISSUES = new Set(["repacking_capacity_missing", "repacking_line_ambiguous", "repacking_template_unavailable"])
 
 // Elige la línea de reempaque del SKU sin salir del producto. Se guarda en Rendimientos por línea como la línea
 // PRINCIPAL del SKU (el backend quita la marca a sus otras líneas). El rendimiento es de línea + SKU: si ya existe
@@ -83,9 +87,14 @@ function ConfigureRepackingModal({ skuCode, onClose, onSaved }: Readonly<{ skuCo
                             value={capacityText} onChange={event => setCapacityText(event.target.value)} />
                     </FormField>
                 </>}
+                {/* Si la línea elegida ya es la principal no hay nada que guardar: solo se cierra. */}
                 <div className="flex gap-3">
-                    <Button type="submit" disabled={disabled || alreadyPrimary}>{save.isPending ? t("common.saving") : t("common.save")}</Button>
-                    <Button type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
+                    {alreadyPrimary
+                        ? <Button type="button" variant="secondary" onClick={onClose}>{t("common.close")}</Button>
+                        : <>
+                            <Button type="submit" disabled={disabled}>{save.isPending ? t("common.saving") : t("common.save")}</Button>
+                            <Button type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
+                        </>}
                 </div>
             </form>
         </Modal>
@@ -101,6 +110,7 @@ export function ProductRepackingStep({ setup }: Readonly<{ setup: ProductSetup }
     const [configuring, setConfiguring] = useState<string | null>(null)
     // Crear un rendimiento nuevo y marcar uno existente como principal usan los dos permisos.
     const canConfigure = hasPermission("transformationSettings:create") && hasPermission("transformationSettings:edit")
+    const canEditRate = hasPermission("transformationSettings:edit")
     const amount = (value: number, digits: number) => value.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: digits })
 
     function repackingCell(variant: ProductSetupVariant) {
@@ -112,6 +122,22 @@ export function ProductRepackingStep({ setup }: Readonly<{ setup: ProductSetup }
             {repacking.isProvisional && <span className="mt-1 inline-block rounded-chip border border-warning-border bg-warning-bg px-2 py-0.5 text-xs font-medium text-ink-900">{t("lineCapacity.repacking.provisional")}</span>}
         </>
         return <span className="text-danger">{t(`productSetup.issues.${repacking.code}`)}</span>
+    }
+
+    // La acción depende de QUÉ falta: sin línea → elegirla; sin tipo de cambio → ir a capturarlo (elegir otra línea
+    // no lo resuelve); ya listo → cambiar de línea. Otros faltantes (peso neto) se corrigen en su propio paso.
+    function repackingAction(variant: ProductSetupVariant) {
+        const repacking = variant.repacking
+        if (repacking.status === "not_applicable") return null
+        if (repacking.status === "missing" && repacking.code === "repacking_rate_required") {
+            return canEditRate
+                ? <Link className={buttonClassName("secondary")} to="/admin/production-parameters/exchange-rate">{t("productSetup.repacking.setRate")}</Link>
+                : <span className="text-sm text-ink-600">{t("productSetup.repacking.askConfigure")}</span>
+        }
+        if (repacking.status === "missing" && !LINE_ISSUES.has(repacking.code)) return null
+        if (!canConfigure) return repacking.status === "missing" ? <span className="text-sm text-ink-600">{t("productSetup.repacking.askConfigure")}</span> : null
+        return <Button type="button" variant="secondary" onClick={() => setConfiguring(variant.skuCode)}>
+            {t(repacking.status === "missing" ? "productSetup.repacking.configure" : "productSetup.repacking.change")}</Button>
     }
 
     return (
@@ -132,10 +158,7 @@ export function ProductRepackingStep({ setup }: Readonly<{ setup: ProductSetup }
                             <Td>{t(`productVariant.form.fulfillmentRouteShort.${variant.fulfillmentRoute}`)}
                                 {variant.fulfillmentSource === "imported" && <span className="block text-xs text-ink-600">{t("productSetup.repacking.forcedByImported")}</span>}</Td>
                             <Td>{repackingCell(variant)}</Td>
-                            <Td>{variant.repacking.status !== "not_applicable" && (canConfigure
-                                ? <Button type="button" variant="secondary" onClick={() => setConfiguring(variant.skuCode)}>
-                                    {t(variant.repacking.status === "missing" ? "productSetup.repacking.configure" : "productSetup.repacking.change")}</Button>
-                                : variant.repacking.status === "missing" && <span className="text-sm text-ink-600">{t("productSetup.repacking.askConfigure")}</span>)}</Td>
+                            <Td>{repackingAction(variant)}</Td>
                         </TableRow>)}
                         {setup.variants.length === 0 && <TableEmpty colSpan={5} message={t("productSetup.issues.no_sku")} />}
                     </TableBody>

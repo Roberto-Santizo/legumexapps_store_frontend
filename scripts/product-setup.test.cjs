@@ -76,11 +76,25 @@ test("the edit page is the step-by-step flow reusing the existing sections", () 
     assert.match(page, /status !== "not_applicable"/)
 })
 
-test("repacking can be configured from the product and is saved for the presentation", () => {
+test("repacking picks the SKU's main line with a searchable select and reuses the line + SKU yield", () => {
     const step = read("src/feature/product/component/productRepackingStep.component.tsx")
-    assert.match(step, /createRepackingCapacityAPI/)
-    assert.match(step, /presentationId: presentation\.id/)
-    assert.match(step, /transformationSettings:create/)
+    // Línea con buscador, no un select sin búsqueda; ya no se guarda por presentación ni como provisional
+    // (la marca provisional solo se sigue mostrando para los rendimientos de respaldo anteriores).
+    assert.match(step, /<SearchableSelect inputId="setupRepackingTemplate"/)
+    assert.doesNotMatch(step, /createRepackingCapacityAPI|presentationId|setupRepackingProvisional/)
+    // Rendimiento de línea + SKU: si existe solo se marca como principal; si no, se crea con las lb/h escritas.
+    assert.match(step, /getLineCapacitiesForSkuAPI\(sku\)/)
+    assert.match(step, /updateLineCapacityAPI\(existing\.id, \{ expectedVersion: existing\.revision, capacityLbPerHour: existing\.capacityLbPerHour, isPrimary: true, isActive: true \}\)/)
+    assert.match(step, /createLineCapacityAPI\(parsed\.data\)/)
+    assert.match(step, /isPrimary: true, isActive: true/)
+    assert.match(step, /\{templateId != null && !existing && </)
+    assert.match(step, /transformationSettings:create"\) && hasPermission\("transformationSettings:edit"\)/)
+    for (const lang of ["es", "en"]) {
+        const repacking = JSON.parse(read(`src/shared/i18n/locales/${lang}/translation.json`)).productSetup.repacking
+        for (const key of ["configureTitle", "configureHint", "change", "line", "lineSearch", "lineRequired", "withCapacity", "existingCapacity", "alreadyPrimary", "capacityMissing", "capacity", "capacityRequired"]) {
+            assert.ok(repacking[key], `${lang} productSetup.repacking.${key}`)
+        }
+    }
 })
 
 test("finishing the product returns to the product list", () => {

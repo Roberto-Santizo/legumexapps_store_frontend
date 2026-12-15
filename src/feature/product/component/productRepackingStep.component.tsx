@@ -1,62 +1,90 @@
 import { useState } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
-import { createRepackingCapacityAPI } from "@/feature/rawMaterialTransformation/api/repackingCapacity.api"
+import { createLineCapacityAPI, getLineCapacitiesForSkuAPI, updateLineCapacityAPI } from "@/feature/rawMaterialTransformation/api/lineCapacity.api"
 import { getOperationMaintenanceOptionsAPI } from "@/feature/rawMaterialTransformation/api/transformationConfiguration.api"
-import { repackingCapacityFormSchema } from "@/feature/rawMaterialTransformation/schema/repackingCapacity.schema"
-import type { RepackingCapacityFormValues } from "@/feature/rawMaterialTransformation/schema/repackingCapacity.schema"
+import { lineCapacityFormSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 import type { ProductSetup, ProductSetupVariant } from "@/feature/product/schema/productSetup.schema"
 import { usePermission } from "@/shared/auth/usePermission"
 import { Button } from "@/shared/component/button.component"
-import { Checkbox } from "@/shared/component/checkbox.component"
 import { FormField } from "@/shared/component/formField.component"
 import { Input } from "@/shared/component/input.component"
 import { Modal } from "@/shared/component/modal.component"
-import { Select } from "@/shared/component/select.component"
+import { SearchableSelect } from "@/shared/component/searchableSelect.component"
+import type { SearchableSelectOption } from "@/shared/component/searchableSelect.component"
 import { Table, TableBody, TableContainer, TableEmpty, TableHead, TableRow, Td, Th } from "@/shared/component/table.component"
 import { toOptionalNumber } from "@/shared/form/toOptionalNumber"
 import { numberLocale } from "@/shared/format/number"
-import { getFieldErrorMessage } from "@/shared/i18n/getFieldErrorMessage"
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
 
-type Presentation = NonNullable<ProductSetupVariant["presentation"]>
-
-// Crea el rendimiento de reempaque de UNA presentación sin salir del producto. Se guarda en el catálogo de
-// rendimientos (no en el producto): cualquier otro producto con esa presentación ya lo encuentra listo.
-function ConfigureRepackingModal({ presentation, onClose, onSaved }: Readonly<{ presentation: Presentation; onClose: () => void; onSaved: () => void }>) {
-    const { t } = useTranslation()
+// Elige la línea de reempaque del SKU sin salir del producto. Se guarda en Rendimientos por línea como la línea
+// PRINCIPAL del SKU (el backend quita la marca a sus otras líneas). El rendimiento es de línea + SKU: si ya existe
+// (por ejemplo, del archivo de planta) solo se muestra; únicamente se pide cuando esa línea no lo tiene.
+function ConfigureRepackingModal({ skuCode, onClose, onSaved }: Readonly<{ skuCode: string; onClose: () => void; onSaved: () => void }>) {
+    const { t, i18n } = useTranslation()
+    const sku = skuCode.trim().toUpperCase()
     const options = useQuery({ queryKey: ["operationOptions", "maintenance"], queryFn: getOperationMaintenanceOptionsAPI, retry: false })
-    const { register, handleSubmit, formState: { errors } } = useForm<RepackingCapacityFormValues>({
-        resolver: zodResolver(repackingCapacityFormSchema),
-        defaultValues: { presentationId: presentation.id, isProvisional: true, isActive: true },
-    })
+    const capacities = useQuery({ queryKey: ["lineCapacities", "sku", sku], queryFn: () => getLineCapacitiesForSkuAPI(sku), retry: false })
+    const [chosenTemplateId, setChosenTemplateId] = useState<number | null | undefined>(undefined)
+    const [capacityText, setCapacityText] = useState("")
+    const [submitted, setSubmitted] = useState(false)
+    const rows = capacities.data ?? []
+    // Mientras no se elija otra, se propone la línea principal actual del SKU.
+    const templateId = chosenTemplateId === undefined ? rows.find(row => row.isPrimary && row.isActive)?.template.id ?? null : chosenTemplateId
+    const existing = templateId == null ? undefined : rows.find(row => row.template.id === templateId)
+    const lbPerHour = (value: number) => value.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: 4 })
+    const capacityOf = (id: number) => rows.find(row => row.template.id === id && row.isActive)
+    const templateOptions: SearchableSelectOption[] = (options.data?.templates ?? [])
+        .map(template => {
+            const capacity = capacityOf(template.id)
+            const base = `${template.code} · ${template.displayName}`
+            return { value: template.id, searchText: base, label: capacity ? `${base} · ${t("productSetup.repacking.withCapacity", { value: lbPerHour(capacity.capacityLbPerHour) })}` : base }
+        })
+        // Primero las líneas donde este SKU ya tiene rendimiento.
+        .sort((a, b) => Number(!!capacityOf(b.value)) - Number(!!capacityOf(a.value)) || a.label.localeCompare(b.label))
+    const parsed = lineCapacityFormSchema.safeParse({ templateId: templateId ?? undefined, skuCode: sku,
+        capacityLbPerHour: existing ? existing.capacityLbPerHour : toOptionalNumber(capacityText), isPrimary: true, isActive: true })
     const save = useMutation({
-        mutationFn: createRepackingCapacityAPI,
-        onSuccess: data => { if (data) toast.success(data.message); onSaved() },
+        mutationFn: async () => {
+            if (!parsed.success) return undefined
+            if (existing) return updateLineCapacityAPI(existing.id, { expectedVersion: existing.revision, capacityLbPerHour: existing.capacityLbPerHour, isPrimary: true, isActive: true })
+            return createLineCapacityAPI(parsed.data)
+        },
+        onSuccess: data => { if (data) { toast.success(data.message); onSaved() } },
         onError: error => showErrorToast(error),
     })
-    const disabled = save.isPending || options.isPending || options.isError
+    const loading = options.isPending || capacities.isPending
+    const failed = options.isError || capacities.isError
+    const disabled = save.isPending || loading || failed
+    const alreadyPrimary = !!existing?.isPrimary && existing.isActive
     return (
-        <Modal title={t("productSetup.repacking.configureTitle", { presentation: presentation.displayLabel })} onClose={onClose}>
+        <Modal title={t("productSetup.repacking.configureTitle", { sku })} onClose={onClose}>
             <p className="mb-4 text-sm text-ink-600">{t("productSetup.repacking.configureHint")}</p>
-            <form onSubmit={handleSubmit(values => save.mutate({ ...values, presentationId: presentation.id }))} noValidate>
-                {(options.isPending || options.isError) && <p role={options.isError ? "alert" : "status"} className="mb-4 text-ink-600">{t(options.isError ? "common.loadError" : "common.loading")}</p>}
-                <FormField label={t("lineCapacity.template")} htmlFor="setupRepackingTemplate" error={errors.templateId ? t("lineCapacity.repacking.templateRequired") : undefined} required>
-                    <Select id="setupRepackingTemplate" disabled={disabled} hasError={!!errors.templateId} defaultValue="" {...register("templateId", { setValueAs: toOptionalNumber })}>
-                        <option value="" disabled>{t("common.selectPlaceholder")}</option>
-                        {(options.data?.templates ?? []).map(template => <option key={template.id} value={template.id}>{template.code} · {template.displayName}</option>)}
-                    </Select>
+            <form noValidate onSubmit={event => { event.preventDefault(); setSubmitted(true); if (parsed.success && !alreadyPrimary) save.mutate() }}>
+                {(loading || failed) && <p role={failed ? "alert" : "status"} className="mb-4 text-ink-600">{t(failed ? "common.loadError" : "common.loading")}</p>}
+                <FormField label={t("productSetup.repacking.line")} htmlFor="setupRepackingTemplate" required
+                    error={submitted && templateId == null ? t("productSetup.repacking.lineRequired") : undefined}>
+                    <SearchableSelect inputId="setupRepackingTemplate" isDisabled={disabled} hasError={submitted && templateId == null}
+                        placeholder={t("productSetup.repacking.lineSearch")} options={templateOptions} maxMenuHeight={220}
+                        value={templateOptions.find(option => option.value === templateId) ?? null}
+                        filterOption={(option, input) => (option.data.searchText ?? option.label).toLowerCase().includes(input.trim().toLowerCase())}
+                        onChange={option => { setChosenTemplateId(option?.value ?? null); setCapacityText("") }} />
                 </FormField>
-                <FormField label={t("lineCapacity.capacity")} htmlFor="setupRepackingCapacity" error={errors.capacityLbPerHour ? getFieldErrorMessage(t, errors.capacityLbPerHour) ?? t("lineCapacity.repacking.capacityRequired") : undefined} required>
-                    <Input id="setupRepackingCapacity" type="number" step="any" min={0} disabled={disabled} hasError={!!errors.capacityLbPerHour} {...register("capacityLbPerHour", { setValueAs: toOptionalNumber })} />
-                </FormField>
-                <Checkbox id="setupRepackingProvisional" disabled={disabled} label={t("lineCapacity.repacking.provisionalLabel")} className="-mx-3 mb-5" {...register("isProvisional")} />
+                {templateId != null && existing && <p role="status" className="mb-5 rounded-control border border-line bg-surface px-3 py-2 text-sm">
+                    {t(alreadyPrimary ? "productSetup.repacking.alreadyPrimary" : "productSetup.repacking.existingCapacity", { value: lbPerHour(existing.capacityLbPerHour) })}
+                </p>}
+                {templateId != null && !existing && <>
+                    <p className="mb-3 text-sm text-ink-600">{t("productSetup.repacking.capacityMissing")}</p>
+                    <FormField label={t("productSetup.repacking.capacity")} htmlFor="setupRepackingCapacity" required
+                        error={submitted && !parsed.success ? t("productSetup.repacking.capacityRequired") : undefined}>
+                        <Input id="setupRepackingCapacity" type="number" step="any" min={0} disabled={disabled} hasError={submitted && !parsed.success}
+                            value={capacityText} onChange={event => setCapacityText(event.target.value)} />
+                    </FormField>
+                </>}
                 <div className="flex gap-3">
-                    <Button type="submit" disabled={disabled}>{save.isPending ? t("common.saving") : t("common.save")}</Button>
+                    <Button type="submit" disabled={disabled || alreadyPrimary}>{save.isPending ? t("common.saving") : t("common.save")}</Button>
                     <Button type="button" variant="secondary" onClick={onClose}>{t("common.cancel")}</Button>
                 </div>
             </form>
@@ -65,13 +93,14 @@ function ConfigureRepackingModal({ presentation, onClose, onSaved }: Readonly<{ 
 }
 
 // Paso "Reempaque": por cada SKU que sale desde bodega, qué plantilla y qué lb/h se aplican (las mismas que
-// usará la cotización). Si falta el rendimiento de su presentación, [Configurar] lo crea ahí mismo.
+// usará la cotización). [Configurar] / [Cambiar línea] eligen ahí mismo la línea de reempaque principal del SKU.
 export function ProductRepackingStep({ setup }: Readonly<{ setup: ProductSetup }>) {
     const { t, i18n } = useTranslation()
     const queryClient = useQueryClient()
     const { hasPermission } = usePermission()
-    const [configuring, setConfiguring] = useState<Presentation | null>(null)
-    const canConfigure = hasPermission("transformationSettings:create")
+    const [configuring, setConfiguring] = useState<string | null>(null)
+    // Crear un rendimiento nuevo y marcar uno existente como principal usan los dos permisos.
+    const canConfigure = hasPermission("transformationSettings:create") && hasPermission("transformationSettings:edit")
     const amount = (value: number, digits: number) => value.toLocaleString(numberLocale(i18n.language), { maximumFractionDigits: digits })
 
     function repackingCell(variant: ProductSetupVariant) {
@@ -103,19 +132,20 @@ export function ProductRepackingStep({ setup }: Readonly<{ setup: ProductSetup }
                             <Td>{t(`productVariant.form.fulfillmentRouteShort.${variant.fulfillmentRoute}`)}
                                 {variant.fulfillmentSource === "imported" && <span className="block text-xs text-ink-600">{t("productSetup.repacking.forcedByImported")}</span>}</Td>
                             <Td>{repackingCell(variant)}</Td>
-                            <Td>{variant.repacking.status === "missing" && variant.presentation && (canConfigure
-                                ? <Button type="button" variant="secondary" onClick={() => setConfiguring(variant.presentation)}>{t("productSetup.repacking.configure")}</Button>
-                                : <span className="text-sm text-ink-600">{t("productSetup.repacking.askConfigure")}</span>)}</Td>
+                            <Td>{variant.repacking.status !== "not_applicable" && (canConfigure
+                                ? <Button type="button" variant="secondary" onClick={() => setConfiguring(variant.skuCode)}>
+                                    {t(variant.repacking.status === "missing" ? "productSetup.repacking.configure" : "productSetup.repacking.change")}</Button>
+                                : variant.repacking.status === "missing" && <span className="text-sm text-ink-600">{t("productSetup.repacking.askConfigure")}</span>)}</Td>
                         </TableRow>)}
                         {setup.variants.length === 0 && <TableEmpty colSpan={5} message={t("productSetup.issues.no_sku")} />}
                     </TableBody>
                 </Table>
             </TableContainer>
             <p className="text-sm text-ink-600">{t("productSetup.repacking.catalogHint")} <Link className="font-medium underline" to="/admin/line-capacities">{t("lineCapacity.title")}</Link></p>
-            {configuring && <ConfigureRepackingModal presentation={configuring} onClose={() => setConfiguring(null)} onSaved={() => {
+            {configuring && <ConfigureRepackingModal skuCode={configuring} onClose={() => setConfiguring(null)} onSaved={() => {
                 setConfiguring(null)
                 void queryClient.invalidateQueries({ queryKey: ["productSetup"] })
-                void queryClient.invalidateQueries({ queryKey: ["repackingCapacities"] })
+                void queryClient.invalidateQueries({ queryKey: ["lineCapacities"] })
             }} />}
         </div>
     )

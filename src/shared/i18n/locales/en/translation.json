@@ -3114,7 +3114,7 @@
       "ingredients": "Optional. Added ingredients (salt, sugar...), outside the 100% recipe. Many products have none.",
       "presentation": "The presentation and how it is packed: units per box, boxes per pallet, fulfillment route and delivery term. Each product has a single SKU.",
       "packaging": "Each SKU's material: bag (unit), intermediate packaging if used (optional) and pallet materials (master case, pallet, corner board, stretch) or the pallet kit.",
-      "repacking": "The work of taking it out of the warehouse, bagging, boxing and palletizing. Charged with the repacking template and the presentation's lb/h; only SKUs shipped from the warehouse carry it.",
+      "repacking": "The work of taking it out of the warehouse, bagging, boxing and palletizing. Charged with the SKU's main repacking line and its yield (Line yields); only SKUs shipped from the warehouse carry it.",
       "summary": "Review everything. When finished, the product leaves draft and appears in the quoting tools."
     },
     "notApplicable": {
@@ -3157,10 +3157,20 @@
       "forcedByImported": "Has imported raw material: always ships from the warehouse",
       "configure": "Configure",
       "askConfigure": "Ask Production to configure it",
-      "configureTitle": "Repacking for {{presentation}}",
-      "configureHint": "It is saved in the throughput catalog for this presentation: any product with the same presentation will use it. If the lb/h or template change later, new quotes take the new value; saved ones do not change.",
+      "configureTitle": "Repacking line for {{sku}}",
+      "configureHint": "Choose the repacking line where this SKU is packed. It becomes its main line in Line yields and quotes use it with its yield.",
       "catalogHint": "All repacking throughputs are viewed and edited in",
-      "bySku": "line yield for this SKU"
+      "bySku": "line yield for this SKU",
+      "change": "Change line",
+      "line": "Repacking line",
+      "lineSearch": "Type the line code or name…",
+      "lineRequired": "Choose the repacking line.",
+      "withCapacity": "{{value}} lb/h",
+      "existingCapacity": "This line's yield for the SKU: {{value}} lb/h (already in Line yields). Saving makes it the main line.",
+      "alreadyPrimary": "This is already the SKU's main line ({{value}} lb/h).",
+      "capacityMissing": "This line has no yield for this SKU yet: enter the lb/h it packs.",
+      "capacity": "Yield (lb/h)",
+      "capacityRequired": "Enter a yield greater than 0."
     },
     "summary": {
       "supplyRoute": "How it is obtained",
@@ -3187,7 +3197,7 @@
       "no_sku": "Add at least one presentation (SKU).",
       "missing_unit": "missing the bag (unit material).",
       "missing_pallet": "missing pallet materials (master case, pallet…) or enable the pallet kit.",
-      "repacking_capacity_missing": "its presentation has no repacking throughput (and there is no general one).",
+      "repacking_capacity_missing": "this SKU has no repacking line (and no fallback yield).",
       "repacking_template_unavailable": "the repacking template is inactive or its line is unavailable.",
       "repacking_rate_required": "the GTQ/USD exchange rate is missing (in Production routes).",
       "presentation_missing_net_weight": "the presentation has no net weight.",

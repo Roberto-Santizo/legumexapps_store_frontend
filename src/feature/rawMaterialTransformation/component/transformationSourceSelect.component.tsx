@@ -72,7 +72,7 @@ export function TransformationSourceSelect({ setValue, initialCode, currentSourc
                 options={options}
                 value={value}
                 inputValue={input}
-                onInputChange={(next, meta) => { if (meta.action === "input-change") setInput(next) }}
+                onInputChange={(next, meta) => setInput(meta.action === "input-change" ? next : "")}
                 onChange={option => select(option?.value)}
                 filterOption={null}
                 isLoading={results.isFetching}

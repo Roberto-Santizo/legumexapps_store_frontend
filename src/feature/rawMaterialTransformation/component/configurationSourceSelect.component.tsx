@@ -43,7 +43,7 @@ export function ConfigurationSourceSelect({ code, name, onSelect, hasError = fal
             options={options}
             value={value}
             inputValue={input}
-            onInputChange={(next, meta) => { if (meta.action === "input-change") setInput(next) }}
+            onInputChange={(next, meta) => setInput(meta.action === "input-change" ? next : "")}
             onChange={option => {
                 const row = rows.find(candidate => candidate.id === option?.value)
                 if (row) onSelect(row)

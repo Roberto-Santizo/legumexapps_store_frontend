@@ -128,7 +128,7 @@ export function TransformationOperationSection({ control, setValue, getValues, c
         {hasProduct && options.data && !options.data.rate && operation?.mode !== "saved" && <p role="alert" className="mb-4 text-sm text-danger">{t("transformationOperation.missingRate")}</p>}
         {missingCapacity.length > 0 && <div role="alert" className="mb-4 rounded-control border border-danger p-3 text-sm text-ink-900">
             <p>{t("lineCapacity.missingInTransformation", { lines: missingCapacity.map(item => `${t(`transformationOperation.stages.${item.stage}`)} · ${item.template.code}`).join(", ") })}</p>
-            {hasPermission("transformationSettings:create") && <Link to={`${LINE_CAPACITIES_PATH}?sourceCode=${encodeURIComponent(sourceCode)}`} target="_blank" rel="noreferrer" className="mt-1 inline-block py-2 font-medium underline">{t("lineCapacity.open")}</Link>}
+            {hasPermission("transformationSettings:create") && <Link to={`${LINE_CAPACITIES_PATH}?skuCode=${encodeURIComponent(targetCode.toUpperCase())}`} target="_blank" rel="noreferrer" className="mt-1 inline-block py-2 font-medium underline">{t("lineCapacity.open")}</Link>}
         </div>}
         {hasProduct && options.data && routes.length === 0 && <p role="alert" className="mb-4 rounded-control border border-warning-border bg-warning-bg p-3 text-sm text-ink-900">{t("transformationOperation.noRouteForProduct")}</p>}
         {routes.length > 0 && <div className="mb-4">

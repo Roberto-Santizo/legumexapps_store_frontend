@@ -13,7 +13,9 @@ const issueSchema = z.object({ code: z.string(), sku: z.string().optional(), tot
 const repackingSchema = z.discriminatedUnion("status", [
     z.object({ status: z.literal("not_applicable") }),
     z.object({ status: z.literal("ready"), templateCode: z.string(), templateName: z.string(), capacityLbPerHour: z.number(),
-        valueUsdPerPound: z.number(), isProvisional: z.boolean(), general: z.boolean() }),
+        valueUsdPerPound: z.number(), isProvisional: z.boolean(), general: z.boolean(),
+        // true = rendimiento de la línea con el SKU de este producto (archivo de planta); falta en respuestas anteriores.
+        bySku: z.boolean().optional() }),
     z.object({ status: z.literal("missing"), code: z.string() }),
 ])
 

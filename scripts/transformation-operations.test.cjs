@@ -36,10 +36,11 @@ const configuration = { id: 1, revision: 1, displayName: "Synthetic banana", sou
     // Lb/h y estado de medida llegan resueltos desde el catálogo "Rendimientos por línea".
     stages: [{ stage: "reception", templateId: 1, inputState: "raw_material", capacityLbPerHour: 20000, conversionPercentage: 45, capacityId: 11, capacityRevision: 1 },
         { stage: "washing", templateId: 1, inputState: "washed", capacityLbPerHour: 1000, conversionPercentage: 80, capacityId: 12, capacityRevision: 1 }] }
-const lineCapacity = (id, stage, inputState, capacityLbPerHour, sourceCode = "BAN-RAW") => ({ id, source: { id: 3, code: sourceCode, displayName: "RAW BANANA" },
-    template: { id: 1, code: "RMP", displayName: "Reception", isActive: true, lineName: "Line 1", shift: "AM" }, stage, inputState, capacityLbPerHour,
-    isActive: true, revision: 1, updatedAt: "2026-11-25T15:00:00.000Z", transformationCount: 2 })
-const capacities = [lineCapacity(11, "reception", "raw_material", 20000), lineCapacity(12, "washing", "washed", 1000)]
+// Rendimientos por línea (2026-12-14): línea (plantilla) + SKU de salida, en libras de ese SKU.
+const lineCapacity = (id, templateId, capacityLbPerHour, skuCode = "BAN-FROZEN", isPrimary = false) => ({ id, skuCode, skuName: "FROZEN BANANA", skuKind: "processed",
+    template: { id: templateId, code: templateId === 1 ? "RMP" : "MOD-1REM2A", displayName: "Reception", isActive: true, lineCode: templateId === 1 ? "1RMPA" : "1REM2A", lineName: "Line 1", shift: "AM" },
+    capacityLbPerHour, isPrimary, isActive: true, revision: 1, updatedAt: "2026-11-25T15:00:00.000Z", transformationCount: 2 })
+const capacities = [lineCapacity(11, 1, 800), lineCapacity(12, 2, 1000, "PTC-MANGO-6X48", true)]
 // Reempaque general de prueba: Q800/h ÷ 1,000 lb/h = Q0.8/lb = USD 0.1/lb con la tasa 8 de las opciones.
 const repacking = { id: 5, template: { id: 1, code: "REEMPAQUE", displayName: "Reempaque", isActive: true, lineName: "Line 1", hourlyCostGtq: 800 }, presentation: null,
     capacityLbPerHour: 1000, isProvisional: true, isActive: true, revision: 1, updatedAt: "2026-11-27T15:00:00.000Z" }
@@ -302,8 +303,13 @@ test("a configuration stage only references its template: lb/h and measurement s
     assert.equal(schemas.conversionIsDerived("washed", "frozen"), false)
     assert.equal(schemas.operationConfigurationSchema.safeParse({ ...values, stages: [stages[0], stages[0]] }).success, false)
     assert.equal(schemas.operationRateSchema.safeParse({ gtqPerUsd: 8, rateDate: "2026-02-30", source: "Test", expectedVersion: 0 }).success, false)
-    assert.equal(schemas.lineCapacityFormSchema.safeParse({ unprocessedRawMaterialId: 3, templateId: 1, stage: "trimming", inputState: "washed", capacityLbPerHour: 0, isActive: true }).success, false)
-    assert.equal(schemas.lineCapacityFormSchema.safeParse({ unprocessedRawMaterialId: 3, templateId: 1, stage: "trimming", inputState: "washed", capacityLbPerHour: 350, isActive: true }).success, true)
+    // Rendimiento = línea + SKU (en mayúsculas) + lb/h; sin origen, etapa ni estado de medida.
+    const capacityValues = { templateId: 1, skuCode: " ptc-mango-6x48 ", capacityLbPerHour: 350, isPrimary: false, isActive: true }
+    assert.equal(schemas.lineCapacityFormSchema.safeParse({ ...capacityValues, capacityLbPerHour: 0 }).success, false)
+    assert.equal(schemas.lineCapacityFormSchema.safeParse({ ...capacityValues, skuCode: "  " }).success, false)
+    assert.equal(schemas.lineCapacityFormSchema.safeParse({ ...capacityValues, skuCode: "X".repeat(61) }).success, false)
+    assert.deepEqual(schemas.lineCapacityFormSchema.parse({ ...capacityValues, stage: "trimming", inputState: "washed" }), { ...capacityValues, skuCode: "PTC-MANGO-6X48" })
+    assert.equal(schemas.lineCapacitySchema.safeParse(capacities[0]).success, true)
 })
 
 test("stages without a current line throughput are not offered as lines and are reported instead", () => {
@@ -314,7 +320,7 @@ test("stages without a current line throughput are not offered as lines and are 
     assert.deepEqual(util.stagesMissingCapacity(options, "BAN-RAW", "BAN-FROZEN"), [])
 })
 
-test("line capacity API: paginated search with source filter, full list per source and identity-free edits", async () => {
+test("line capacity API: paginated search with SKU filter, full list per SKU, identity-free edits and the plant file load", async () => {
     const calls = []
     const api = loader({
         "@/shared/api/api": { __esModule: true, default: {
@@ -324,15 +330,15 @@ test("line capacity API: paginated search with source filter, full list per sour
         } },
         "@/shared/api/handleApiError": { handleApiError(error) { throw error } },
     })("src/feature/rawMaterialTransformation/api/lineCapacity.api.ts")
-    assert.equal((await api.getLineCapacitiesAPI({ page: 1, search: "  piña ", sourceCode: "MP1" })).meta.total, 2)
-    assert.deepEqual(calls[0], ["get", "/line-capacities", { params: { page: 1, search: "piña", sourceCode: "MP1" } }])
-    assert.equal((await api.getLineCapacitiesForSourceAPI("BAN-RAW")).length, 2)
-    assert.deepEqual(calls[1][2], { params: { sourceCode: "BAN-RAW" } })
-    assert.equal((await api.getLineCapacityAPI(11)).capacityLbPerHour, 20000)
-    await api.createLineCapacityAPI({ unprocessedRawMaterialId: 3, templateId: 1, stage: "reception", inputState: "raw_material", capacityLbPerHour: 20000, isActive: true })
-    assert.deepEqual(calls[3], ["post", "/line-capacities", { unprocessedRawMaterialId: 3, templateId: 1, stage: "reception", inputState: "raw_material", capacityLbPerHour: 20000, isActive: true }])
-    assert.equal((await api.updateLineCapacityAPI(11, { inputState: "raw_material", capacityLbPerHour: 18000, isActive: true, expectedVersion: 1 })).data.recalculatedTransformations, 2)
-    assert.deepEqual(calls[4], ["put", "/line-capacities/11", { inputState: "raw_material", capacityLbPerHour: 18000, isActive: true, expectedVersion: 1 }])
+    assert.equal((await api.getLineCapacitiesAPI({ page: 1, search: "  piña ", skuCode: "PTC1" })).meta.total, 2)
+    assert.deepEqual(calls[0], ["get", "/line-capacities", { params: { page: 1, search: "piña", skuCode: "PTC1" } }])
+    assert.equal((await api.getLineCapacitiesForSkuAPI("BAN-FROZEN")).length, 2)
+    assert.deepEqual(calls[1][2], { params: { skuCode: "BAN-FROZEN" } })
+    assert.equal((await api.getLineCapacityAPI(11)).capacityLbPerHour, 800)
+    await api.createLineCapacityAPI({ templateId: 1, skuCode: "BAN-FROZEN", capacityLbPerHour: 800, isPrimary: false, isActive: true })
+    assert.deepEqual(calls[3], ["post", "/line-capacities", { templateId: 1, skuCode: "BAN-FROZEN", capacityLbPerHour: 800, isPrimary: false, isActive: true }])
+    assert.equal((await api.updateLineCapacityAPI(11, { capacityLbPerHour: 900, isPrimary: true, isActive: true, expectedVersion: 1 })).data.recalculatedTransformations, 2)
+    assert.deepEqual(calls[4], ["put", "/line-capacities/11", { capacityLbPerHour: 900, isPrimary: true, isActive: true, expectedVersion: 1 }])
 })
 
 for (const language of ["es", "en"]) {
@@ -347,7 +353,8 @@ for (const language of ["es", "en"]) {
             "@/feature/rawMaterialTransformation/api/unprocessedRawMaterial.api": { getUnprocessedRawMaterialsAPI: async () => ({ data: [source], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } }), getUnprocessedRawMaterialAPI: async () => ({ data: source }),
                 downloadUnprocessedRawMaterialsWorkbookAPI: async () => undefined, previewUnprocessedRawMaterialsBulkAPI: async () => undefined, confirmUnprocessedRawMaterialsBulkAPI: async () => undefined },
             "@/shared/api/bulkImport.api": { BulkImportApiError: class BulkImportApiError extends Error { rowErrors = [] } },
-            "@/feature/rawMaterialTransformation/api/lineCapacity.api": { getLineCapacitiesForSourceAPI: async () => capacities, getLineCapacitiesAPI: async () => ({ data: capacities, meta: { page: 1, limit: 10, total: 2, totalPages: 1 } }),
+            "@/feature/rawMaterialTransformation/api/lineCapacity.api": { getLineCapacitiesForSkuAPI: async () => capacities,
+                downloadLineCapacitiesWorkbookAPI: async () => undefined, previewLineCapacitiesBulkAPI: async () => undefined, confirmLineCapacitiesBulkAPI: async () => undefined, getLineCapacitiesAPI: async () => ({ data: capacities, meta: { page: 1, limit: 10, total: 2, totalPages: 1 } }),
                 getLineCapacityAPI: async () => capacities[0], createLineCapacityAPI: async () => {}, updateLineCapacityAPI: async () => {} },
             "@/feature/rawMaterialTransformation/api/repackingCapacity.api": { getRepackingCapacitiesAPI: async () => [repacking], createRepackingCapacityAPI: async () => {}, updateRepackingCapacityAPI: async () => {} },
             "@/feature/processingCost/api/processingCost.api": { getProcessingCostsPaginatedAPI: async () => ({ data: [], meta: { page: 1, limit: 100, total: 0, totalPages: 0 } }) },
@@ -362,8 +369,7 @@ for (const language of ["es", "en"]) {
         client.setQueryData(["repackingCapacities"], [repacking])
         client.setQueryData(["presentations"], { data: [] })
         client.setQueryData(["operationRate"], options.rate)
-        client.setQueryData(["lineCapacities", "source", "ban-raw"], capacities)
-        client.setQueryData(["lineCapacities", "source", "ban-fin"], [lineCapacity(21, "washing", "frozen", 1000, "BAN-FIN")])
+        client.setQueryData(["lineCapacities", "sku", "BAN-FROZEN"], [capacities[0]])
         function render(Component, props, entry = "/admin/production-parameters", routePath = "*") {
             return renderToStaticMarkup(React.createElement(QueryClientProvider, { client }, React.createElement(MemoryRouter, { initialEntries: [entry] },
                 React.createElement(Routes, {}, React.createElement(Route, { path: routePath, element: React.createElement(Component, props) })))))
@@ -405,35 +411,28 @@ for (const language of ["es", "en"]) {
         assert.equal(emptyEditor.includes('value="20000"'), false)
         const populatedEditor = render(editor, { configuration, templates: options.templates, onSaved() {}, onCancel() {} })
         assert.ok(populatedEditor.includes(i18n.t("transformationOperation.capacity")))
-        // Costo por etapa en vivo: C = A × % y Costo lb = B ÷ C, con la Σ al final (B = Q1454, tasa 8).
-        // Recepción (materia prima) no pide %: usa el rendimiento de cada transformación, así que sin un
-        // rendimiento de vista previa no se calcula; lavado (intermedio, 80 %) sí.
+        // Costo por etapa en vivo: Costo lb = B ÷ lb/h del SKU (conversión 100 %), con la Σ al final (B = Q1454, tasa 8).
+        // Las dos etapas usan la línea RMP, que con BAN-FROZEN rinde 800 lb/h.
         const fmt = (value, decimals) => value.toLocaleString(i18n.language === "en" || String(i18n.language).startsWith("en") ? "en-US" : "es-GT", { maximumFractionDigits: decimals })
         const boardEditor = render(editor, { configuration, templates: options.templates, rate: options.rate, onSaved() {}, onCancel() {} })
         assert.ok(boardEditor.includes(i18n.t("transformationOperation.boardTitle")))
         assert.ok(boardEditor.includes(i18n.t("transformationOperation.boardTotal")))
-        assert.ok(boardEditor.includes(i18n.t("transformationOperation.conversionFromYield")))
-        assert.ok(boardEditor.includes(`id="config-preview-yield"`))
-        assert.equal(/<input[^>]*id="stage-conversion-0"/.test(boardEditor), false)
-        assert.ok(/<input[^>]*id="stage-conversion-1"/.test(boardEditor))
+        // Ya no hay % de conversión por etapa ni rendimiento de vista previa.
+        assert.equal(boardEditor.includes(`id="config-preview-yield"`), false)
+        assert.equal(/id="stage-conversion-\d"/.test(boardEditor), false)
         assert.ok(boardEditor.includes(fmt(800, 2)))
         assert.ok(boardEditor.includes(`Q ${fmt(1454 / 800, 4)}`))
-        assert.equal(boardEditor.includes(`Q ${fmt(1454 / 9000, 4)}`), false)
+        assert.ok(boardEditor.includes(`Q ${fmt(2 * 1454 / 800, 4)}`))
         assert.ok(boardEditor.includes(`$ ${fmt(1454 / 800 / 8, 6)}`))
-        // Recorte medido en producto terminado (estado de salida): 100 % fijo, sin campo.
-        const finishedEditor = render(editor, { configuration: { ...configuration, sourceCode: "BAN-FIN", stages: [{ ...configuration.stages[1], inputState: "frozen" }] }, templates: options.templates, rate: options.rate, onSaved() {}, onCancel() {} })
-        assert.ok(finishedEditor.includes(i18n.t("transformationOperation.conversionFull", { state: i18n.t("transformationOperation.states.frozen") })))
-        assert.equal(/<input[^>]*id="stage-conversion-0"/.test(finishedEditor), false)
-        assert.ok(finishedEditor.includes(fmt(1000, 2)))
         assert.ok(boardEditor.includes("Synthetic rate"))
-        // Las lb/h y el estado se muestran del catálogo, sin campos para escribirlos.
+        // Las lb/h se muestran del catálogo (línea + SKU), sin campos para escribirlas.
         assert.equal(/<input[^>]*id="stage-capacity-0"/.test(boardEditor), false)
         assert.equal(boardEditor.includes(`id="stage-state-0"`), false)
-        assert.ok(boardEditor.includes(`${fmt(20000, 4)} lb/h · ${i18n.t("transformationOperation.states.raw_material")}`))
+        assert.ok(boardEditor.includes(i18n.t("lineCapacity.inline.value", { value: fmt(800, 4), sku: "BAN-FROZEN" })))
         assert.ok(boardEditor.includes(i18n.t("lineCapacity.fromCatalog")))
         // Sin rendimiento: la captura se ofrece en la misma ruta, sin enlace a otra pantalla.
-        client.setQueryData(["lineCapacities", "source", "ban-new"], [])
-        const missingEditor = render(editor, { configuration: { ...configuration, sourceCode: "BAN-NEW" }, templates: options.templates, rate: options.rate, onSaved() {}, onCancel() {} })
+        client.setQueryData(["lineCapacities", "sku", "BAN-NEW"], [])
+        const missingEditor = render(editor, { configuration: { ...configuration, targetCode: "ban-new" }, templates: options.templates, rate: options.rate, onSaved() {}, onCancel() {} })
         assert.ok(missingEditor.includes(i18n.t("lineCapacity.missingShort")))
         assert.ok(missingEditor.includes(i18n.t("lineCapacity.inline.save")))
         assert.ok(/<input[^>]*type="number"[^>]*name="capacityLbPerHour"/.test(missingEditor))
@@ -443,6 +442,11 @@ for (const language of ["es", "en"]) {
         const capacitiesHtml = render(capacitiesPage, {}, "/admin/line-capacities")
         assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.title")))
         assert.ok(capacitiesHtml.includes('href="/admin/line-capacities/create"'))
+        // Línea + SKU en la tabla, y la carga del archivo de planta en la misma pantalla.
+        assert.ok(capacitiesHtml.includes("1REM2A") && capacitiesHtml.includes("PTC-MANGO-6X48"))
+        assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.sku")))
+        assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.bulk.title")))
+        assert.equal(capacitiesHtml.includes(i18n.t("transformationOperation.states.raw_material")), false)
         // Reempaque vive en la misma pantalla: fila general marcada como provisional, costo/lb = Q/h ÷ lb/h (÷ tasa).
         assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.repacking.title")))
         assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.repacking.general")))

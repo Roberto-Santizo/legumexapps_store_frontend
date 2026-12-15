@@ -8,16 +8,15 @@ import { useForm, useFieldArray, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslation } from "react-i18next"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { OPERATION_STAGES, PRODUCT_STATES, conversionFollowsYield, conversionIsDerived, operationConfigurationSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
+import { OPERATION_STAGES, PRODUCT_STATES, operationConfigurationSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 import type { OperationConfiguration, OperationConfigurationValues, OperationRate, OperationTemplate } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 import { saveOperationConfigurationAPI, getOperationOptionsAPI } from "@/feature/rawMaterialTransformation/api/transformationConfiguration.api"
-import { getLineCapacitiesForSourceAPI } from "@/feature/rawMaterialTransformation/api/lineCapacity.api"
+import { getLineCapacitiesForSkuAPI } from "@/feature/rawMaterialTransformation/api/lineCapacity.api"
 import { getUnprocessedRawMaterialsAPI } from "@/feature/rawMaterialTransformation/api/unprocessedRawMaterial.api"
 import { Input } from "@/shared/component/input.component"
 import { Select } from "@/shared/component/select.component"
 import { Button } from "@/shared/component/button.component"
 import { FormField } from "@/shared/component/formField.component"
-import { toOptionalNumber } from "@/shared/form/toOptionalNumber"
 import { showErrorToast } from "@/shared/i18n/showErrorToast"
 import { SearchableSelect } from "@/shared/component/searchableSelect.component"
 import { ConfigurationSourceSelect } from "@/feature/rawMaterialTransformation/component/configurationSourceSelect.component"
@@ -50,7 +49,7 @@ export function OperationConfigurationEditor({ configuration, initialValues, tem
     }, [])
     const { register, control, handleSubmit, setValue, setError, clearErrors, formState } = useForm<OperationConfigurationValues>({
         resolver: zodResolver(operationConfigurationSchema), defaultValues: initialValues ?? (configuration ? { ...configuration, expectedVersion: configuration.revision,
-            stages: configuration.stages.map(({ stage, templateId, conversionPercentage }) => ({ stage, templateId, conversionPercentage })) }
+            stages: configuration.stages.map(({ stage, templateId }) => ({ stage, templateId })) }
             : { displayName: "", sourceCode, sourceName, targetCode, targetName, isActive: true, expectedVersion: 0, stages: [] }),
     })
     const { errors } = formState
@@ -58,7 +57,7 @@ export function OperationConfigurationEditor({ configuration, initialValues, tem
     const remainingStages = OPERATION_STAGES.filter(stage => !fields.some(field => field.stage === stage))
     const [focusStage, setFocusStage] = useState<number | null>(null)
     const addStage = (stage: typeof OPERATION_STAGES[number]) => {
-        append({ stage, templateId: Number.NaN, conversionPercentage: undefined }, { shouldFocus: false })
+        append({ stage, templateId: Number.NaN }, { shouldFocus: false })
         setFocusStage(fields.length)
     }
     useEffect(() => {
@@ -68,12 +67,9 @@ export function OperationConfigurationEditor({ configuration, initialValues, tem
         setFocusStage(null)
     }, [focusStage, fields.length])
     const values = useWatch({ control })
-    // Rendimiento solo para la vista previa: no se guarda; cada transformación usa el suyo.
-    const [previewYield, setPreviewYield] = useState<number | undefined>(undefined)
     const targetState = values.targetState ?? configuration?.targetState
-    // Lb/h y estado de medida de cada etapa: del catálogo "Rendimientos por línea" de este origen.
     const selectedSource = (values.sourceCode ?? "").trim()
-    // Si no se escribe otro, la vista previa usa la recuperación de la materia prima de origen (p. ej. 45 %).
+    // Lb/h de cada etapa: del catálogo "Rendimientos por línea", línea + SKU de salida de esta ruta.
     const selectedTarget = (values.targetCode ?? "").trim()
     const matching = useQuery({ queryKey: ["operationOptions", "identity", selectedSource.toLowerCase(), selectedTarget.toLowerCase()],
         queryFn: () => getOperationOptionsAPI({ sourceCode: selectedSource, targetCode: selectedTarget }), enabled: !!selectedSource && !!selectedTarget, retry: false })
@@ -82,21 +78,18 @@ export function OperationConfigurationEditor({ configuration, initialValues, tem
         enabled: selectedSource !== "", retry: false })
     const source = sourceLookup.data?.data.find(row => row.code.toLowerCase() === selectedSource.toLowerCase()) ?? null
     const sourceYield = source?.yieldPercentage ?? undefined
-    const effectiveYield = previewYield ?? sourceYield
-    const capacities = useQuery({ queryKey: ["lineCapacities", "source", selectedSource.toLowerCase()], queryFn: () => getLineCapacitiesForSourceAPI(selectedSource), enabled: selectedSource !== "", retry: false })
-    const capacityOf = (row?: { stage?: string; templateId?: number }) => capacities.data?.find(item => item.isActive && item.stage === row?.stage && item.template.id === row?.templateId)
-    const derived = (inputState?: OperationConfigurationValues["targetState"]) => !!inputState && !!targetState && conversionIsDerived(inputState, targetState)
-    const conversionOf = (inputState: OperationConfigurationValues["targetState"] | undefined, conversionPercentage?: number) =>
-        !inputState ? undefined : conversionFollowsYield(inputState) ? effectiveYield : derived(inputState) ? 100 : conversionPercentage
-    // Al guardar: cada etapa necesita su rendimiento vigente y, si se mide en un estado intermedio, su % propio.
+    const skuKey = selectedTarget.toUpperCase()
+    const capacities = useQuery({ queryKey: ["lineCapacities", "sku", skuKey], queryFn: () => getLineCapacitiesForSkuAPI(skuKey), enabled: skuKey !== "", retry: false })
+    const capacityOf = (row?: { templateId?: number }) => capacities.data?.find(item => item.isActive && item.template.id === row?.templateId)
+    // Las lb/h se miden en libras del SKU de salida: la conversión de cada etapa es 100 % (2026-12-14).
+    const conversionOf = (capacity?: { capacityLbPerHour: number }) => capacity ? 100 : undefined
+    // Al guardar: cada etapa de una ruta activa necesita el rendimiento vigente de su línea con el SKU de salida.
     const [previousTemplatesKept, setPreviousTemplatesKept] = useState<Set<string>>(() => new Set())
     const [blocked, setBlocked] = useState(false)
-    // La ruta lista para enviar: el % solo viaja en estados intermedios; null si falta un rendimiento o un %.
+    // La ruta lista para enviar (sin % por etapa); null si a una etapa le falta su rendimiento.
     const prepareRoute = (form: OperationConfigurationValues): OperationConfigurationValues | null => {
-        const rows = form.stages.map(stage => ({ stage, capacity: capacityOf(stage) }))
-        if (form.isActive && rows.some(({ stage, capacity }) => !capacity || (!conversionIsDerived(capacity.inputState, form.targetState) && stage.conversionPercentage === undefined))) return null
-        return { ...form, stages: rows.map(({ stage, capacity }) =>
-            capacity && conversionIsDerived(capacity.inputState, form.targetState) ? { ...stage, conversionPercentage: undefined } : stage) }
+        if (form.isActive && form.stages.some(stage => !capacityOf(stage))) return null
+        return { ...form, stages: form.stages.map(({ stage, templateId }) => ({ stage, templateId })) }
     }
     // Valida el formulario de la ruta (mismos avisos que "Guardar") y la devuelve preparada, o null.
     const validatedRoute = () => new Promise<OperationConfigurationValues | null>(resolve => {
@@ -120,10 +113,7 @@ export function OperationConfigurationEditor({ configuration, initialValues, tem
             onSaved(result.data)
         }, onError: showErrorToast })
     useUnsavedChangesWarning(formState.isDirty && !mutation.isPending && !formState.isSubmitting && !formState.isSubmitSuccessful)
-    const capacityBlocked = values.isActive && (values.stages ?? []).some(stage => {
-        const capacity = capacityOf(stage)
-        return !capacity || (targetState && !conversionIsDerived(capacity.inputState, targetState) && stage.conversionPercentage === undefined)
-    })
+    const capacityBlocked = values.isActive && (values.stages ?? []).some(stage => !capacityOf(stage))
     useEffect(() => {
         if (blocked && !capacityBlocked) { setBlocked(false); clearErrors("root") }
     }, [blocked, capacityBlocked, clearErrors])
@@ -138,10 +128,9 @@ export function OperationConfigurationEditor({ configuration, initialValues, tem
         const row = values.stages?.[index]
         const template = templates.find(template => template.id === row?.templateId)
         const capacity = capacityOf(row)
-        return { key: field.id, stage: field.stage, row, template, capacity, preview: operationStagePreview(capacity?.capacityLbPerHour, conversionOf(capacity?.inputState, row?.conversionPercentage), template ? templateHourlyCost(template) : undefined, rate?.gtqPerUsd) }
+        return { key: field.id, stage: field.stage, row, template, capacity, preview: operationStagePreview(capacity?.capacityLbPerHour, conversionOf(capacity), template ? templateHourlyCost(template) : undefined, rate?.gtqPerUsd) }
     })
     const total = operationBoardTotal(board.map(item => item.preview))
-    const targetStateLabel = targetState ? t(`transformationOperation.states.${targetState}`) : t("transformationOperation.states.frozen")
     const textFields = ["displayName", "targetCode", "targetName"] as const
     const generalFields = <div className="grid gap-x-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
@@ -184,7 +173,6 @@ export function OperationConfigurationEditor({ configuration, initialValues, tem
             {fields.map((field, index) => {
                 const { template, preview, capacity } = board[index]
                 const row = values.stages?.[index]
-                const inputState = capacity?.inputState
                 const error = errors.stages?.[index]
                 return <div key={field.id} id={`configuration-stage-${index}`} className="scroll-mt-[calc(var(--admin-header-height,77px)+var(--operation-summary-height,48px)+1rem)] rounded-control border border-line bg-canvas p-4">
                     <div className="mb-3 flex items-center justify-between gap-3">
@@ -211,27 +199,17 @@ export function OperationConfigurationEditor({ configuration, initialValues, tem
                         </FormField>
                         <div id={`stage-capacity-${index}`} className="mb-5 min-w-0">
                             <span className="mb-1.5 block text-sm font-medium text-ink-900">{t("transformationOperation.capacity")}</span>
-                            {row?.templateId && Number.isFinite(row.templateId) && !capacities.isLoading && !capacities.isError
-                                ? <StageCapacityInlineEditor key={`${source?.id ?? selectedSource}:${field.stage}:${row.templateId}:${capacity?.id ?? "new"}:${capacity?.revision ?? 0}`}
-                                    source={source} stage={field.stage} templateId={row.templateId} capacity={capacity} onSaved={() => clearErrors("root")}
-                                    manHours={{ targetState, recoveryPercentage: sourceYield, conversionPercentage: row.conversionPercentage,
+                            {!skuKey ? <p className="text-sm text-ink-600">{t("lineCapacity.inline.skuMissing")}</p>
+                                : row?.templateId && Number.isFinite(row.templateId) && !capacities.isLoading && !capacities.isError
+                                ? <StageCapacityInlineEditor key={`${skuKey}:${row.templateId}:${capacity?.id ?? "new"}:${capacity?.revision ?? 0}`}
+                                    skuCode={skuKey} templateId={row.templateId} capacity={capacity} onSaved={() => clearErrors("root")}
+                                    manHours={{ targetState, recoveryPercentage: sourceYield,
                                         hourlyCostGtq: (() => { const template = templates.find(item => item.id === row.templateId); return template ? templateHourlyCost(template) : undefined })() }} />
                                 : <p className="text-sm text-ink-600">{t(capacities.isError ? "common.loadError" : capacities.isLoading ? "common.loading" : "lineCapacity.missingShort")}</p>}
                             {(previousTemplatesKept.has(field.id) || configuration?.stages.some(stage => stage.stage === field.stage && stage.templateId !== row?.templateId))
                                 && <p className="mt-2 text-xs text-ink-600">{t("lineCapacity.inline.previousKept")}</p>}
                         </div>
-                        {(!capacity || derived(inputState))
-                            ? <div className="mb-5">
-                                <span className="mb-1.5 block text-sm font-medium text-ink-900">{t("transformationOperation.conversion")}</span>
-                                <p id={`stage-conversion-${index}`} className="flex min-h-control items-center rounded-control border border-line bg-surface px-3 text-sm text-ink-900">
-                                    {!inputState ? "—" : conversionFollowsYield(inputState) ? t("transformationOperation.conversionFromYield") : t("transformationOperation.conversionFull", { state: targetStateLabel })}
-                                </p>
-                            </div>
-                            : <FormField label={t("transformationOperation.conversion")} htmlFor={`stage-conversion-${index}`} required error={error?.conversionPercentage || (blocked && row?.conversionPercentage === undefined) ? errorText : undefined}>
-                                <Input id={`stage-conversion-${index}`} type="number" step="any" min="0" max="100" {...register(`stages.${index}.conversionPercentage`, { setValueAs: toOptionalNumber })} />
-                            </FormField>}
                     </div>
-                    {capacity && !derived(inputState) && <p className="-mt-2 mb-2 text-xs text-ink-600">{t("transformationOperation.conversionOwnHint")}</p>}
                     {template && <p className="text-sm text-ink-600">{template.lineName} · {template.shift} · {t("transformationOperation.revision", { value: template.revision })}</p>}
                     {template && template.includedPositions !== undefined && <p className="mt-1 text-sm font-medium text-ink-900">
                         {template.resourceType && template.resourceType !== "labor" ? t("transformationOperation.noStaff") : t("transformationOperation.staffCount", { count: template.includedPositions })}</p>}
@@ -250,31 +228,21 @@ export function OperationConfigurationEditor({ configuration, initialValues, tem
         {fields.length > 0 && <section aria-labelledby="operation-board-title" className="space-y-2">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <h3 id="operation-board-title" className="text-base font-semibold text-ink-900">{t("transformationOperation.boardTitle")}</h3>
-                {board.some(item => item.capacity && conversionFollowsYield(item.capacity.inputState)) && <div className="w-full sm:w-64">
-                    <label htmlFor="config-preview-yield" className="mb-1 block text-sm font-medium text-ink-900">{t("transformationOperation.previewYield")}</label>
-                    <Input id="config-preview-yield" type="number" step="any" min="0" max="100" value={previewYield ?? sourceYield ?? ""}
-                        onChange={event => setPreviewYield(toOptionalNumber(event.target.value))} />
-                    <p className="mt-1 text-xs text-ink-600">{previewYield === undefined && sourceYield !== undefined ? t("transformationOperation.previewYieldFromSource", { value: number(sourceYield, 2) }) : t("transformationOperation.previewYieldHint")}</p>
-                </div>}
             </div>
             <div className="overflow-x-auto rounded-control border border-line">
                 <table className="w-full min-w-[720px] text-left text-sm text-ink-900">
-                    <thead className="bg-canvas"><tr>{["template", "capacity", "inputState", "hourlyCost", "conversion", "equivalent", "costPerPoundGtq", "unitCost"].map(key =>
+                    <thead className="bg-canvas"><tr>{["template", "capacity", "hourlyCost", "equivalent", "costPerPoundGtq", "unitCost"].map(key =>
                         <th key={key} className="p-3 font-medium">{t(`transformationOperation.${key}`)}</th>)}</tr></thead>
-                    <tbody>{board.map(({ key, stage, row, template, capacity, preview }) => <tr key={key} className="border-t border-line tabular-nums">
+                    <tbody>{board.map(({ key, stage, template, capacity, preview }) => <tr key={key} className="border-t border-line tabular-nums">
                         <td className="p-3"><strong>{t(`transformationOperation.stages.${stage}`)}</strong><span className="block text-xs text-ink-600">{template?.code ?? "—"}</span></td>
                         <td className="p-3">{typed(capacity?.capacityLbPerHour, 2)}</td>
-                        <td className="p-3">{capacity ? t(`transformationOperation.states.${capacity.inputState}`) : "—"}</td>
                         <td className="p-3">{template ? <>Q {money(templateHourlyCost(template))}{templateHourlyCost(template) !== template.hourlyCostGtq && <span className="block text-xs text-ink-600">{t("transformationOperation.hourlyBreakdown", { labor: money(template.hourlyCostGtq), equipment: money(templateHourlyCost(template) - template.hourlyCostGtq) })}</span>}</> : "—"}</td>
-                        <td className="p-3">{capacity && conversionFollowsYield(capacity.inputState)
-                            ? <>{typed(effectiveYield, 2, "%")}<span className="block text-xs text-ink-600">{t("transformationOperation.yieldShort")}</span></>
-                            : typed(conversionOf(capacity?.inputState, row?.conversionPercentage), 2, "%")}</td>
                         <td className="p-3">{preview ? number(preview.equivalentLbPerHour, 2) : "—"}</td>
                         <td className="p-3">{preview ? `Q ${number(preview.costGtqPerPound, 4)}` : "—"}</td>
                         <td className="p-3 font-semibold">{preview?.costUsdPerPound != null ? `$ ${number(preview.costUsdPerPound, 6)}` : "—"}</td>
                     </tr>)}</tbody>
                     <tfoot><tr className="border-t-2 border-line bg-canvas font-semibold tabular-nums">
-                        <td className="p-3" colSpan={6}>{t("transformationOperation.boardTotal")}</td>
+                        <td className="p-3" colSpan={4}>{t("transformationOperation.boardTotal")}</td>
                         <td className="p-3">{total ? `Q ${number(total.costGtqPerPound, 4)}` : "—"}</td>
                         <td className="p-3">{total?.costUsdPerPound != null ? `$ ${number(total.costUsdPerPound, 6)}` : "—"}</td>
                     </tr></tfoot>

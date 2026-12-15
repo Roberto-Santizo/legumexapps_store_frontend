@@ -46,7 +46,7 @@ async function translation(language) {
     await i18n.init({ lng: language, resources: { [language]: { translation: require(`../src/shared/i18n/locales/${language}/translation.json`) } } })
     return { i18n, "react-i18next": { useTranslation: () => ({ t: i18n.t.bind(i18n), i18n }) } }
 }
-const capacity = { id: 8, revision: 3, capacityLbPerHour: 2200, inputState: "frozen", isActive: true, transformationCount: 4 }
+const capacity = { id: 8, revision: 3, skuCode: "PIN-CUB-IQF", capacityLbPerHour: 2200, isPrimary: true, isActive: true, transformationCount: 4 }
 
 test("navigation confirmation only applies to same-origin route changes with a plain left click", () => {
     const { shouldConfirmNavigation } = loader()("src/shared/hook/useUnsavedChangesWarning.ts")
@@ -145,12 +145,6 @@ test("remembered values use a scoped key and tolerate blocked or unavailable loc
     }
 })
 
-test("stage defaults remain raw material for reception/washing and frozen for all later stages", () => {
-    const { defaultInputState } = loader()(prefix + "util/lineCapacityDefaults.ts")
-    for (const stage of ["reception", "washing"]) assert.equal(defaultInputState(stage), "raw_material")
-    for (const stage of ["trimming", "processing", "freezing"]) assert.equal(defaultInputState(stage), "frozen")
-})
-
 for (const language of ["es", "en"]) test(`inline capacities render existing/missing values according to create/edit permissions (${language})`, async () => {
     const tr = await translation(language)
     for (const existing of [false, true]) for (const permission of ["none", "create", "edit"]) {
@@ -160,16 +154,16 @@ for (const language of ["es", "en"]) test(`inline capacities render existing/mis
             "@/shared/auth/usePermission": { usePermission: () => ({ hasPermission: name => name === `transformationSettings:${permission}` }) },
             "@/feature/rawMaterialTransformation/api/lineCapacity.api": { createLineCapacityAPI() {}, updateLineCapacityAPI() {} },
         })(prefix + "component/stageCapacityInlineEditor.component.tsx")
-        const html = renderToStaticMarkup(React.createElement(QueryClientProvider, { client }, React.createElement(StageCapacityInlineEditor, { source: { id: 3, code: "PIN-RAW" }, stage: "freezing", templateId: 2, capacity: existing ? capacity : undefined, onSaved() {} })))
+        const html = renderToStaticMarkup(React.createElement(QueryClientProvider, { client }, React.createElement(StageCapacityInlineEditor, { skuCode: "pin-cub-iqf", templateId: 2, capacity: existing ? capacity : undefined, onSaved() {} })))
         assert.equal(html.includes('type="number"'), !existing && permission === "create")
         assert.equal(html.includes(tr.i18n.t("lineCapacity.inline.edit")), existing && permission === "edit")
-        if (existing) assert.ok(html.includes("2,200 lb/h"))
+        if (existing) assert.ok(html.includes("2,200 lb/h") && html.includes("PIN-CUB-IQF"))
         assert.equal(/(?:lineCapacity|transformationOperation)\.[a-zA-Z]/.test(html), false)
         client.clear()
     }
 })
 
-async function inlineHarness(existing, permission = true, source = { id: 3, code: "PIN-RAW" }, confirm = async () => true) {
+async function inlineHarness(existing, permission = true, skuCode = "pin-cub-iqf", confirm = async () => true) {
     const tr = await translation("es"), state = stateHarness(), calls = [], invalidations = [], toasts = [], errors = []
     const values = {}, rules = new Map()
     let mutation, saved = 0
@@ -190,20 +184,20 @@ async function inlineHarness(existing, permission = true, source = { id: 3, code
         "@/shared/auth/usePermission": { usePermission: () => ({ hasPermission: () => permission }) },
         "@/feature/rawMaterialTransformation/api/lineCapacity.api": { createLineCapacityAPI: async value => ({ kind: "create", value }), updateLineCapacityAPI: async (id, value) => ({ kind: "update", id, value }) },
     })(prefix + "component/stageCapacityInlineEditor.component.tsx")
-    const render = () => { state.begin(); return all(StageCapacityInlineEditor({ source, stage: "freezing", templateId: 2, capacity: existing, onSaved() { saved++ } })) }
+    const render = () => { state.begin(); return all(StageCapacityInlineEditor({ skuCode, templateId: 2, capacity: existing, onSaved() { saved++ } })) }
     const button = key => render().find(node => node.props?.children === tr.i18n.t(key))
     return { values, calls, invalidations, toasts, errors, render, button, get mutation() { return mutation }, get saved() { return saved } }
 }
 
-test("inline create validates lb/h, sends the source/stage/template, invalidates costs and reports errors", async () => {
+test("inline create validates lb/h, sends the SKU (uppercase) and template, invalidates costs and reports errors", async () => {
     const h = await inlineHarness()
     h.render()
-    assert.equal(h.values.inputState, "frozen")
+    assert.equal("inputState" in h.values, false)
     for (const value of [0, -1, NaN, Infinity]) { h.values.capacityLbPerHour = value; await h.button("lineCapacity.inline.save").props.onClick(); assert.equal(h.calls.length, 0) }
     h.values.capacityLbPerHour = 2200
     await h.button("lineCapacity.inline.save").props.onClick()
     assert.equal(h.calls.length, 1)
-    assert.deepEqual(await h.mutation.mutationFn(h.calls[0]), { kind: "create", value: { unprocessedRawMaterialId: 3, stage: "freezing", templateId: 2, inputState: "frozen", capacityLbPerHour: 2200, isActive: true } })
+    assert.deepEqual(await h.mutation.mutationFn(h.calls[0]), { kind: "create", value: { skuCode: "PIN-CUB-IQF", templateId: 2, capacityLbPerHour: 2200, isPrimary: false, isActive: true } })
     const failure = Error("Synthetic revision conflict")
     h.mutation.onError(failure)
     assert.equal(h.errors[0], failure)
@@ -227,15 +221,15 @@ test("inline edits require confirmation only for changed values in use and prese
         assert.ok(confirmations[0].includes("4"))
         approve = true
         await h.button("lineCapacity.inline.save").props.onClick()
-        assert.deepEqual(await h.mutation.mutationFn(h.calls[0]), { kind: "update", id: 8, value: { inputState: "frozen", capacityLbPerHour: 2400, isActive: true, expectedVersion: 3 } })
+        assert.deepEqual(await h.mutation.mutationFn(h.calls[0]), { kind: "update", id: 8, value: { capacityLbPerHour: 2400, isPrimary: true, isActive: true, expectedVersion: 3 } })
         h.values.capacityLbPerHour = 2200
         await h.button("lineCapacity.inline.save").props.onClick()
         assert.equal(confirmations.length, 2)
-        const noSource = await inlineHarness(undefined, true, null)
-        noSource.values.capacityLbPerHour = 2200
-        assert.equal(noSource.button("lineCapacity.inline.save").props.disabled, true)
-        await noSource.button("lineCapacity.inline.save").props.onClick()
-        assert.equal(noSource.calls.length, 0)
+        const noSku = await inlineHarness(undefined, true, " ")
+        noSku.values.capacityLbPerHour = 2200
+        assert.equal(noSku.button("lineCapacity.inline.save").props.disabled, true)
+        await noSku.button("lineCapacity.inline.save").props.onClick()
+        assert.equal(noSku.calls.length, 0)
     }
 })
 

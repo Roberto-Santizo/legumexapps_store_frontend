@@ -1,5 +1,5 @@
 import { conversionFollowsYield, conversionIsDerived } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
-import type { LineCapacityFormValues, OperationConfigurationValues } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
+import type { OperationConfigurationValues, ProductStateValue } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 
 // transformationLineCapacities.capacityLbPerHour es DECIMAL(16,4): el valor que se llena ya va redondeado a lo que se guarda.
 const CAPACITY_DECIMALS = 4
@@ -9,7 +9,7 @@ const roundCapacity = (value: number) => Math.round(value * 10 ** CAPACITY_DECIM
 type Input = {
     manHours: unknown                     // HH de la hoja técnica (columna Cantidad, unidad HH)
     finishedPounds: unknown               // libras terminadas de esa fila (columna Unidades terminadas)
-    inputState: LineCapacityFormValues["inputState"]
+    inputState: ProductStateValue
     targetState: OperationConfigurationValues["targetState"] | undefined
     recoveryPercentage: unknown           // recuperación de la materia prima de origen
     conversionPercentage?: unknown        // % propio de la etapa, solo para estados intermedios

@@ -12,7 +12,8 @@ export const productionImportPreviewSchema = z.object({
     summary: productionImportSummarySchema,
     issues: z.array(z.object({ sheet: z.string(), row: z.number().int(), field: z.string(), message: z.string() })),
     sources: z.array(z.object({ row: z.number().int(), code: z.string(), displayName: z.string(), status })),
-    capacities: z.array(z.object({ row: z.number().int(), sourceCode: z.string(), templateCode: z.string(), stage: z.string(), capacityLbPerHour: z.number(), status })),
+    // Rendimientos: línea (plantilla) + SKU de salida + lb/h.
+    capacities: z.array(z.object({ row: z.number().int(), templateCode: z.string(), skuCode: z.string(), capacityLbPerHour: z.number(), status })),
     routes: z.array(z.object({ row: z.number().int(), outputCode: z.string(), outputName: z.string(), sourceCode: z.string(), stages: count, costs: count, linked: z.boolean(), costPerPound: z.number() })),
 })
 

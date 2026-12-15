@@ -79,7 +79,7 @@ export function ProductRepackingStep({ setup }: Readonly<{ setup: ProductSetup }
         if (repacking.status === "not_applicable") return <span className="text-ink-600">{t("productSetup.repacking.notApplicable")}</span>
         if (repacking.status === "ready") return <>
             <span className="font-medium">{repacking.templateCode}</span> · {amount(repacking.capacityLbPerHour, 4)} lb/h · USD {amount(repacking.valueUsdPerPound, 6)}/lb
-            <span className="block text-xs text-ink-600">{repacking.templateName}{repacking.general ? ` · ${t("productSetup.repacking.general")}` : ""}</span>
+            <span className="block text-xs text-ink-600">{repacking.templateName}{repacking.bySku ? ` · ${t("productSetup.repacking.bySku")}` : repacking.general ? ` · ${t("productSetup.repacking.general")}` : ""}</span>
             {repacking.isProvisional && <span className="mt-1 inline-block rounded-chip border border-warning-border bg-warning-bg px-2 py-0.5 text-xs font-medium text-ink-900">{t("lineCapacity.repacking.provisional")}</span>}
         </>
         return <span className="text-danger">{t(`productSetup.issues.${repacking.code}`)}</span>

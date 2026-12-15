@@ -90,8 +90,8 @@ export function ProductionImportPanel() {
                 </Table></TableContainer></div>}
                 {preview.capacities.length > 0 && <div className="space-y-2"><h4 className="text-sm font-semibold text-ink-900">{t("productionImport.capacitiesTitle")}</h4><TableContainer className="max-h-72 overflow-auto"><Table>
                     <TableHead className="sticky top-0"><TableRow><Th>{t("productionImport.columns.capacity")}</Th><Th>{t("productionImport.columns.lbPerHour")}</Th><Th>{t("productionImport.columns.status")}</Th></TableRow></TableHead>
-                    <TableBody>{preview.capacities.map(capacity => <TableRow key={`${capacity.sourceCode}-${capacity.templateCode}-${capacity.stage}`}>
-                        <Td><span className="block font-semibold">{capacity.sourceCode} · {capacity.templateCode}</span><span className="block text-xs">{t(`transformationOperation.stages.${capacity.stage}`)}</span></Td>
+                    <TableBody>{preview.capacities.map(capacity => <TableRow key={`${capacity.templateCode}-${capacity.skuCode}`}>
+                        <Td><span className="block font-semibold">{capacity.templateCode}</span><span className="block text-xs">{capacity.skuCode}</span></Td>
                         <Td className="text-right tabular-nums">{capacity.capacityLbPerHour.toLocaleString(i18n.language)}</Td><Td><StatusBadge status={capacity.status} /></Td>
                     </TableRow>)}</TableBody>
                 </Table></TableContainer></div>}

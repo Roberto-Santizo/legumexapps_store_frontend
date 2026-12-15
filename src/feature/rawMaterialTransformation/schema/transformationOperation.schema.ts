@@ -94,19 +94,23 @@ export type OperationRate = z.infer<typeof operationRateResultSchema>
 export type ResolvedOperationStage = z.infer<typeof resolvedOperationStageSchema>
 export type ProductStateValue = ProductState
 
-// Rendimientos por línea: lb/h de una plantilla con una materia prima de origen en una etapa.
+// Rendimientos por línea (2026-12-14): lb/h de una línea (plantilla) con un SKU de salida, medidas en libras de ese
+// SKU, como las entrega planta. El SKU es una materia prima procesada o un producto; puede cargarse antes de existir.
+export const SKU_CODE_MAX = 60
 export const lineCapacitySchema = z.object({
     id: z.number().int(),
-    source: z.object({ id: z.number().int(), code: z.string(), displayName: z.string() }),
-    template: z.object({ id: z.number().int(), code: z.string(), displayName: z.string(), isActive: z.boolean(), lineName: z.string(), shift: z.string() }),
-    stage: z.enum(OPERATION_STAGES), inputState: z.enum(PRODUCT_STATES), capacityLbPerHour: z.number(),
+    skuCode: z.string(), skuName: z.string().nullable(), skuKind: z.enum(["processed", "product"]).nullable(),
+    template: z.object({ id: z.number().int(), code: z.string(), displayName: z.string(), isActive: z.boolean(), lineCode: z.string(), lineName: z.string(), shift: z.string() }),
+    capacityLbPerHour: z.number(), isPrimary: z.boolean(),
     isActive: z.boolean(), revision: z.number().int(), updatedAt: z.string(), transformationCount: z.number().int(),
 })
 export const lineCapacitySavedSchema = lineCapacitySchema.extend({ recalculatedTransformations: z.number().int() })
 export const lineCapacityFormSchema = z.object({
-    unprocessedRawMaterialId: z.number().int().positive(), templateId: z.number().int().positive(), stage: z.enum(OPERATION_STAGES),
-    inputState: z.enum(PRODUCT_STATES), capacityLbPerHour: decimalInputSchema({ scale: 4, max: 1_000_000_000, positive: true }), isActive: z.boolean(),
+    templateId: z.number().int().positive(), skuCode: z.string().trim().min(1).max(SKU_CODE_MAX).transform(value => value.toUpperCase()),
+    capacityLbPerHour: decimalInputSchema({ scale: 4, max: 1_000_000_000, positive: true }), isPrimary: z.boolean(), isActive: z.boolean(),
 })
 export type LineCapacity = z.infer<typeof lineCapacitySchema>
-export type LineCapacityFormValues = z.infer<typeof lineCapacityFormSchema>
+export type LineCapacityFormValues = z.input<typeof lineCapacityFormSchema>
+export type LineCapacityInput = z.output<typeof lineCapacityFormSchema>
+export type LineCapacityUpdate = Pick<LineCapacityInput, "capacityLbPerHour" | "isPrimary" | "isActive"> & { expectedVersion: number }
 

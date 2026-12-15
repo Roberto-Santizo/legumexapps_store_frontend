@@ -1,6 +1,6 @@
 import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
-import type { LineCapacityFormValues, OperationConfigurationValues } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
+import type { OperationConfigurationValues, ProductStateValue } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 import { capacityFromManHours, manHourCostCheck } from "@/feature/rawMaterialTransformation/util/hourEquivalence"
 import { Button } from "@/shared/component/button.component"
 import { Input } from "@/shared/component/input.component"
@@ -13,7 +13,7 @@ export type ManHoursContext = {
     conversionPercentage?: number
     hourlyCostGtq?: number
 }
-type Props = ManHoursContext & { inputState: LineCapacityFormValues["inputState"]; onUse: (capacityLbPerHour: number) => void }
+type Props = ManHoursContext & { inputState: ProductStateValue; onUse: (capacityLbPerHour: number) => void }
 
 // La hoja técnica expresa la mano de obra en HH por cada N libras terminadas; aquí se convierte al rendimiento (lb/h)
 // medido en el estado elegido, mostrando a la par el costo por libra de las dos fórmulas para comprobar que coinciden.

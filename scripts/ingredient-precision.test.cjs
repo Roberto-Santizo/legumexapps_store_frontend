@@ -19,7 +19,9 @@ test("frontend create and edit enforce the ingredient precision contract", () =>
     for (const [grams, referenceNetWeightGrams, valid] of [
         [0.001, 1000.01, true], [0.01, 1000, true], [0.25, 1000, true], [0.5, 1000, true],
         [9999999.999, 99999999.99, true], [0.0001, 1000, false], [1.2345, 1000, false],
-        [1, 1000.001, false], [10000000, 99999999.99, false], [1, 100000000, false],
+        [1, 1000.0000001, false], [10000000, 99999999.99, false], [1, 100000000, false],
+        // Peso exacto de la presentación (2026-12-28): 16 oz = 453.59237 g y 12 oz = 340.194278 g.
+        [2, 453.59237, true], [2, 340.194278, true], [2, 99999999.999999, true],
         [0, 1000, false], [-1, 1000, false], [1, 0, false], [Infinity, 1000, false],
     ]) {
         for (const name of ["createProductIngredientSchema", "updateProductIngredientSchema"]) {

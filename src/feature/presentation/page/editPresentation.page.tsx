@@ -41,6 +41,7 @@ export function EditPresentationPage() {
 
     const {
         register,
+        setValue,
         handleSubmit,
         reset,
         formState: { errors },
@@ -85,7 +86,7 @@ export function EditPresentationPage() {
 
                 {presentationQuery.data && (
                     <form onSubmit={onSubmit}>
-                        <PresentationForm register={register} errors={errors} />
+                        <PresentationForm register={register} setValue={setValue} errors={errors} />
                         <Button type="submit" disabled={updatePresentationMutation.isPending}>
                             {updatePresentationMutation.isPending ? t("common.saving") : t("common.save")}
                         </Button>

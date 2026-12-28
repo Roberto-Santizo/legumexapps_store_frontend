@@ -1316,7 +1316,19 @@
       "netWeightGrams": "Net weight of ONE unit (g)",
       "netVolumeMl": "Volume per unit (ml), for juices",
       "netVolumeMlHint": "Optional for other products. Juices use this volume for the recipe; physical weight is kept separately.",
-      "netWeightGramsHint": "Enter the weight of a single unit (bag, bottle...), not the full name. Example: in \"5x16oz\" the unit is the 16 oz bag, so enter 453.59 g, not 5 × 16 oz (2,267.96 g). Boxes and units per box are set on each SKU."
+      "netWeightGramsHint": "Enter the weight of a single unit (bag, bottle...), not the full name. Example: in \"5x16oz\" the unit is the 16 oz bag, so enter 453.59237 g, not 5 × 16 oz (2,267.96185 g). If the package says oz, lb or kg, use the converter: it gives the exact grams with the legal pound (1 lb = 453.59237 g). Boxes and units per box are set on each SKU.",
+      "weightConverter": {
+        "title": "Convert from the package weight",
+        "amount": "Weight printed on the package",
+        "unit": "Package unit",
+        "result": "= {{grams}} g",
+        "use": "Use this weight",
+        "units": {
+          "oz": "oz (ounces)",
+          "lb": "lb (pounds)",
+          "kg": "kg (kilograms)"
+        }
+      }
     },
     "list": {
       "title": "Presentations",

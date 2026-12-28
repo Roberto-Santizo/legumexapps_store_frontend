@@ -263,7 +263,7 @@ export function ProductIngredientSection({ productId }: Readonly<ProductIngredie
                     <Input
                         id="referenceNetWeightGrams"
                         type="number"
-                        step="0.01"
+                        step="any"
                         min={0}
                         hasError={!!errors.referenceNetWeightGrams || gramsExceedReference}
                         {...register("referenceNetWeightGrams", { setValueAs: toOptionalNumber })}

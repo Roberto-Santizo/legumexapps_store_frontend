@@ -8,7 +8,9 @@ export const createPresentationSchema = z.object({
     netVolumeMl: z.number().positive().max(99999999999.999).multipleOf(0.001).refine(value => fitsScale(value, 3), { message: "errors.zod.tooManyDigits" }).nullable().optional(),
     // Requerido: es el peso físico real de la presentación y alimenta directo el cálculo de %
     // en productos personalizables. Sin este dato el cálculo no puede convertir % -> gramos.
-    netWeightGrams: decimalInputSchema({ scale: 2, max: 99_999_999.99, positive: true }),
+    // 6 decimales (2026-12-28), igual que la columna DECIMAL(14,6): 16 oz son exactamente 453.59237 g; con 2
+    // decimales quedaban en 453.59 y las libras del pedido no cuadraban.
+    netWeightGrams: decimalInputSchema({ scale: 6, max: 99_999_999.999999, positive: true }),
 })
 
 // .partial() salvo netWeightGrams -- no puede quedar vacío ni siquiera al editar una

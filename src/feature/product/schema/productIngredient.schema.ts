@@ -10,7 +10,8 @@ export const createProductIngredientSchema = z.object({
     productId: z.number().int().positive(),
     ingredientId: z.number().int().positive(),
     grams: z.number().positive().max(9999999.999).multipleOf(0.001).refine(value => fitsScale(value, 3), { message: "errors.zod.tooManyDigits" }),
-    referenceNetWeightGrams: z.number().positive().max(99999999.99).multipleOf(0.01).refine(value => fitsScale(value, 2), { message: "errors.zod.tooManyDigits" }),
+    // 6 decimales, como el peso de la presentación (2026-12-28): 16 oz = 453.59237 g.
+    referenceNetWeightGrams: z.number().positive().max(99999999.999999).multipleOf(0.000001).refine(value => fitsScale(value, 6), { message: "errors.zod.tooManyDigits" }),
 })
 
 const updateProductIngredientSchema = createProductIngredientSchema.partial().extend({

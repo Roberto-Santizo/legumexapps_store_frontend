@@ -26,3 +26,15 @@ test("texts exist in Spanish and English", () => {
         for (const key of ["button", "pending", "chooseTitle", "chooseHint", "lineDetail"]) assert.ok(block[key], `${lang}.${key}`)
     }
 })
+
+// Cotizaciones guardadas (2026-12-28): la misma hoja por cada cotización, armada en el servidor con lo que congeló.
+test("each saved quote offers its technical sheet next to the production sheet, with the same permissions as the server", () => {
+    const button = read("src/feature/quote/component/savedQuoteTechnicalSheetButton.component.tsx")
+    assert.match(button, /if \(!hasPermission\("quotes:view"\) \|\| !hasPermission\("quotes:technicalSheet"\)\) return null/)
+    assert.match(button, /mutationFn: \(\) => downloadSavedQuoteTechnicalSheetAPI\(quoteId\)/)
+    assert.match(button, /onSuccess: \(\{ blob, fileName \}\) => downloadBlob\(blob, fileName\)/)
+    const api = read("src/feature/quote/api/technicalSheet.api.ts")
+    assert.match(api, /api\.get<Blob>\(`\/technical-sheets\/quotes\/\$\{quoteId\}`, \{ responseType: "blob" \}\)/)
+    const page = read("src/feature/quote/page/adminQuote.page.tsx")
+    assert.match(page, /<QuoteProductionButton lines=\{\[quote\]\}[^\n]*\/>\s*<SavedQuoteTechnicalSheetButton quoteId=\{quote\.id\} \/>/)
+})

@@ -13,6 +13,7 @@ import { getAllQuotesAPI } from "@/feature/quote/api/adminQuote.api"
 import { AdminQuoteCostView } from "@/feature/quote/component/adminQuoteCostView.component"
 import { formatCurrency } from "@/shared/format/currency"
 import { QuoteProductionButton } from "../component/quoteProductionButton.component"
+import { SavedQuoteTechnicalSheetButton } from "@/feature/quote/component/savedQuoteTechnicalSheetButton.component"
 
 
 export function AdminQuoteListPage({ embedded = false, dateRange, onDateChange }: Readonly<{ embedded?: boolean; dateRange?: DateRange; onDateChange?: (range: DateRange) => void }> = {}) {
@@ -132,7 +133,10 @@ export function AdminQuoteListPage({ embedded = false, dateRange, onDateChange }
                                         </section>
                                     )}
                                     <AdminQuoteCostView result={quote} isPending={false} profit={quote.profit} />
-                                    <div className="mt-4"><QuoteProductionButton lines={[quote]} clientName={quote.breakdown.order?.clientName ?? ""} orderId={`fixed-${quote.id}`} salespersonName={authorName(quote)} quoteDate={quote.createdAt} /></div>
+                                    <div className="mt-4 flex flex-wrap gap-2">
+                                        <QuoteProductionButton lines={[quote]} clientName={quote.breakdown.order?.clientName ?? ""} orderId={`fixed-${quote.id}`} salespersonName={authorName(quote)} quoteDate={quote.createdAt} />
+                                        <SavedQuoteTechnicalSheetButton quoteId={quote.id} />
+                                    </div>
                                 </div>
                             )}
                         </Card>

@@ -34,6 +34,7 @@ function harness(file,extra={}){
  for(const [name,exportName] of [["pageContainer","PageContainer"],["card","Card"],["input","Input"],["spinner","Spinner"],["select","Select"],["formField","FormField"]]) overrides["@/shared/component/"+name+".component"]={[exportName]:exportName}
  overrides["@/shared/component/dateRangeFilter.component"]={DateRangeFilter:"DateRange"};overrides["@/feature/customQuote/component/adminCustomQuoteTable.component"]={AdminCustomQuoteTable:"CustomTable"};overrides["@/feature/quote/component/quoteResultCard.component"]={QuoteResultCard:"FixedDetail"};overrides["@/feature/quote/component/adminQuoteCostView.component"]={AdminQuoteCostView:"FixedDetail"}
  overrides["../component/quoteProductionButton.component"]={QuoteProductionButton:"ProductionButton"}
+ overrides["@/feature/quote/component/savedQuoteTechnicalSheetButton.component"]={SavedQuoteTechnicalSheetButton:"TechnicalSheetButton"}
  const module=loader(overrides)(file)
  const render=name=>{cursor=0;return all(module[name]({embedded:true,customizableQuotes:{load:()=>"adminCustomQuoteList.page"},productionReports:{load:()=>"productionOrders.component"}}))}
  return {render,queries,setQuery:q=>query=q,setPermissions:p=>permissions=p,setParams:p=>params=new URLSearchParams(p),params:()=>params}
@@ -71,6 +72,8 @@ test("existing fixed search and inline detail retain their own data and query",(
  let tree=h.render("AdminQuoteListPage");assert.equal(h.queries.at(-1).queryKey[0],"adminQuotes")
  tree.find(n=>n.type==="Input").props.onChange({target:{value:"absent"}});assert.ok(h.render("AdminQuoteListPage").some(n=>n.props.children==="adminQuote.list.noMatches"))
  h.render("AdminQuoteListPage").find(n=>n.type==="Input").props.onChange({target:{value:"Ana"}});tree=h.render("AdminQuoteListPage");tree.find(n=>n.type==="button").props.onClick();const detail=h.render("AdminQuoteListPage").find(n=>n.type==="FixedDetail");assert.equal(detail.props.result,quote);assert.equal(detail.props.profit,quote.profit);assert.equal(detail.props.isPending,false)
+ // Junto a la ficha de producción, la hoja técnica de costos de ESA cotización guardada.
+ assert.ok(h.render("AdminQuoteListPage").some(n=>n.type==="ProductionButton"));assert.equal(h.render("AdminQuoteListPage").find(n=>n.type==="TechnicalSheetButton").props.quoteId,quote.id)
 })
 test("customizable date/status filters remain independent and preserve API inputs",()=>{
  const h=harness("src/feature/customQuote/page/adminCustomQuoteList.page.tsx");let tree=h.render("AdminCustomQuoteListPage");assert.equal(h.queries.at(-1).queryKey[0],"adminCustomQuotes")

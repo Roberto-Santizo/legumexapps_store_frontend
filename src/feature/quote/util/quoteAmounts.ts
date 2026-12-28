@@ -22,13 +22,23 @@ export function clientLinePrice(line: RepresentativeQuoteLine & { finalPrice?: n
     return typeof line.finalPrice === "number" ? line.finalPrice : null
 }
 
-// Precio por caja (pedido del dueño, 2026-12-04): el precio de la línea ÷ (palets × cajas por palet). Se escala
-// con la cantidad. Las cotizaciones guardadas no traen boxesPerPallet como columna: se lee del snapshot de producción.
-// null si no hay precio o no se conoce cuántas cajas lleva el palet (nunca se inventa).
+// Cajas por palet de una línea. Las cotizaciones guardadas no traen boxesPerPallet como columna: se lee del
+// snapshot de producción. null si no se conoce (nunca se inventa).
+export function boxesPerPalletOf(line: RepresentativeQuoteLine): number | null {
+    return line.boxesPerPallet ?? line.breakdown.production?.boxesPerPallet ?? null
+}
+
+// Cajas totales de la línea = palets × cajas por palet (3 palets de 3 cajas = 9 cajas).
+export function totalBoxesOf(line: RepresentativeQuoteLine): number | null {
+    const boxesPerPallet = boxesPerPalletOf(line)
+    return boxesPerPallet && line.requestedPallets ? line.requestedPallets * boxesPerPallet : null
+}
+
+// Precio por caja (pedido del dueño, 2026-12-04): el precio de la línea ÷ sus cajas totales. Se escala con la
+// cantidad. null si no hay precio o no se conoce cuántas cajas lleva el palet.
 export function pricePerBox(line: RepresentativeQuoteLine & { finalPrice?: number }, price: number | null = linePrice(line)): number | null {
-    const boxesPerPallet = line.boxesPerPallet ?? line.breakdown.production?.boxesPerPallet
-    if (price === null || !boxesPerPallet || !line.requestedPallets) return null
-    return price / (line.requestedPallets * boxesPerPallet)
+    const totalBoxes = totalBoxesOf(line)
+    return price === null || totalBoxes === null ? null : price / totalBoxes
 }
 
 // Total en vivo de un cálculo válido: su monto, o "pending" cuando el precio queda para la revisión

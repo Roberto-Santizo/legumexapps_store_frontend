@@ -2,7 +2,7 @@ import { useRef } from "react"
 import { Document, Page, View, Text, Image } from "@react-pdf/renderer"
 import { useTranslation } from "react-i18next"
 import type { QuoteDocumentLine, QuoteLineComposition } from "@/feature/quote/schema/quote.schema"
-import { clientLinePrice, hasQuoteAmounts, linePrice, pricePerBox } from "@/feature/quote/util/quoteAmounts"
+import { boxesPerPalletOf, clientLinePrice, hasQuoteAmounts, linePrice, pricePerBox, totalBoxesOf } from "@/feature/quote/util/quoteAmounts"
 import { quotePdfStyles as styles } from "@/feature/quote/constant/quotePdfDocument.styles"
 import {
     QUOTE_VALIDITY_DAYS,
@@ -185,8 +185,15 @@ export function QuotePdfDocument({
                                     </View>
                                 ) : (
                                     <View style={styles.lineStat}>
-                                        <Text style={styles.lineStatValue}>{line.boxesPerPallet ?? "-"}</Text>
+                                        <Text style={styles.lineStatValue}>{boxesPerPalletOf(line)?.toLocaleString("es-MX") ?? "-"}</Text>
                                         <Text style={styles.lineStatLabel}>{t("quote.pdf.document.boxesPerPallet")}</Text>
+                                    </View>
+                                )}
+                                {/* Cajas totales = palets × cajas por palet. */}
+                                {totalBoxesOf(line) !== null && (
+                                    <View style={styles.lineStat}>
+                                        <Text style={styles.lineStatValue}>{totalBoxesOf(line)!.toLocaleString("es-MX")}</Text>
+                                        <Text style={styles.lineStatLabel}>{t("quote.pdf.document.totalBoxes")}</Text>
                                     </View>
                                 )}
                                 {price !== null && (

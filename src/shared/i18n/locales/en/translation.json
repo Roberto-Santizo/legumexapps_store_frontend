@@ -1944,6 +1944,7 @@
         "pallets": "Pallets",
         "units": "Units",
         "boxesPerPallet": "Boxes per pallet",
+        "totalBoxes": "Total boxes",
         "perPallet": "Per pallet",
         "rawMaterials": "Raw materials",
         "ingredients": "Ingredients",

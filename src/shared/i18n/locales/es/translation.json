@@ -161,7 +161,6 @@
       "hintExisting": "{{code}} ya existe: al guardar se actualiza su costo con esta ruta (sus datos y conceptos se cargaron de su transformación).",
       "sourceInfo": "Origen {{code}}: costo {{cost}} por lb · recuperación {{recovery}} %. Se toman del catálogo; no se capturan aquí.",
       "editSource": "Editar en Materias primas de origen",
-      "quantityHint": "Opcional: solo estima horas y costo total; no cambia el costo por libra.",
       "linkExisting": "{{code}} ya existe en Materias primas sin transformación: vincularla para que su costo lo calcule esta ruta",
       "otherCosts_one": "Otros costos (opcional) · {{count}} concepto",
       "otherCosts_other": "Otros costos (opcional) · {{count}} conceptos",
@@ -1853,6 +1852,26 @@
       "totalWeight": "Peso total",
       "consolidated": "Materiales consolidados del pedido",
       "materialsTotal": "Cantidades totales por código",
+      "supply": {
+        "title": "Materia prima a transformar o comprar",
+        "consolidatedTitle": "Materia prima a transformar o comprar del pedido",
+        "material": "Materia prima",
+        "how": "Cómo se obtiene",
+        "inProduct": "En el producto",
+        "toTransform": "A transformar",
+        "loss": "Merma",
+        "pounds": "Libras",
+        "transformed": "Transformar {{code}} · {{name}} (recuperación {{yield}}\u00a0%)",
+        "imported": "PCI importada: se compra, no se transforma",
+        "untracked": "Sin transformación registrada",
+        "stageHours": "{{stage}} · {{line}}: {{hours}} h",
+        "hoursNote": "Horas de uso de cada línea; no se suman entre etapas.",
+        "transformInto": "Transformar para {{outputs}} · merma {{loss}} lb",
+        "buy": "Comprar (PCI importada)",
+        "unavailable": "Materia prima a transformar: no disponible para esta línea.",
+        "missingLines_one": "No incluye {{count}} línea sin este cálculo.",
+        "missingLines_other": "No incluye {{count}} líneas sin este cálculo."
+      },
       "levels": {
         "raw": "Materias primas",
         "ingredients": "Ingredientes",
@@ -2550,8 +2569,6 @@
       "processing": "Procesando...",
       "submitCreate": "Guardar transformación",
       "submitUpdate": "Guardar y recalcular",
-      "inputQuantityPounds": "Cantidad de materia prima a transformar (lb)",
-      "quantityHint": "Ingrese las libras de entrada. La salida, merma y costo total estimados se calculan automáticamente.",
       "unprocessedSource": "Materia prima de origen",
       "sourceSearch": "Buscar por código o nombre",
       "sourceNotFound": "Ninguna materia prima de origen coincide. Créela en Materias primas de origen.",
@@ -2618,8 +2635,7 @@
     },
     "validation": {
       "codesMustDiffer": "El código procesado debe ser distinto del código sin procesar.",
-      "poundsRequired": "Indica cuántas libras procesadas cubre.",
-      "quantityRequired": "Ingrese la cantidad de materia prima a transformar."
+      "poundsRequired": "Indica cuántas libras procesadas cubre."
     },
     "detail": {
       "unprocessed": "Materia prima sin procesar",
@@ -2631,17 +2647,6 @@
       "recalculate": "Recalcular",
       "noCosts": "Sin conceptos en esta categoría.",
       "pounds": "Libras por unidad o lote"
-    },
-    "quantity": {
-      "title": "Estimación de la cantidad a transformar",
-      "input": "Materia prima de entrada",
-      "output": "Salida estimada",
-      "loss": "Merma estimada",
-      "total": "Costo total estimado",
-      "hours": "Horas estimadas por etapa",
-      "hoursHint": "Horas de utilización de cada etapa; no representan la duración total de la planta.",
-      "hint": "Estimación con el rendimiento y los costos aplicados. Los conceptos por unidad o lote conservan sus propias bases de cálculo.",
-      "missing": "Ingrese las libras de entrada para obtener la estimación de cantidades y costo total. Los registros anteriores pueden no tener una cantidad registrada."
     },
     "stickyCost": "Costo procesado: {{cost}} / lb",
     "stickySubtotals": "MP {{raw}} · MO {{labor}} · Otros {{other}}",

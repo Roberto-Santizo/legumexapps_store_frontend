@@ -129,7 +129,7 @@ export function TransformationForm({ defaultValues, submitLabel, isSubmitting, o
                 hasError={!!preview.error}
             />
 
-            <MissingFieldsNotice errors={errors} labels={Object.fromEntries(["unprocessedCode", "unprocessedName", "processedCode", "processedName", "processedNameEn", "ingredientType", "inputQuantityPounds", "inputCostPerPound", "freightPerPound", "yieldPercentage", "costs", "operation"].map(key => [key, t(`rawMaterialTransformation.form.${key}`)]))}
+            <MissingFieldsNotice errors={errors} labels={Object.fromEntries(["unprocessedCode", "unprocessedName", "processedCode", "processedName", "processedNameEn", "ingredientType", "inputCostPerPound", "freightPerPound", "yieldPercentage", "costs", "operation"].map(key => [key, t(`rawMaterialTransformation.form.${key}`)]))}
                 reasons={reasons} show={(formState.isSubmitted && (Object.keys(errors).length > 0 || reasons.length > 0)) || (changed && reasons.length > 0)} />
             <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-end">
                 <Link to={cancelTo} className={buttonClassName("secondary")}>

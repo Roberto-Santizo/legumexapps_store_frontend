@@ -214,20 +214,23 @@ test("changing source or output invalidates the previous operation preview until
     assert.equal(transformation.toPreviewPayload({ ...values, processedCode: "" }), null)
 })
 
-test("quantity is required to save, forwarded as input and never calculated in the browser", () => {
+// Sin cantidad a transformar (2026-12-28): el costo por libra no depende de ella; la de cada pedido la calcula la cotización.
+test("the transformation form has no quantity: the cost per pound is previewed and saved without it", () => {
     const values = { unprocessedCode: configuration.sourceCode, unprocessedName: "Raw", processedCode: configuration.targetCode, processedName: "Output", ingredientType: "fruit", inputCostPerPound: 1.5, freightPerPound: 0, yieldPercentage: 45, costs: [], operation: operationFromConfiguration(configuration, options) }
-    assert.equal(transformation.transformationFormSchema.safeParse(values).success, false)
-    assert.equal(transformation.transformationFormSchema.safeParse({ ...values, inputQuantityPounds: 10000 }).success, true)
+    assert.equal(transformation.transformationFormSchema.safeParse(values).success, true)
+    assert.equal("inputQuantityPounds" in transformation.transformationFormSchema.shape, false)
+    // Un valor viejo nunca viaja: el guardado envía lo que entrega el esquema (zodResolver) y la vista previa tampoco lo lleva.
+    assert.equal("inputQuantityPounds" in transformation.transformationFormSchema.parse({ ...values, inputQuantityPounds: 10000 }), false)
     const payload = transformation.toPreviewPayload({ ...values, inputQuantityPounds: 10000, quantitySnapshot: { totalCostUsd: 0 } })
-    assert.equal(payload.inputQuantityPounds, 10000)
+    assert.ok(payload)
+    assert.equal("inputQuantityPounds" in payload, false)
     assert.equal("quantitySnapshot" in payload, false)
-    assert.notEqual(JSON.stringify(payload), JSON.stringify(transformation.toPreviewPayload({ ...values, inputQuantityPounds: 20000 })))
-    for (const inputQuantityPounds of [0, -1, NaN, Infinity, 10_000_000_000, "10000"]) {
-        assert.equal(transformation.toPreviewPayload({ ...values, inputQuantityPounds }), null)
-    }
-    assert.ok(transformation.toPreviewPayload(values)) // La consulta por libra con plantillas no exige cantidad.
+    assert.equal(JSON.stringify(payload), JSON.stringify(transformation.toPreviewPayload(values)))
     assert.equal(transformation.toPreviewPayload({ ...values, operation: null }), null)
-    assert.equal(transformation.transformationFormSchema.safeParse({ ...values, inputQuantityPounds: 10000, operation: null }).success, false)
+    assert.equal(transformation.transformationFormSchema.safeParse({ ...values, operation: null }).success, false)
+    // Ni el detalle ni la vista previa leen la estimación de un lote que el servidor aún guarda en registros anteriores.
+    assert.equal("quantitySnapshot" in transformation.transformationDetailSchema.shape, false)
+    assert.equal("quantitySnapshot" in transformation.transformationPreviewResultSchema.shape, false)
 })
 
 test("new transformations start without suggested concepts (energy comes from templates, sanitation is CF-002)", () => {
@@ -250,7 +253,7 @@ test("line defaults propose reception, washing and trimming and allow changing, 
     assert.deepEqual(defaults.map(row => row.key), ["1:reception", "1:washing", "1:trimming"])
     const defaultOperation = util.operationFromLines(defaults, choices, catalog)
     assert.equal(defaultOperation.stages.length, 3)
-    assert.equal(transformation.transformationFormSchema.safeParse({ unprocessedCode: main.sourceCode, unprocessedName: "Raw", processedCode: main.targetCode, processedName: "Output", ingredientType: "fruit", inputQuantityPounds: 10000, inputCostPerPound: 1, freightPerPound: 0, yieldPercentage: 45, costs: [], operation: defaultOperation }).success, true)
+    assert.equal(transformation.transformationFormSchema.safeParse({ unprocessedCode: main.sourceCode, unprocessedName: "Raw", processedCode: main.targetCode, processedName: "Output", ingredientType: "fruit", inputCostPerPound: 1, freightPerPound: 0, yieldPercentage: 45, costs: [], operation: defaultOperation }).success, true)
     const changed = [...defaults.filter(row => row.stage !== "washing"), { id: "second-trim", key: "2:trimming" }, { id: "process", key: "3:processing" }]
     const operation = util.operationFromLines(changed, choices, catalog)
     assert.deepEqual(operation.stages.map(row => row.templateId), [1, 3, 4, 5])
@@ -490,25 +493,16 @@ for (const language of ["es", "en"]) {
         assert.equal(productTransformation.includes('type="number"'), false)
         assert.equal(productTransformation.includes('id="config-displayName"'), false)
         assert.ok(productTransformation.includes('href="/admin/production-parameters/1/edit"'))
-        const quantitySnapshot = { formulaVersion: 1, inputQuantityPounds: 10000, expectedOutputPounds: 4500, expectedLossPounds: 5500, totalCostUsd: 15161.1875, stages: [{ stage: "reception", estimatedHours: 0.5 }, { stage: "washing", estimatedHours: 5.625 }] }
-        const QuantitySummary = componentLoad("src/feature/rawMaterialTransformation/component/transformationQuantitySummary.component.tsx").TransformationQuantitySummary
-        const quantityHtml = render(QuantitySummary, { snapshot: quantitySnapshot })
-        assert.ok(quantityHtml.includes(i18n.t("rawMaterialTransformation.quantity.output")))
-        assert.ok(quantityHtml.includes("15,161.19"))
-        assert.ok(quantityHtml.includes(`${new Intl.NumberFormat(language === "en" ? "en-US" : "es-GT", { maximumFractionDigits: 4 }).format(5.625)} h`))
-        assert.ok(quantityHtml.includes(i18n.t("transformationOperation.stages.washing")))
-        assert.equal(quantityHtml.includes("rawMaterialTransformation."), false)
-        assert.ok(render(QuantitySummary, { snapshot: null }).includes(i18n.t("rawMaterialTransformation.quantity.missing")))
         const GeneralSection = componentLoad("src/feature/rawMaterialTransformation/component/transformationGeneralSection.component.tsx").TransformationGeneralSection
-        function QuantityFormFixture() {
+        function GeneralFormFixture() {
             const form = useForm({ defaultValues: { unprocessedCode: "RAW", processedCode: "OUT", costs: [] } })
             return React.createElement(GeneralSection, { control: form.control, register: form.register, setValue: form.setValue, errors: {} })
         }
-        const quantityFormHtml = render(QuantityFormFixture, {})
-        assert.ok(quantityFormHtml.includes('id="inputQuantityPounds"'))
-        assert.ok(quantityFormHtml.includes('name="inputQuantityPounds"'))
-        assert.ok(quantityFormHtml.includes(i18n.t("rawMaterialTransformation.form.inputQuantityPounds")))
-        assert.equal(quantityFormHtml.includes('value="10000"'), false)
+        // Sin cantidad a transformar (2026-12-28): la sección general ya no pide libras.
+        const generalFormHtml = render(GeneralFormFixture, {})
+        assert.ok(generalFormHtml.includes('id="yieldPercentage"'))
+        assert.equal(generalFormHtml.includes("inputQuantityPounds"), false)
+        assert.equal(generalFormHtml.includes("rawMaterialTransformation."), false)
         // Origen elegido del catálogo: costo solo lectura con fecha y uso, sin campo editable.
         client.setQueryData(["unprocessedRawMaterials", "detail", 3], { data: source })
         client.setQueryData(["unprocessedRawMaterials", "search", ""], { data: [source], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } })
@@ -578,7 +572,7 @@ for (const language of ["es", "en"]) {
         assert.equal(sourceFormHtml.includes("unprocessedRawMaterial."), false)
         const Form = componentLoad("src/feature/rawMaterialTransformation/component/transformationForm.component.tsx").TransformationForm
         const formValues = { unprocessedCode: configuration.sourceCode, unprocessedName: configuration.sourceName, processedCode: configuration.targetCode, processedName: configuration.targetName,
-            ingredientType: "fruit", inputQuantityPounds: 10000, inputCostPerPound: 1.5, freightPerPound: 0, yieldPercentage: 45,
+            ingredientType: "fruit", inputCostPerPound: 1.5, freightPerPound: 0, yieldPercentage: 45,
             costs: [{ category: "packaging", conceptName: "BAG-TEST", amount: 0, costBasis: "per_processed_pound" }, { category: "other", conceptName: "ELECTRICITY-TEST", amount: 0, costBasis: "per_processed_pound" }] }
         const formProps = { submitLabel: "SAVE-TEST", isSubmitting: false, onSubmit() {}, cancelTo: "/admin/raw-material-transformations" }
         const missingLaborHtml = render(Form, { ...formProps, defaultValues: formValues })
@@ -603,21 +597,23 @@ for (const language of ["es", "en"]) {
         assert.match(legacyLaborHtml, /type="submit"[^>]*disabled=""/)
         const appliedValues = { ...formValues, operation: operationFromConfiguration(configuration, options) }
         const calculation = { rawMaterialCostUsd: 3.333333333333, directLaborCostUsd: 0.247381944444, packagingCostUsd: 0, otherCostUsd: 0, processedCostUsd: 3.580715277778, catalogCostPerPound: 3.5807,
-            operationSnapshot: snapshot, quantitySnapshot: { ...quantitySnapshot, totalCostUsd: 16113.21875 }, lines: [{ costUsdPerProcessedPound: 0 }, { costUsdPerProcessedPound: 0 }] }
+            operationSnapshot: snapshot, lines: [{ costUsdPerProcessedPound: 0 }, { costUsdPerProcessedPound: 0 }],
+            // Registro anterior: el servidor aún puede mandar la estimación de un lote; la pantalla ya no la muestra.
+            quantitySnapshot: { formulaVersion: 1, inputQuantityPounds: 10000, expectedOutputPounds: 4500, expectedLossPounds: 5500, totalCostUsd: 16113.21875, stages: [{ stage: "reception", estimatedHours: 0.5 }] } }
         client.setQueryData(["rawMaterialTransformationPreview", JSON.stringify(transformation.toPreviewPayload(appliedValues))], { data: calculation })
         const automaticLaborHtml = render(Form, { ...formProps, defaultValues: appliedValues })
         assert.ok(automaticLaborHtml.includes(i18n.t("transformationOperation.automaticLaborHint")))
         assert.ok(automaticLaborHtml.includes(i18n.t("transformationOperation.hourlyCost")))
         assert.equal(automaticLaborHtml.includes(`>${i18n.t("rawMaterialTransformation.category.direct_labor")}</h2>`), false)
         assert.ok(automaticLaborHtml.includes('name="costs.1.conceptName"'))
-        assert.ok(automaticLaborHtml.includes("16,113.22"))
+        assert.equal(automaticLaborHtml.includes("16,113.22"), false)
         assert.doesNotMatch(automaticLaborHtml, /type="submit"[^>]*disabled=""/)
         if (process.env.LEGUMEX_OPERATION_REVIEW) {
             const directory = path.resolve(process.env.LEGUMEX_OPERATION_REVIEW)
             fs.mkdirSync(directory, { recursive: true })
             const assets = path.resolve("dist/assets")
             const css = require("node:url").pathToFileURL(path.join(assets, fs.readdirSync(assets).find(name => /^index-.*\.css$/.test(name)))).href
-            for (const [name, html] of [["maintenance", pageHtml], ["editor", editHtml], ["empty", emptyEditor], ["summary", summaryHtml], ["rate", rateHtml], ["transformation", productTransformation], ["quantity", quantityHtml], ["quantity-form", quantityFormHtml], ["labor-missing", missingLaborHtml], ["labor-legacy", legacyLaborHtml], ["labor-automatic", automaticLaborHtml]]) {
+            for (const [name, html] of [["maintenance", pageHtml], ["editor", editHtml], ["empty", emptyEditor], ["summary", summaryHtml], ["rate", rateHtml], ["transformation", productTransformation], ["general-form", generalFormHtml], ["labor-missing", missingLaborHtml], ["labor-legacy", legacyLaborHtml], ["labor-automatic", automaticLaborHtml]]) {
                 fs.writeFileSync(path.join(directory, `${language}-${name}.html`), `<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${css}"><body class="bg-canvas text-ink-900"><main class="mx-auto max-w-6xl p-4"><h1 class="mb-4 text-xl font-semibold">${i18n.t("transformationOperation.title")}</h1>${html}</main></body></html>`)
             }
         }
@@ -650,7 +646,7 @@ test("source search sends the code-or-name term with pagination and never a cost
 
 test("edits carry the revision read when the form opened; template forms never send the usage count", () => {
     const parsed = transformation.toTransformationPayload({ unprocessedCode: "RAW", unprocessedName: "Raw", processedCode: "OUT", processedName: "Out", ingredientType: "fruit",
-        inputCostPerPound: 0.3, freightPerPound: 0, yieldPercentage: 50, costs: [], inputQuantityPounds: 1000, expectedRevision: 3 })
+        inputCostPerPound: 0.3, freightPerPound: 0, yieldPercentage: 50, costs: [], expectedRevision: 3 })
     assert.equal(parsed.expectedRevision, 3)
     const labor = load("src/feature/rawMaterialTransformation/schema/laborTemplate.schema.ts")
     assert.equal("transformationCount" in labor.laborTemplateDetailSchema.shape, true)

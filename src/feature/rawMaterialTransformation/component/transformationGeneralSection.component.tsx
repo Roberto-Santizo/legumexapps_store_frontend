@@ -91,15 +91,6 @@ export function TransformationGeneralSection({ control, register, setValue, erro
                     </div>
                     <p id="yieldPercentageHint" className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-600"><Lock size={12} aria-hidden="true" />{t("rawMaterialTransformation.form.yieldReadOnly")}</p>
                 </FormField>
-                <FormField label={t("rawMaterialTransformation.form.inputQuantityPounds")} htmlFor="inputQuantityPounds" error={error("inputQuantityPounds")} required>
-                    <div className="relative">
-                        <Input id="inputQuantityPounds" type="number" step="any" min="0" max="9999999999" inputMode="decimal" className="pr-12"
-                            aria-required="true" aria-describedby="inputQuantityPoundsHint" hasError={!!errors.inputQuantityPounds}
-                            {...register("inputQuantityPounds", numberOptions)} />
-                        <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-ink-600" aria-hidden="true">lb</span>
-                    </div>
-                    <p id="inputQuantityPoundsHint" className="mt-1.5 text-xs text-ink-600">{t("rawMaterialTransformation.form.quantityHint")}</p>
-                </FormField>
             </div>
         </Card>
     )

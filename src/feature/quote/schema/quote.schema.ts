@@ -210,6 +210,27 @@ const repackingLineSchema = z.object({
     lineTotal: z.number(),
 })
 
+// Materia prima a transformar (PCS) o comprar (PCI) con las libras de la cotización, calculada por el backend al
+// cotizar (pricing/services/rawMaterialSupply.ts). Solo administración. Opcional: no existe en cotizaciones guardadas
+// antes del 2026-12-28 ni en jugos; si llegara con otra forma se ignora (no rompe la lista de pedidos).
+const rawMaterialSupplyLineSchema = z.object({
+    rawMaterialId: z.number().int(),
+    code: z.string().optional(),
+    displayName: z.string(),
+    supply: z.enum(["imported", "transformed", "untracked"]),
+    requiredPounds: z.number(),
+    transformation: z.object({
+        id: z.number().int(),
+        revision: z.number().int(),
+        sourceCode: z.string(),
+        sourceName: z.string(),
+        yieldPercentage: z.number(),
+        inputPounds: z.number(),
+        lossPounds: z.number(),
+        stages: z.array(z.object({ stage: z.string(), templateCode: z.string(), lineName: z.string(), estimatedHours: z.number() })),
+    }).optional(),
+})
+
 const perPalletCostLineSchema = z.object({
     ...processingCostClassificationShape,
     processingCostId: z.number().int(), displayName: z.string(), currency: z.enum(["USD", "GTQ"]),
@@ -313,6 +334,7 @@ export const quoteLineSchema = representativeQuoteLineSchema.extend({
     totalCost: z.coerce.number(),
     breakdown: representativeBreakdownSchema.extend({
         rawMaterials: z.array(rawMaterialLineSchema),
+        rawMaterialSupply: z.array(rawMaterialSupplyLineSchema).optional().catch(undefined),
         ingredients: z.array(ingredientLineSchema).optional(),
         unitMaterials: z.array(unitMaterialLineSchema).optional(),
         intermediateMaterials: z.array(intermediateMaterialLineSchema).optional(),

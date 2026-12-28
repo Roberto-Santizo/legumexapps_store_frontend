@@ -14,7 +14,6 @@ import { operationFromSnapshot } from "@/feature/rawMaterialTransformation/util/
 
 function toFormValues(detail: TransformationDetail): DefaultValues<TransformationFormValues> {
     return {
-        inputQuantityPounds: detail.quantitySnapshot?.inputQuantityPounds,
         expectedRevision: detail.revision ?? 0,
         operation: detail.operationSnapshot ? operationFromSnapshot(detail.operationSnapshot, detail.id) : null,
         unprocessedCode: detail.unprocessedCode,

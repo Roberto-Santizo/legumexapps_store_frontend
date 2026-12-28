@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { decimalInputSchema } from "@/shared/schema/costPrecision"
-import { OPERATION_STAGES, operationSnapshotSchema, transformationOperationSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
+import { operationSnapshotSchema, transformationOperationSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 
 export const TRANSFORMATION_COST_CATEGORIES = ["direct_labor", "packaging", "other"] as const
 export const ADDITIONAL_COST_CATEGORIES = ["packaging", "other"] as const
@@ -20,7 +20,6 @@ export function basisNeedsPounds(basis: TransformationCostBasis): boolean {
 export const CUSTOM_RULE_MESSAGES = {
     codesMustDiffer: "rawMaterialTransformation.validation.codesMustDiffer",
     poundsRequired: "rawMaterialTransformation.validation.poundsRequired",
-    quantityRequired: "rawMaterialTransformation.validation.quantityRequired",
     operationRequired: "transformationOperation.laborParametersRequired",
 } as const
 
@@ -39,8 +38,9 @@ const costLineFormSchema = z.object({
 
 // Espejo del contrato del backend (saveRawMaterialTransformationSchema). Todos los importes en USD.
 // El costo final NUNCA se envía: el servidor lo calcula.
+// Sin cantidad a transformar (decisión del dueño, 2026-12-28): el costo por libra no depende de ella y las libras de
+// cada pedido las calcula su cotización (ficha de Reportes para producción). El backend la sigue aceptando opcional.
 const transformationBaseSchema = z.object({
-    inputQuantityPounds: z.number().finite().positive().max(9_999_999_999).optional(),
     operation: transformationOperationSchema.nullable().optional(),
     unprocessedCode: z.string().trim().min(1).max(60),
     unprocessedName: z.string().trim().min(1).max(120),
@@ -58,9 +58,7 @@ const transformationBaseSchema = z.object({
     costs: z.array(costLineFormSchema).max(MAX_TRANSFORMATION_COST_LINES),
 })
 
-export const transformationFormSchema = transformationBaseSchema.refine(values => values.inputQuantityPounds != null, {
-    path: ["inputQuantityPounds"], message: CUSTOM_RULE_MESSAGES.quantityRequired,
-}).refine((values) => values.unprocessedCode.trim().toLowerCase() !== values.processedCode.trim().toLowerCase(), {
+export const transformationFormSchema = transformationBaseSchema.refine((values) => values.unprocessedCode.trim().toLowerCase() !== values.processedCode.trim().toLowerCase(), {
     path: ["processedCode"],
     message: CUSTOM_RULE_MESSAGES.codesMustDiffer,
 }).refine(values => !!values.operation, {
@@ -72,7 +70,6 @@ export type TransformationFormValues = z.infer<typeof transformationFormSchema>
 type TransformationCostLineValues = TransformationFormValues["costs"][number]
 
 const previewSchema = transformationBaseSchema.pick({
-    inputQuantityPounds: true,
     operation: true,
     inputCostPerPound: true,
     freightPerPound: true,
@@ -130,20 +127,6 @@ const listItemSchema = z.object({
 export const transformationListItemSchema = listItemSchema
 export type TransformationListItem = z.infer<typeof listItemSchema>
 
-const transformationQuantitySnapshotSchema = z.object({
-    formulaVersion: z.literal(1),
-    inputQuantityPounds: z.number().finite().positive(),
-    expectedOutputPounds: z.number().finite().nonnegative(),
-    expectedLossPounds: z.number().finite().nonnegative(),
-    totalCostUsd: z.number().finite().nonnegative(),
-    stages: z.array(z.object({
-        stage: z.enum(OPERATION_STAGES),
-        estimatedHours: z.number().finite().nonnegative(),
-        selectionKey: z.string().optional(), templateName: z.string().optional(), lineName: z.string().optional(),
-    })),
-})
-export type TransformationQuantitySnapshot = z.infer<typeof transformationQuantitySnapshotSchema>
-
 // Historial de costos (GET /raw-material-transformations/:id/revisions): cada guardado o recálculo.
 export const TRANSFORMATION_REVISION_TRIGGERS = ["create", "update", "manual_recalculation", "source_cost", "labor_template", "exchange_rate", "configuration", "line_capacity"] as const
 export const transformationRevisionSchema = z.object({
@@ -159,7 +142,6 @@ export const transformationRevisionSchema = z.object({
 export type TransformationRevision = z.infer<typeof transformationRevisionSchema>
 
 export const transformationDetailSchema = listItemSchema.extend({
-    quantitySnapshot: transformationQuantitySnapshotSchema.nullable().optional(),
     operationSnapshot: operationSnapshotSchema.nullable().optional(),
     processedNameEn: z.string().nullable(),
     ingredientType: ingredientTypeEnum,
@@ -183,7 +165,6 @@ export const transformationDetailSchema = listItemSchema.extend({
 export type TransformationDetail = z.infer<typeof transformationDetailSchema>
 
 export const transformationPreviewResultSchema = z.object({
-    quantitySnapshot: transformationQuantitySnapshotSchema.nullable().optional(),
     operationSnapshot: operationSnapshotSchema.optional(),
     inputCostUsdPerPound: z.number(),
     freightUsdPerPound: z.number(),

@@ -161,7 +161,6 @@
       "hintExisting": "{{code}} already exists: saving updates its cost with this route (its data and concepts were loaded from its transformation).",
       "sourceInfo": "Source {{code}}: cost {{cost}} per lb · recovery {{recovery}} %. Taken from the catalog; not entered here.",
       "editSource": "Edit in Source raw materials",
-      "quantityHint": "Optional: only estimates hours and total cost; it does not change the cost per pound.",
       "linkExisting": "{{code}} already exists in Raw Materials without a transformation: link it so this route calculates its cost",
       "otherCosts_one": "Other costs (optional) · {{count}} concept",
       "otherCosts_other": "Other costs (optional) · {{count}} concepts",
@@ -1853,6 +1852,26 @@
       "totalWeight": "Total weight",
       "consolidated": "Consolidated order materials",
       "materialsTotal": "Total quantities by code",
+      "supply": {
+        "title": "Raw material to transform or buy",
+        "consolidatedTitle": "Raw material to transform or buy for the order",
+        "material": "Raw material",
+        "how": "How it is obtained",
+        "inProduct": "In the product",
+        "toTransform": "To transform",
+        "loss": "Loss",
+        "pounds": "Pounds",
+        "transformed": "Transform {{code}} · {{name}} ({{yield}}% recovery)",
+        "imported": "Imported PCI: bought, not transformed",
+        "untracked": "No transformation registered",
+        "stageHours": "{{stage}} · {{line}}: {{hours}} h",
+        "hoursNote": "Usage hours of each line; they are not added across stages.",
+        "transformInto": "Transform for {{outputs}} · loss {{loss}} lb",
+        "buy": "Buy (imported PCI)",
+        "unavailable": "Raw material to transform: not available for this line.",
+        "missingLines_one": "Does not include {{count}} line without this calculation.",
+        "missingLines_other": "Does not include {{count}} lines without this calculation."
+      },
       "levels": {
         "raw": "Raw materials",
         "ingredients": "Ingredients",
@@ -2550,8 +2569,6 @@
       "processing": "Processing...",
       "submitCreate": "Save transformation",
       "submitUpdate": "Save and recalculate",
-      "inputQuantityPounds": "Raw material quantity to transform (lb)",
-      "quantityHint": "Enter input pounds. Expected output, loss and total cost are calculated automatically.",
       "unprocessedSource": "Source raw material",
       "sourceSearch": "Search by code or name",
       "sourceNotFound": "No source raw material matches. Create it in Source raw materials.",
@@ -2618,8 +2635,7 @@
     },
     "validation": {
       "codesMustDiffer": "The processed code must differ from the unprocessed code.",
-      "poundsRequired": "Enter how many processed pounds it covers.",
-      "quantityRequired": "Enter the raw material quantity to transform."
+      "poundsRequired": "Enter how many processed pounds it covers."
     },
     "detail": {
       "unprocessed": "Unprocessed raw material",
@@ -2631,17 +2647,6 @@
       "recalculate": "Recalculate",
       "noCosts": "No concepts in this category.",
       "pounds": "Pounds per unit or batch"
-    },
-    "quantity": {
-      "title": "Transformation quantity estimate",
-      "input": "Raw material input",
-      "output": "Expected output",
-      "loss": "Expected loss",
-      "total": "Estimated total cost",
-      "hours": "Estimated hours by stage",
-      "hoursHint": "Utilization hours for each stage; these do not represent total plant duration.",
-      "hint": "Estimate based on the applied yield and costs. Per-unit and per-batch items retain their own calculation bases.",
-      "missing": "Enter input pounds to estimate quantities and total cost. Older records may not have a recorded quantity."
     },
     "stickyCost": "Processed cost: {{cost}} / lb",
     "stickySubtotals": "Raw {{raw}} · Labor {{labor}} · Other {{other}}",

@@ -29,7 +29,6 @@ function loader(overrides = {}) {
     }
     return load
 }
-const all = tree => !tree || typeof tree !== "object" ? [] : [tree, ...[].concat(tree.props?.children ?? []).flat(Infinity).flatMap(all)]
 
 function harness(kind, language = "es") {
     const messages = require(`../src/shared/i18n/locales/${language}/translation.json`)

@@ -137,17 +137,23 @@ test("processing cost fields and table use ES/EN text while preserving source cu
     }
 })
 
-test("site contact navigation opens the existing contact page and closes the mobile menu", () => {
-    const { SiteNavigation } = loader(i18n)("src/shared/layout/SiteNavigation.tsx")
-    let closed = 0
-    const nodes = all(SiteNavigation({ orientation: "vertical", onLinkClick: () => closed++ }))
-    const contact = nodes.find(node => node.type === "a" && node.props.children === "site.nav.contact")
-    assert.equal(contact.props.href, "https://agroindustrialegumex.com/contact-us/")
-    assert.equal(contact.props.target, "_blank")
-    assert.equal(contact.props.rel, "noopener noreferrer")
-    contact.props.onClick()
-    assert.equal(closed, 1)
-    assert.ok(!nodes.some(node => node.type === "button"))
+// Enlaces al sitio actual de Legumex en el idioma de la página (fea2f1b): /contact-us/ ya no existe (404).
+test("site navigation opens the current Legumex site in the page language and closes the mobile menu", () => {
+    for (const [i18nState, lang] of [[{ resolvedLanguage: "es", language: "es" }, "es"], [{ resolvedLanguage: undefined, language: "en-US" }, "en"]]) {
+        const { SiteNavigation } = loader({ "react-i18next": { useTranslation: () => ({ t, i18n: i18nState }) } })("src/shared/layout/SiteNavigation.tsx")
+        let closed = 0
+        const nodes = all(SiteNavigation({ orientation: "vertical", onLinkClick: () => closed++ }))
+        const link = key => nodes.find(node => node.type === "a" && node.props.children === key)
+        assert.equal(link("site.nav.contact").props.href, `https://agroindustrialegumex.com/contacto.php?lang=${lang}`)
+        assert.equal(link("site.nav.about").props.href, `https://agroindustrialegumex.com/?lang=${lang}#nosotros`)
+        for (const key of ["site.nav.about", "site.nav.contact"]) {
+            assert.equal(link(key).props.target, "_blank")
+            assert.equal(link(key).props.rel, "noopener noreferrer")
+        }
+        link("site.nav.contact").props.onClick()
+        assert.equal(closed, 1)
+        assert.ok(!nodes.some(node => node.type === "button"))
+    }
 })
 
 function stateHarness() {

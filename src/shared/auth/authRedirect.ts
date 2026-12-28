@@ -1,6 +1,9 @@
 export type AuthRoot = "/admin" | "/solicitud"
 
 export function safeAuthRedirect(value: unknown, root: AuthRoot): string | undefined {
+    // A propósito: se rechazan la barra invertida y los caracteres de control (U+0000–U+001F, U+007F) para que una
+    // ruta de regreso no pueda disfrazar un salto a otro sitio.
+    // oxlint-disable-next-line no-control-regex
     if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(value)) return undefined
     try {
         const url = new URL(value, "https://internal.invalid")

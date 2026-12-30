@@ -49,13 +49,12 @@ const options = { configurations: [configuration], rate: { revision: 1, gtqPerUs
 const load = loader()
 const source = { id: 3, code: "BAN-RAW", displayName: "RAW BANANA", costPerPound: 0.3, yieldPercentage: 45, transformationCount: 2, updatedAt: "2026-11-23T15:00:00.000Z" }
 const util = load("src/feature/rawMaterialTransformation/util/transformationOperation.ts")
-function operationFromConfiguration(configuration, options) {
-    const choices = util.operationLineChoices({ ...options, configurations: [configuration] }, configuration.sourceCode, configuration.targetCode)
-    const rows = configuration.stages.map((row, index) => ({ id: `fixture-${index}`, stage: row.stage, key: `${configuration.id}:${row.stage}` }))
-    return util.operationFromLines(rows, choices, options)
-}
 const schemas = load("src/feature/rawMaterialTransformation/schema/transformationOperation.schema.ts")
 const transformation = load("src/feature/rawMaterialTransformation/schema/rawMaterialTransformation.schema.ts")
+// Transformación de MP = ruta + costo (2026-12-29): etapas de la ruta del producto y datos de la MP procesada.
+const formValues = (overrides = {}) => ({ unprocessedCode: "BAN-RAW", unprocessedName: "RAW BANANA", processedCode: "BAN-FROZEN", processedName: "FROZEN BANANA", processedNameEn: "",
+    ingredientType: "fruit", targetState: "frozen", stages: [{ stage: "reception", templateId: 1 }, { stage: "trimming", templateId: 2 }],
+    inputCostPerPound: 0.3, freightPerPound: 0.05, yieldPercentage: 45, costs: [], ...overrides })
 
 for (const language of ["es", "en"]) test(`repacking distinguishes loading, failed catalogs, empty data and a pending save (${language})`, async () => {
     const i18n = createInstance()
@@ -96,62 +95,89 @@ const snapshot = { formulaVersion: 1, configuration: { id: 1, revision: 1, displ
     rate: { ...options.rate, gtqPerUsd: "8" }, stages: configuration.stages.map((stage, index) => ({ ...stage, templateRevision: 3, templateCode: "RMP", templateName: "Reception", lineName: "Line 1", shift: "AM", hourlyCostGtq: "1454",
         baseCapacityLbPerHour: stage.capacityLbPerHour, baseConversionPercentage: stage.conversionPercentage, equivalentLbPerHour: index === 0 ? 9000 : 800, costGtqPerPound: index === 0 ? 0.161555555556 : 1.8175, costUsdPerProcessedPound: index === 0 ? 0.020194444444 : 0.2271875 })) }
 
-test("matches only the selected source and output; multiple compatible alternatives remain explicit", () => {
-    assert.equal(util.matchingOperationConfigurations(options, " ban-raw ", "ban-frozen").length, 1)
-    assert.equal(util.matchingOperationConfigurations(options, "OTHER", "BAN-FROZEN").length, 0)
-    const alternatives = { ...options, configurations: [configuration, { ...configuration, id: 2, displayName: "Other line" }, { ...configuration, id: 3, isActive: false }] }
-    assert.deepEqual(util.matchingOperationConfigurations(alternatives, "BAN-RAW", "BAN-FROZEN").map(row => row.id), [1, 2])
+test("a product has one route: the saved cost's route while it is still active, otherwise the newest", () => {
+    const newer = { ...configuration, id: 2, displayName: "Newer line" }
+    assert.equal(util.productRoute([newer, configuration], 1).id, 1)
+    assert.equal(util.productRoute([newer, configuration], 99).id, 2)
+    assert.equal(util.productRoute([newer, configuration]).id, 2)
+    assert.equal(util.productRoute([], 1), null)
+    assert.deepEqual(util.routeReference(configuration), { id: 1, revision: 1, displayName: configuration.displayName, targetName: configuration.targetName, sourceCode: configuration.sourceCode })
 })
-test("production settings have a direct menu entry outside transformation routes", () => {
+test("routes live inside Raw material processing: no separate menu entry, old URLs redirect and the exchange rate has its own page", () => {
     const navigation = load("src/shared/layout/adminNavigation.ts")
     const production = navigation.NAV_GROUPS.find(group => group.id === "production")
-    assert.equal(production.items[0].url, "/admin/production-parameters")
-    assert.equal(production.items[0].permission, "transformationSettings:view")
-    assert.equal(navigation.NAV_GROUPS.find(group => group.id === "catalog").items.some(item => item.url === "/admin/production-parameters"), false)
     // Producción agrupa todo lo de transformación y los costos adicionales (hoja técnica); Catálogo ya no los repite.
-    assert.deepEqual(production.items.map(item => item.url), ["/admin/production-parameters", "/admin/line-capacities", "/admin/raw-material-sources", "/admin/raw-material-transformations", "/admin/labor-templates", "/admin/processing-costs", "/admin/production-import"])
-    // Carga masiva del libro Producción: al final del grupo, solo para quien puede crear parámetros.
+    assert.deepEqual(production.items.map(item => item.url), ["/admin/line-capacities", "/admin/raw-material-sources", "/admin/raw-material-transformations", "/admin/labor-templates", "/admin/processing-costs", "/admin/production-import"])
+    assert.equal(navigation.NAV_GROUPS.some(group => group.items.some(item => item.url.startsWith("/admin/production-parameters"))), false)
+    // Carga de Producción (tres pasos, un Excel por paso): al final del grupo, solo para quien puede crear parámetros.
     assert.equal(production.items.at(-1).permission, "transformationSettings:create")
-    assert.equal(production.items[1].permission, "transformationSettings:view")
+    assert.equal(production.items[0].permission, "transformationSettings:view")
     const catalogUrls = navigation.NAV_GROUPS.find(group => group.id === "catalog").items.map(item => item.url)
     assert.equal(catalogUrls.some(url => ["/admin/raw-material-transformations", "/admin/labor-templates", "/admin/raw-material-sources", "/admin/processing-costs"].includes(url)), false)
-    assert.equal(navigation.getLayoutTitleKey("/admin/production-parameters/1/edit"), "transformationOperation.settingsTitle")
-    assert.notEqual(navigation.getLayoutTitleKey("/admin/raw-material-transformations/create"), "transformationOperation.settingsTitle")
-})
-test("returning from a parameter update preserves search and page without allowing an external redirect", () => {
-    const target = "/admin/production-parameters?search=banana&page=3"
-    assert.equal(util.operationSettingsReturnTo(target), target)
-    for (const value of [null, "https://example.com", "//example.com", "/admin/raw-material-transformations/create", "/admin/production-parameters?search=x#other"]) {
-        assert.equal(util.operationSettingsReturnTo(value), "/admin/production-parameters")
+    assert.equal(navigation.getLayoutTitleKey("/admin/exchange-rate"), "transformationOperation.rateTitle")
+    assert.equal(navigation.getLayoutTitleKey("/admin/raw-material-transformations/create"), "rawMaterialTransformation.navTitle")
+    // Enlaces guardados de Rutas de producción llevan a Transformación de MP; el tipo de cambio tiene su propia URL.
+    const routes = fs.readFileSync("src/shared/router/AdminRoutes.tsx", "utf8")
+    for (const [from, to] of [["production-parameters", "/admin/raw-material-transformations"], ["production-parameters/create", "/admin/raw-material-transformations/create"],
+        ["production-parameters/:configurationId/edit", "/admin/raw-material-transformations"], ["raw-material-transformations/configurations", "/admin/raw-material-transformations"],
+        ["production-parameters/exchange-rate", "/admin/exchange-rate"]]) {
+        assert.ok(routes.includes(`{ path: "${from}", component: () => <Navigate to="${to}" replace />`), from)
     }
+    assert.ok(routes.includes(`{ path: "exchange-rate", component: TransformationExchangeRatePage, permission: "transformationSettings:view" }`))
+    assert.equal(/transformationConfigurations\.page|editTransformationConfiguration\.page/.test(routes), false)
 })
-test("API requests use server pagination and exact product filters instead of downloading the full parameter catalog", async () => {
+test("route API: the product's route is looked up by its output code; preview and save go through with-output", async () => {
     const calls = []
+    const calculation = { inputCostUsdPerPound: 0.3, freightUsdPerPound: 0.05, rawMaterialCostUsd: 0.777777777778, directLaborCostUsd: 0.25, packagingCostUsd: 0, otherCostUsd: 0,
+        processedCostUsd: 1.027777777778, catalogCostPerPound: 1.0278, lines: [] }
+    const detail = { id: 7, unprocessedRawMaterialId: 3, unprocessedCode: "BAN-RAW", unprocessedName: "RAW BANANA", inputCostPerPound: 0.3, processedRawMaterialId: 8, processedCode: "BAN-FROZEN",
+        processedName: "FROZEN BANANA", processedIsActive: true, catalogCostPerPound: 1.0278, yieldPercentage: 45, inputCostUsdPerPound: 0.3, processedCostUsd: 1.027777777778, revision: 2,
+        createdAt: "2026-12-29T15:00:00.000Z", updatedAt: "2026-12-29T15:00:00.000Z", operationSnapshot: null, processedNameEn: null, ingredientType: "fruit", freightPerPound: 0.05,
+        freightUsdPerPound: 0.05, rawMaterialCostUsd: 0.777777777778, directLaborCostUsd: 0.25, packagingCostUsd: 0, otherCostUsd: 0, siblingCount: 0, costs: [] }
+    const saved = replacedRoutes => ({ message: "ok", data: { route: configuration, transformation: detail, previousCatalogCostPerPound: 0.9, replacedRoutes, unchanged: false } })
     const api = loader({
-        "@/shared/api/api": { __esModule: true, default: { get: async (url, request) => {
-            calls.push({ url, request })
-            if (url.endsWith("/options")) return { data: { data: options } }
-            if (url.endsWith("/1")) return { data: { data: configuration } }
-            return { data: { data: [configuration], meta: { page: 3, limit: 10, total: 31, totalPages: 4 } } }
-        } } },
+        "@/shared/api/api": { __esModule: true, default: {
+            get: async (url, request) => { calls.push(["get", url, request]); return { data: { data: options } } },
+            post: async (url, body) => { calls.push(["post", url, body])
+                return { data: url.endsWith("/preview") ? { data: { calculation, previousCatalogCostPerPound: 0.9, replacedRoutes: 1, existingTransformation: { id: 7, revision: 2 } } } : saved(0) } },
+            put: async (url, body) => { calls.push(["put", url, body]); return { data: saved(1) } },
+        } },
         "@/shared/api/handleApiError": { handleApiError(error) { throw error } },
     })("src/feature/rawMaterialTransformation/api/transformationConfiguration.api.ts")
-    assert.equal((await api.getOperationConfigurationsPaginatedAPI({ page: 3, search: "banana" })).meta.totalPages, 4)
-    assert.deepEqual(calls[0], { url: "/transformation-configurations", request: { params: { page: 3, search: "banana" } } })
-    await api.getOperationOptionsAPI({ sourceCode: "BAN-RAW", targetCode: "BAN-FROZEN" })
-    assert.deepEqual(calls[1].request.params, { sourceCode: "BAN-RAW", targetCode: "BAN-FROZEN" })
-    assert.equal((await api.getOperationConfigurationAPI(1)).id, 1)
-    assert.equal(calls[2].url, "/transformation-configurations/1")
+    assert.equal((await api.getOperationOptionsAPI({ targetCode: "BAN-FROZEN" })).configurations.length, 1)
+    assert.deepEqual(calls[0], ["get", "/transformation-configurations/options", { params: { targetCode: "BAN-FROZEN" } }])
+    const { routeId, payload } = transformation.toRouteOutputSaveRequest(formValues())
+    assert.equal(routeId, undefined)
+    const preview = await api.previewRouteOutputAPI(payload)
+    assert.deepEqual(calls[1], ["post", "/transformation-configurations/with-output/preview", payload])
+    assert.deepEqual([preview.calculation.catalogCostPerPound, preview.previousCatalogCostPerPound, preview.replacedRoutes, preview.existingTransformation], [1.0278, 0.9, 1, { id: 7, revision: 2 }])
+    await api.previewRouteOutputAPI(payload, 1)
+    assert.equal(calls[2][1], "/transformation-configurations/1/with-output/preview")
+    assert.equal((await api.saveRouteOutputAPI(payload)).data.transformation.id, 7)
+    assert.deepEqual(calls[3], ["post", "/transformation-configurations/with-output", payload])
+    assert.equal((await api.saveRouteOutputAPI(payload, 1)).data.replacedRoutes, 1)
+    assert.deepEqual(calls[4], ["put", "/transformation-configurations/1/with-output", payload])
+    // Una ruta ya no se guarda sin su materia prima procesada: no queda API de configuración suelta.
+    for (const removed of ["saveOperationConfigurationAPI", "getOperationConfigurationsPaginatedAPI", "getOperationConfigurationAPI"]) assert.equal(removed in api, false)
 })
-test("loads independent stage values without hardcoded conversions and isolates instance edits", () => {
-    const operation = operationFromConfiguration(configuration, options)
-    assert.deepEqual(operation.stages.map(row => [row.capacityLbPerHour, row.conversionPercentage]), [[20000, 45], [1000, 80]])
-    operation.stages[0].capacityLbPerHour = 12000
-    operation.stages[0].conversionPercentage = 33
-    assert.equal(configuration.stages[0].capacityLbPerHour, 20000)
-    assert.equal(configuration.stages[0].conversionPercentage, 45)
-    assert.deepEqual(operation.stages[1], { stage: "washing", templateRevision: 3, capacityLbPerHour: 1000, conversionPercentage: 80, configurationId: 1, configurationRevision: 1, templateId: 1 })
-    assert.equal("hourlyCostGtq" in operation.stages[0], false)
+test("saving sends the route (only stage + line) together with the processed raw material; an existing route keeps its names", () => {
+    const created = transformation.toRouteOutputSaveRequest(formValues({ costs: [
+        { category: "direct_labor", conceptName: "LEGACY", amount: 1, costBasis: "per_processed_pound", poundsPerUnit: null },
+        { category: "packaging", conceptName: "BAG", amount: 0.01, costBasis: "per_processed_pound", poundsPerUnit: 5 }] }))
+    assert.equal(created.routeId, undefined)
+    // Una ruta por producto: la nueva se llama como el producto.
+    assert.deepEqual(created.payload.route, { displayName: "FROZEN BANANA", sourceCode: "BAN-RAW", sourceName: "RAW BANANA", targetCode: "BAN-FROZEN", targetName: "FROZEN BANANA",
+        targetState: "frozen", isActive: true, expectedVersion: 0, stages: [{ stage: "reception", templateId: 1 }, { stage: "trimming", templateId: 2 }] })
+    // La mano de obra la calcula la ruta: el concepto manual de un registro anterior no viaja; las libras por unidad solo con su base.
+    assert.deepEqual(created.payload.output.costs, [{ category: "packaging", conceptName: "BAG", amount: 0.01, costBasis: "per_processed_pound", poundsPerUnit: null }])
+    assert.equal(created.payload.output.processedNameEn, undefined)
+    // Costo y recuperación del origen los pone el servidor desde su catálogo.
+    assert.equal(["inputCostPerPound", "yieldPercentage", "inputQuantityPounds"].some(key => key in created.payload.output), false)
+    const updated = transformation.toRouteOutputSaveRequest(formValues({ route: util.routeReference({ ...configuration, revision: 4 }), expectedRevision: 3, processedName: "Renamed" }))
+    assert.equal(updated.routeId, 1)
+    assert.deepEqual([updated.payload.route.displayName, updated.payload.route.targetName, updated.payload.route.expectedVersion], [configuration.displayName, configuration.targetName, 4])
+    assert.equal(updated.payload.output.processedName, "Renamed")
+    assert.equal(updated.payload.output.expectedTransformationRevision, 3)
 })
 test("whiteboard preview: C = A × %, cost per pound = B ÷ C and Σ only over complete stages", () => {
     const board = load("src/feature/rawMaterialTransformation/util/operationStagePreview.ts")
@@ -177,57 +203,40 @@ test("whiteboard preview: C = A × %, cost per pound = B ÷ C and Σ only over c
     assert.equal(board.templateHourlyCost({ hourlyCostGtq: 208.77 }), 208.77)
 })
 
-test("a product with a single route proposes all of its stages, including processing and tunnel", () => {
-    const route = { ...configuration, stages: [...configuration.stages,
-        { stage: "trimming", templateId: 1, inputState: "frozen", capacityLbPerHour: 2200, conversionPercentage: 100 },
-        { stage: "processing", templateId: 1, inputState: "frozen", capacityLbPerHour: 2200, conversionPercentage: 100 },
-        { stage: "freezing", templateId: 1, inputState: "frozen", capacityLbPerHour: 2200, conversionPercentage: 100 }] }
-    const catalog = { ...options, configurations: [route] }
-    const choices = util.operationLineChoices(catalog, route.sourceCode, route.targetCode)
-    const defaults = util.defaultOperationLines(choices)
-    assert.deepEqual(defaults.map(row => row.stage), ["reception", "washing", "trimming", "processing", "freezing"])
-    assert.ok(defaults.every(row => row.key.startsWith("1:")))
-    assert.equal(new Set(defaults.map(row => row.id)).size, 5)
-    assert.equal(util.operationFromLines(defaults, choices, catalog).stages.length, 5)
+test("route stages keep the stage order, two lines of the same stage keep their order and a new stage goes after its own stage", () => {
+    const stored = { stages: [{ stage: "freezing", templateId: 9 }, { stage: "trimming", templateId: 3 }, { stage: "reception", templateId: 1 }, { stage: "trimming", templateId: 4 }] }
+    const rows = util.routeStagesOf(stored)
+    assert.deepEqual(rows, [{ stage: "reception", templateId: 1 }, { stage: "trimming", templateId: 3 }, { stage: "trimming", templateId: 4 }, { stage: "freezing", templateId: 9 }])
+    // Del costo guardado solo se toman etapa y línea.
+    assert.deepEqual(util.routeStagesOf(snapshot), [{ stage: "reception", templateId: 1 }, { stage: "washing", templateId: 1 }])
+    assert.deepEqual(["reception", "washing", "trimming", "processing", "freezing"].map(stage => util.stageInsertIndex(rows, stage)), [1, 1, 3, 3, 4])
+    assert.equal(util.stageInsertIndex([], "processing"), 0)
+    assert.equal(util.sameStages(rows, util.routeStagesOf(stored)), true)
+    assert.equal(util.sameStages(rows, [...rows].reverse()), false)
+    assert.equal(util.sameStages(rows, rows.slice(1)), false)
 })
-
-test("missing exchange rate or template never produces a guessed labor calculation", () => {
-    assert.equal(operationFromConfiguration(configuration, { ...options, rate: null }), null)
-    assert.equal(operationFromConfiguration(configuration, { ...options, templates: [] }), null)
-})
-test("editing saved data uses the saved mode and keeps live settings out of the payload", () => {
-    const operation = util.operationFromSnapshot(snapshot, 17)
-    assert.equal(operation.mode, "saved")
-    assert.equal(operation.savedTransformationId, 17)
-    operation.stages[1].conversionPercentage = 55
-    assert.equal(snapshot.stages[1].conversionPercentage, 80)
-    const payload = transformation.toPreviewPayload({ unprocessedCode: configuration.sourceCode, processedCode: configuration.targetCode, inputCostPerPound: 1, freightPerPound: 0, yieldPercentage: 50, costs: [], operation })
-    assert.equal(payload.operation.rateRevision, 1)
-    assert.equal("rate" in payload.operation, false)
-    assert.equal("operationSnapshot" in payload, false)
-})
-test("changing source or output invalidates the previous operation preview until compatible parameters are loaded", () => {
-    const values = { unprocessedCode: configuration.sourceCode, processedCode: configuration.targetCode, inputCostPerPound: 1, freightPerPound: 0, yieldPercentage: 50, costs: [], operation: operationFromConfiguration(configuration, options) }
-    assert.ok(transformation.toPreviewPayload(values))
-    assert.equal(transformation.toPreviewPayload({ ...values, unprocessedCode: "OTHER" }), null)
-    assert.equal(transformation.toPreviewPayload({ ...values, processedCode: "OTHER" }), null)
-    assert.equal(transformation.toPreviewPayload({ ...values, processedCode: "" }), null)
+test("the preview is requested only with a complete route and output; the source cost and recovery never travel", () => {
+    const request = transformation.toRouteOutputPreviewRequest(formValues())
+    assert.ok(request)
+    assert.equal(JSON.stringify(request), JSON.stringify(transformation.toRouteOutputSaveRequest(formValues())))
+    assert.ok(transformation.toRouteOutputPreviewRequest(formValues({ inputCostPerPound: undefined, yieldPercentage: undefined })))
+    for (const incomplete of [{ stages: [] }, { stages: [{ stage: "reception", templateId: Number.NaN }] }, { targetState: "" }, { processedCode: "" }, { processedCode: "ban-raw" },
+        { ingredientType: "" }, { stages: [{ stage: "trimming", templateId: 2 }, { stage: "trimming", templateId: 2 }] }]) {
+        assert.equal(transformation.toRouteOutputPreviewRequest(formValues(incomplete)), null, JSON.stringify(incomplete))
+    }
 })
 
 // Sin cantidad a transformar (2026-12-28): el costo por libra no depende de ella; la de cada pedido la calcula la cotización.
 test("the transformation form has no quantity: the cost per pound is previewed and saved without it", () => {
-    const values = { unprocessedCode: configuration.sourceCode, unprocessedName: "Raw", processedCode: configuration.targetCode, processedName: "Output", ingredientType: "fruit", inputCostPerPound: 1.5, freightPerPound: 0, yieldPercentage: 45, costs: [], operation: operationFromConfiguration(configuration, options) }
+    const values = formValues()
     assert.equal(transformation.transformationFormSchema.safeParse(values).success, true)
     assert.equal("inputQuantityPounds" in transformation.transformationFormSchema.shape, false)
     // Un valor viejo nunca viaja: el guardado envía lo que entrega el esquema (zodResolver) y la vista previa tampoco lo lleva.
     assert.equal("inputQuantityPounds" in transformation.transformationFormSchema.parse({ ...values, inputQuantityPounds: 10000 }), false)
-    const payload = transformation.toPreviewPayload({ ...values, inputQuantityPounds: 10000, quantitySnapshot: { totalCostUsd: 0 } })
-    assert.ok(payload)
-    assert.equal("inputQuantityPounds" in payload, false)
-    assert.equal("quantitySnapshot" in payload, false)
-    assert.equal(JSON.stringify(payload), JSON.stringify(transformation.toPreviewPayload(values)))
-    assert.equal(transformation.toPreviewPayload({ ...values, operation: null }), null)
-    assert.equal(transformation.transformationFormSchema.safeParse({ ...values, operation: null }).success, false)
+    const request = transformation.toRouteOutputPreviewRequest({ ...values, inputQuantityPounds: 10000, quantitySnapshot: { totalCostUsd: 0 } })
+    assert.ok(request)
+    assert.equal("inputQuantityPounds" in request.payload.output, false)
+    assert.equal(JSON.stringify(request), JSON.stringify(transformation.toRouteOutputPreviewRequest(values)))
     // Ni el detalle ni la vista previa leen la estimación de un lote que el servidor aún guarda en registros anteriores.
     assert.equal("quantitySnapshot" in transformation.transformationDetailSchema.shape, false)
     assert.equal("quantitySnapshot" in transformation.transformationPreviewResultSchema.shape, false)
@@ -241,56 +250,19 @@ test("new transformations start without suggested concepts (energy comes from te
     assert.ok(page.includes("costs: [],"))
 })
 
-test("line defaults propose reception, washing and trimming and allow changing, removing and adding stages independently", () => {
-    const main = { ...configuration, stages: [configuration.stages[0], configuration.stages[1], { stage: "trimming", templateId: 3, inputState: "frozen", capacityLbPerHour: 2000, conversionPercentage: 100 }] }
-    const alternative = { ...configuration, id: 2, displayName: "Alternate trim", stages: [{ stage: "trimming", templateId: 4, inputState: "trimmed", capacityLbPerHour: 1500, conversionPercentage: 80 }] }
-    const process = { ...configuration, id: 3, displayName: "Process", stages: [{ stage: "processing", templateId: 5, inputState: "frozen", capacityLbPerHour: 900, conversionPercentage: 100 }] }
-    const catalog = { ...options, configurations: [main, alternative, process], templates: [...options.templates, ...[3, 4, 5].map(id => ({ ...options.templates[0], id, code: `LINE-${id}`, lineName: `Line ${id}` }))] }
-    const before = JSON.stringify(catalog)
-    const choices = util.operationLineChoices(catalog, main.sourceCode, main.targetCode)
-    const defaults = util.defaultOperationLines(choices)
-    assert.deepEqual(defaults.map(row => row.stage), ["reception", "washing", "trimming"])
-    assert.deepEqual(defaults.map(row => row.key), ["1:reception", "1:washing", "1:trimming"])
-    const defaultOperation = util.operationFromLines(defaults, choices, catalog)
-    assert.equal(defaultOperation.stages.length, 3)
-    assert.equal(transformation.transformationFormSchema.safeParse({ unprocessedCode: main.sourceCode, unprocessedName: "Raw", processedCode: main.targetCode, processedName: "Output", ingredientType: "fruit", inputCostPerPound: 1, freightPerPound: 0, yieldPercentage: 45, costs: [], operation: defaultOperation }).success, true)
-    const changed = [...defaults.filter(row => row.stage !== "washing"), { id: "second-trim", key: "2:trimming" }, { id: "process", key: "3:processing" }]
-    const operation = util.operationFromLines(changed, choices, catalog)
-    assert.deepEqual(operation.stages.map(row => row.templateId), [1, 3, 4, 5])
-    assert.deepEqual(operation.stages.filter(row => row.stage === "trimming").map(row => [row.capacityLbPerHour, row.conversionPercentage]), [[2000, 100], [1500, 80]])
-    assert.equal(util.operationFromLines([], choices, catalog), null)
-    assert.equal(util.operationFromLines([...defaults, { id: "empty", key: "" }], choices, catalog), null)
-    assert.equal(util.operationFromLines([...defaults, defaults[0]], choices, catalog), null)
-    assert.equal(JSON.stringify(catalog), before)
-    assert.equal("hourlyCostGtq" in operation.stages[0], false)
-})
-
-test("default lines never guess templates, capacities or conversions when product parameters are missing or ambiguous", () => {
-    const empty = util.defaultOperationLines([])
-    assert.equal(empty.length, 3)
-    assert.ok(empty.every(row => row.key === ""))
-    const choices = util.operationLineChoices({ ...options, configurations: [configuration, { ...configuration, id: 2 }] }, configuration.sourceCode, configuration.targetCode)
-    assert.ok(util.defaultOperationLines(choices).every(row => row.key === ""))
-    assert.deepEqual(util.operationLineChoices(options, "OTHER", configuration.targetCode), [])
-})
-
-test("removing a saved line preserves remaining historical costs and rate even without current catalogs", () => {
-    const saved = util.operationFromSnapshot(snapshot, 17)
-    const rows = util.operationLinesFromSaved(saved).slice(1)
-    const result = util.operationFromLines(rows, [], { configurations: [], templates: [], rate: null }, saved)
-    assert.equal(result.mode, "saved")
-    assert.equal(result.rateRevision, saved.rateRevision)
-    assert.deepEqual(result.stages, [saved.stages[1]])
-    assert.equal(saved.stages.length, 2)
-})
-
-test("line selection rejects mixed output states and duplicate template use in the same stage", () => {
-    const alternative = { ...configuration, id: 2, targetState: "trimmed" }
-    const catalog = { ...options, configurations: [configuration, alternative] }
-    const choices = util.operationLineChoices(catalog, configuration.sourceCode, configuration.targetCode)
-    assert.equal(util.operationFromLines([{ id: "a", key: "1:reception" }, { id: "b", key: "2:washing" }], choices, catalog), null)
-    const sameState = { ...catalog, configurations: [configuration, { ...alternative, targetState: configuration.targetState }] }
-    assert.equal(util.operationFromLines([{ id: "a", key: "1:reception" }, { id: "b", key: "2:reception" }], util.operationLineChoices(sameState, configuration.sourceCode, configuration.targetCode), sameState), null)
+test("a route can repeat a stage with another line (two Trimming lines), never the same line twice in a stage, and has 1 to 10 stages", () => {
+    const schema = transformation.transformationFormSchema
+    assert.equal(schema.safeParse(formValues({ stages: [{ stage: "reception", templateId: 1 }, { stage: "trimming", templateId: 3 }, { stage: "trimming", templateId: 4 }, { stage: "freezing", templateId: 9 }] })).success, true)
+    const duplicate = schema.safeParse(formValues({ stages: [{ stage: "trimming", templateId: 3 }, { stage: "trimming", templateId: 3 }] }))
+    assert.deepEqual(duplicate.error.issues.map(issue => [issue.path.join("."), issue.message]), [["stages", transformation.CUSTOM_RULE_MESSAGES.duplicateLine]])
+    // La misma línea en etapas distintas sí (p. ej. recepción y lavado con la misma cuadrilla).
+    assert.equal(schema.safeParse(formValues({ stages: [{ stage: "reception", templateId: 1 }, { stage: "washing", templateId: 1 }] })).success, true)
+    assert.deepEqual(schema.safeParse(formValues({ stages: [] })).error.issues.map(issue => issue.message), [transformation.CUSTOM_RULE_MESSAGES.stagesRequired])
+    const eleven = Array.from({ length: 11 }, (_, index) => ({ stage: "trimming", templateId: index + 1 }))
+    assert.equal(schemas.MAX_ROUTE_STAGES, 10)
+    assert.equal(schema.safeParse(formValues({ stages: eleven })).success, false)
+    assert.equal(schema.safeParse(formValues({ stages: eleven.slice(0, 10) })).success, true)
+    assert.equal(schema.safeParse(formValues({ processedCode: "ban-raw" })).error.issues[0].message, transformation.CUSTOM_RULE_MESSAGES.codesMustDiffer)
 })
 test("a configuration stage only references its template: lb/h and measurement state come from the line capacity catalog", () => {
     const stages = configuration.stages.map(({ stage, templateId, conversionPercentage }) => ({ stage, templateId, conversionPercentage }))
@@ -305,6 +277,8 @@ test("a configuration stage only references its template: lb/h and measurement s
     assert.equal(schemas.conversionIsDerived("frozen", "frozen"), true)
     assert.equal(schemas.conversionIsDerived("washed", "frozen"), false)
     assert.equal(schemas.operationConfigurationSchema.safeParse({ ...values, stages: [stages[0], stages[0]] }).success, false)
+    // Dos líneas de la misma etapa (p. ej. dos Recortes) sí.
+    assert.equal(schemas.operationConfigurationSchema.safeParse({ ...values, stages: [stages[0], { ...stages[0], templateId: 2 }] }).success, true)
     assert.equal(schemas.operationRateSchema.safeParse({ gtqPerUsd: 8, rateDate: "2026-02-30", source: "Test", expectedVersion: 0 }).success, false)
     // Rendimiento = línea + SKU (en mayúsculas) + lb/h; sin origen, etapa ni estado de medida.
     const capacityValues = { templateId: 1, skuCode: " ptc-mango-6x48 ", capacityLbPerHour: 350, isPrimary: false, isActive: true }
@@ -313,14 +287,6 @@ test("a configuration stage only references its template: lb/h and measurement s
     assert.equal(schemas.lineCapacityFormSchema.safeParse({ ...capacityValues, skuCode: "X".repeat(61) }).success, false)
     assert.deepEqual(schemas.lineCapacityFormSchema.parse({ ...capacityValues, stage: "trimming", inputState: "washed" }), { ...capacityValues, skuCode: "PTC-MANGO-6X48" })
     assert.equal(schemas.lineCapacitySchema.safeParse(capacities[0]).success, true)
-})
-
-test("stages without a current line throughput are not offered as lines and are reported instead", () => {
-    const missing = { ...options, configurations: [{ ...configuration, stages: [configuration.stages[0], { ...configuration.stages[1], capacityLbPerHour: null, inputState: null, capacityId: null, capacityRevision: null }] }] }
-    assert.deepEqual(util.operationLineChoices(missing, "BAN-RAW", "BAN-FROZEN").map(row => row.key), ["1:reception"])
-    assert.deepEqual(util.stagesMissingCapacity(missing, "BAN-RAW", "BAN-FROZEN").map(row => [row.key, row.template.code]), [["1:washing", "RMP"]])
-    assert.equal(operationFromConfiguration(missing.configurations[0], missing), null)
-    assert.deepEqual(util.stagesMissingCapacity(options, "BAN-RAW", "BAN-FROZEN"), [])
 })
 
 test("line capacity API: paginated search with SKU filter, full list per SKU, identity-free edits and the plant file load", async () => {
@@ -345,14 +311,16 @@ test("line capacity API: paginated search with SKU filter, full list per SKU, id
 })
 
 for (const language of ["es", "en"]) {
-    test(`renders maintenance, empty capture and frozen calculation in ${language}`, async () => {
+    test(`renders the route inside the transformation, the exchange rate page and the frozen calculation in ${language}`, async () => {
         const i18n = createInstance()
         await i18n.init({ lng: language, resources: { [language]: { translation: require(`../src/shared/i18n/locales/${language}/translation.json`) } }, interpolation: { escapeValue: false } })
+        let allowed = () => true
         const componentLoad = loader({
             "@/shared/hook/useConfirm": { useConfirm: () => async () => true },
             "react-i18next": { useTranslation: () => ({ t: i18n.t.bind(i18n), i18n }) },
-            "@/shared/auth/usePermission": { usePermission: () => ({ hasPermission: () => true }) },
-            "@/feature/rawMaterialTransformation/api/rawMaterialTransformation.api": { previewTransformationAPI: async () => undefined },
+            "@/shared/auth/usePermission": { usePermission: () => ({ hasPermission: permission => allowed(permission) }) },
+            "@/feature/rawMaterialTransformation/api/rawMaterialTransformation.api": { getTransformationRevisionsAPI: async () => [],
+                downloadTransformationsWorkbookAPI: async () => undefined, previewTransformationsBulkAPI: async () => undefined, confirmTransformationsBulkAPI: async () => undefined },
             "@/feature/rawMaterialTransformation/api/unprocessedRawMaterial.api": { getUnprocessedRawMaterialsAPI: async () => ({ data: [source], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } }), getUnprocessedRawMaterialAPI: async () => ({ data: source }),
                 downloadUnprocessedRawMaterialsWorkbookAPI: async () => undefined, previewUnprocessedRawMaterialsBulkAPI: async () => undefined, confirmUnprocessedRawMaterialsBulkAPI: async () => undefined },
             "@/shared/api/bulkImport.api": { BulkImportApiError: class BulkImportApiError extends Error { rowErrors = [] } },
@@ -362,137 +330,109 @@ for (const language of ["es", "en"]) {
             "@/feature/rawMaterialTransformation/api/repackingCapacity.api": { getRepackingCapacitiesAPI: async () => [repacking], createRepackingCapacityAPI: async () => {}, updateRepackingCapacityAPI: async () => {} },
             "@/feature/processingCost/api/processingCost.api": { getProcessingCostsPaginatedAPI: async () => ({ data: [], meta: { page: 1, limit: 100, total: 0, totalPages: 0 } }) },
             "@/feature/presentation/api/presentation.api": { getPresentationsAPI: async () => ({ data: [] }) },
-            "@/feature/rawMaterialTransformation/api/transformationConfiguration.api": { getOperationConfigurationsPaginatedAPI: async () => ({ data: [configuration], meta: { totalPages: 1 } }), getOperationConfigurationAPI: async () => configuration, getOperationOptionsAPI: async () => options, getOperationMaintenanceOptionsAPI: async () => options, getOperationRateAPI: async () => options.rate, saveOperationConfigurationAPI: async () => {}, saveOperationRateAPI: async () => {} },
+            "@/feature/rawMaterialTransformation/api/transformationConfiguration.api": { getOperationOptionsAPI: async () => options, getOperationMaintenanceOptionsAPI: async () => options, getOperationRateAPI: async () => options.rate,
+                saveOperationRateAPI: async () => {}, getTransformationOutputsAPI: async () => [], previewRouteOutputAPI: async () => undefined, saveRouteOutputAPI: async () => undefined },
         })
         const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
-        client.setQueryData(["operationConfigurations", "paginated", 1, ""], { data: [configuration], meta: { totalPages: 1 } })
-        client.setQueryData(["operationConfigurations", "detail", 1], configuration)
-        client.setQueryData(["operationOptions"], options)
         client.setQueryData(["operationOptions", "maintenance"], options)
         client.setQueryData(["repackingCapacities"], [repacking])
         client.setQueryData(["presentations"], { data: [] })
         client.setQueryData(["operationRate"], options.rate)
         client.setQueryData(["lineCapacities", "sku", "BAN-FROZEN"], [capacities[0]])
-        function render(Component, props, entry = "/admin/production-parameters", routePath = "*") {
+        function render(Component, props, entry = "/admin/raw-material-transformations", routePath = "*") {
             return renderToStaticMarkup(React.createElement(QueryClientProvider, { client }, React.createElement(MemoryRouter, { initialEntries: [entry] },
                 React.createElement(Routes, {}, React.createElement(Route, { path: routePath, element: React.createElement(Component, props) })))))
         }
-        const page = componentLoad("src/feature/rawMaterialTransformation/page/transformationConfigurations.page.tsx").TransformationConfigurationsPage
-        const summary = componentLoad("src/feature/rawMaterialTransformation/component/operationSummary.component.tsx").OperationSummary
-        const editor = componentLoad("src/feature/rawMaterialTransformation/component/operationConfigurationEditor.component.tsx").OperationConfigurationEditor
-        const pageHtml = render(page, {})
-        assert.ok(pageHtml.includes(configuration.displayName))
-        assert.ok(pageHtml.includes(i18n.t("transformationOperation.rateTitle")))
-        // En la vista de parámetros no aparece el botón "Parámetros por producto"; en Tasa de cambio sí, para volver.
-        assert.equal(pageHtml.includes(i18n.t("transformationOperation.productParameters")), false)
-        assert.ok(pageHtml.includes('href="/admin/production-parameters/1/edit?returnTo='))
-        assert.ok(pageHtml.includes(i18n.t("transformationOperation.updateVariables")))
-        assert.equal(pageHtml.includes('id="stage-capacity-0"'), false)
-        assert.equal(pageHtml.includes('id="rate-gtqPerUsd"'), false)
-        client.setQueryData(["operationConfigurations", "paginated", 3, "banana"], { data: [configuration], meta: { totalPages: 4 } })
-        const searchedPage = render(page, {}, "/admin/production-parameters?search=banana&page=3")
-        assert.ok(searchedPage.includes('value="banana"'))
-        assert.ok(searchedPage.includes("%3Fsearch%3Dbanana%26page%3D3"))
-        const editPage = componentLoad("src/feature/rawMaterialTransformation/page/editTransformationConfiguration.page.tsx").EditTransformationConfigurationPage
-        const editHtml = render(editPage, {}, "/admin/production-parameters/1/edit?returnTo=%2Fadmin%2Fproduction-parameters%3Fsearch%3Dbanana%26page%3D3", "/admin/production-parameters/:configurationId/edit")
-        assert.ok(editHtml.includes('href="/admin/production-parameters?search=banana&amp;page=3"'))
-        assert.ok(editHtml.includes(i18n.t("transformationOperation.updateVariables")))
-        assert.ok(editHtml.includes('id="stage-capacity-0"'))
-        assert.equal(editHtml.includes('id="unprocessedCode"'), false)
+        // React escapa comillas y apóstrofos del texto (p. ej. "product's" en inglés).
+        const escapeHtml = text => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;")
+        const has = (html, text) => html.includes(escapeHtml(text))
+        const locale = language === "en" ? "en-US" : "es-GT"
+        const fmt = (value, decimals) => value.toLocaleString(locale, { maximumFractionDigits: decimals })
+        const money = value => value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        // Tipo de cambio compartido: página propia, con pestañas a Transformación de MP y Rendimientos (Rutas ya no es pantalla aparte).
         const ratePage = componentLoad("src/feature/rawMaterialTransformation/page/transformationExchangeRate.page.tsx").TransformationExchangeRatePage
-        const rateHtml = render(ratePage, {}, "/admin/production-parameters/exchange-rate")
+        const rateHtml = render(ratePage, {}, "/admin/exchange-rate")
         assert.ok(rateHtml.includes('id="rate-gtqPerUsd"'))
-        assert.ok(rateHtml.includes(i18n.t("transformationOperation.productParameters")))
+        assert.ok(has(rateHtml, i18n.t("transformationOperation.rateTitle")))
+        assert.ok(rateHtml.includes('href="/admin/raw-material-transformations"') && rateHtml.includes('href="/admin/line-capacities"'))
+        assert.equal(rateHtml.includes("production-parameters"), false)
+        const summary = componentLoad("src/feature/rawMaterialTransformation/component/operationSummary.component.tsx").OperationSummary
         const summaryHtml = render(summary, { snapshot })
-        assert.ok(summaryHtml.includes(i18n.t("transformationOperation.conversionYieldLabel", { value: (45).toLocaleString(i18n.language === "en" || String(i18n.language).startsWith("en") ? "en-US" : "es-GT") })))
+        assert.ok(summaryHtml.includes(i18n.t("transformationOperation.conversionYieldLabel", { value: (45).toLocaleString(locale) })))
         assert.ok(summaryHtml.includes("80%"))
         assert.ok(summaryHtml.includes("Synthetic rate"))
         assert.ok(summaryHtml.includes(i18n.t("transformationOperation.states.frozen")))
-        const emptyEditor = render(editor, { templates: options.templates, onSaved() {}, onCancel() {} })
-        assert.ok(emptyEditor.includes(i18n.t("transformationOperation.addStage", { stage: i18n.t("transformationOperation.stages.reception") })))
-        assert.equal(emptyEditor.includes('value="45"'), false)
-        assert.equal(emptyEditor.includes('value="20000"'), false)
-        const populatedEditor = render(editor, { configuration, templates: options.templates, onSaved() {}, onCancel() {} })
-        assert.ok(populatedEditor.includes(i18n.t("transformationOperation.capacity")))
-        // Costo por etapa en vivo: Costo lb = B ÷ lb/h del SKU (conversión 100 %), con la Σ al final (B = Q1454, tasa 8).
-        // Las dos etapas usan la línea RMP, que con BAN-FROZEN rinde 800 lb/h.
-        const fmt = (value, decimals) => value.toLocaleString(i18n.language === "en" || String(i18n.language).startsWith("en") ? "en-US" : "es-GT", { maximumFractionDigits: decimals })
-        const boardEditor = render(editor, { configuration, templates: options.templates, rate: options.rate, onSaved() {}, onCancel() {} })
-        assert.ok(boardEditor.includes(i18n.t("transformationOperation.boardTitle")))
-        assert.ok(boardEditor.includes(i18n.t("transformationOperation.boardTotal")))
-        // Ya no hay % de conversión por etapa ni rendimiento de vista previa.
-        assert.equal(boardEditor.includes(`id="config-preview-yield"`), false)
-        assert.equal(/id="stage-conversion-\d"/.test(boardEditor), false)
-        assert.ok(boardEditor.includes(fmt(800, 2)))
-        assert.ok(boardEditor.includes(`Q ${fmt(1454 / 800, 4)}`))
-        assert.ok(boardEditor.includes(`Q ${fmt(2 * 1454 / 800, 4)}`))
-        assert.ok(boardEditor.includes(`$ ${fmt(1454 / 800 / 8, 6)}`))
-        assert.ok(boardEditor.includes("Synthetic rate"))
-        // Las lb/h se muestran del catálogo (línea + SKU), sin campos para escribirlas.
-        assert.equal(/<input[^>]*id="stage-capacity-0"/.test(boardEditor), false)
-        assert.equal(boardEditor.includes(`id="stage-state-0"`), false)
-        assert.ok(boardEditor.includes(i18n.t("lineCapacity.inline.value", { value: fmt(800, 4), sku: "BAN-FROZEN" })))
-        assert.ok(boardEditor.includes(i18n.t("lineCapacity.fromCatalog")))
-        // Sin rendimiento: la captura se ofrece en la misma ruta, sin enlace a otra pantalla.
-        client.setQueryData(["lineCapacities", "sku", "BAN-NEW"], [])
-        const missingEditor = render(editor, { configuration: { ...configuration, targetCode: "ban-new" }, templates: options.templates, rate: options.rate, onSaved() {}, onCancel() {} })
-        assert.ok(missingEditor.includes(i18n.t("lineCapacity.missingShort")))
-        assert.ok(missingEditor.includes(i18n.t("lineCapacity.inline.save")))
-        assert.ok(/<input[^>]*type="number"[^>]*name="capacityLbPerHour"/.test(missingEditor))
-        assert.equal(missingEditor.includes('href="/admin/line-capacities/create?'), false)
+        assert.equal(summaryHtml.includes("transformationOperation."), false)
         const capacitiesPage = componentLoad("src/feature/rawMaterialTransformation/page/lineCapacities.page.tsx").LineCapacitiesPage
         client.setQueryData(["lineCapacities", "paginated", "", 1, ""], { data: capacities, meta: { page: 1, limit: 10, total: 2, totalPages: 1 } })
         const capacitiesHtml = render(capacitiesPage, {}, "/admin/line-capacities")
         assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.title")))
         assert.ok(capacitiesHtml.includes('href="/admin/line-capacities/create"'))
+        assert.ok(capacitiesHtml.includes('href="/admin/exchange-rate"'))
         // Línea + SKU en la tabla, y la carga del archivo de planta en la misma pantalla.
         assert.ok(capacitiesHtml.includes("1REM2A") && capacitiesHtml.includes("PTC-MANGO-6X48"))
         assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.sku")))
         assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.bulk.title")))
-        assert.equal(capacitiesHtml.includes(i18n.t("transformationOperation.states.raw_material")), false)
+        // Sin columna de estado de medida (la pestaña "Raw material processing" no cuenta: se busca la celda exacta).
+        assert.equal(capacitiesHtml.includes(`>${i18n.t("transformationOperation.states.raw_material")}<`), false)
         // Reempaque vive en la misma pantalla: fila general marcada como provisional, costo/lb = Q/h ÷ lb/h (÷ tasa).
         assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.repacking.title")))
         assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.repacking.general")))
         assert.ok(capacitiesHtml.includes(i18n.t("lineCapacity.repacking.provisional")))
-        assert.ok(capacitiesHtml.includes(`USD ${(0.1).toLocaleString(language === "en" || String(language).startsWith("en") ? "en-US" : "es-GT")}`))
-        // El origen se elige del catálogo: no hay campos de texto libre para su código ni su nombre.
-        client.setQueryData(["unprocessedRawMaterials", "search", "BAN-RAW"], { data: [source], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } })
-        const sourceEditor = render(editor, { configuration, templates: options.templates, rate: options.rate, onSaved() {}, onCancel() {} })
-        assert.ok(sourceEditor.includes(i18n.t("transformationOperation.sourceMaterial")))
-        assert.ok(!sourceEditor.includes(i18n.t("transformationOperation.source")))
-        assert.ok(sourceEditor.includes(`id="config-sourceCode"`))
-        assert.equal(sourceEditor.includes(`id="config-sourceName"`), false)
-        assert.ok(sourceEditor.includes("BAN-RAW · Raw banana"))
-        assert.ok(sourceEditor.includes(i18n.t("transformationOperation.sourceFromCatalog")))
-        assert.equal(sourceEditor.includes(i18n.t("transformationOperation.sourceMissing", { code: "BAN-RAW" })), false)
-        const createEditor = render(editor, { templates: options.templates, onSaved() {}, onCancel() {} })
-        assert.equal(createEditor.includes(`id="config-sourceName"`), false)
-        assert.ok(createEditor.includes(`id="config-targetCode"`))
-        // Configuración antigua con un código que ya no está en el catálogo: aviso para elegir uno válido.
-        client.setQueryData(["unprocessedRawMaterials", "search", "OLD-CODE"], { data: [{ ...source, code: "OLD-CODE-2" }], meta: { page: 1, limit: 20, total: 1, totalPages: 1 } })
-        const legacyEditor = render(editor, { configuration: { ...configuration, sourceCode: "OLD-CODE" }, templates: options.templates, rate: options.rate, onSaved() {}, onCancel() {} })
-        const escapeHtml = text => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;")
-        assert.ok(legacyEditor.includes(escapeHtml(i18n.t("transformationOperation.sourceMissing", { code: "OLD-CODE" }))))
-        assert.equal(legacyEditor.includes(i18n.t("transformationOperation.sourceFromCatalog")), false)
-        const noRateEditor = render(editor, { configuration, templates: options.templates, rate: null, onSaved() {}, onCancel() {} })
-        assert.ok(noRateEditor.includes(i18n.t("transformationOperation.boardNoRate")))
-        assert.equal(noRateEditor.includes(`$ ${fmt(1454 / 800 / 8, 6)}`), false)
-        assert.equal(summaryHtml.includes("transformationOperation."), false)
-        const section = componentLoad("src/feature/rawMaterialTransformation/component/transformationOperationSection.component.tsx").TransformationOperationSection
-        function SectionFixture({ selected = false }) {
-            const form = useForm({ defaultValues: { unprocessedCode: selected ? configuration.sourceCode : "", processedCode: selected ? configuration.targetCode : "", unprocessedName: "", processedName: "", costs: [], operation: selected ? operationFromConfiguration(configuration, options) : null } })
-            return React.createElement(section, { control: form.control, setValue: form.setValue, getValues: form.getValues, clearManualLabor() {}, snapshot: selected ? snapshot : undefined, isCalculating: false })
+        assert.ok(capacitiesHtml.includes(`USD ${(0.1).toLocaleString(locale)}`))
+        // Ruta del producto dentro de Transformación de MP: una ruta por producto, etapas editables con su línea.
+        const RouteSection = componentLoad("src/feature/rawMaterialTransformation/component/transformationRouteSection.component.tsx").TransformationRouteSection
+        const twoStages = [{ stage: "reception", templateId: 1 }, { stage: "washing", templateId: 1 }]
+        function RouteFixture({ processedCode = configuration.targetCode, stages = twoStages, route = configuration, ready = true, savedStages, replacedRoutes = 0 }) {
+            const form = useForm({ defaultValues: { unprocessedCode: configuration.sourceCode, processedCode, targetState: "frozen", yieldPercentage: 45, stages, route: route ? util.routeReference(route) : undefined, costs: [] } })
+            return React.createElement(RouteSection, { control: form.control, register: form.register, setValue: form.setValue, errors: {}, savedStages,
+                productRoute: { options: { data: options, isError: false, isFetching: false, refetch() {} }, route, ready }, preview: { isCalculating: false, error: null, replacedRoutes } })
         }
-        client.setQueryData(["operationOptions", "product", "", ""], options)
-        client.setQueryData(["operationOptions", "product", "ban-raw", "ban-frozen"], { ...options, configurations: [configuration, { ...configuration, id: 99, displayName: "UNRELATED-PRODUCT", sourceCode: "OTHER", targetCode: "OTHER-OUT" }] })
-        const emptyTransformation = render(SectionFixture, {})
-        assert.ok(emptyTransformation.includes(i18n.t("transformationOperation.chooseProductFirst")))
-        assert.equal(emptyTransformation.includes(configuration.displayName), false)
-        const productTransformation = render(SectionFixture, { selected: true })
-        assert.equal(productTransformation.includes("UNRELATED-PRODUCT"), false)
-        assert.equal(productTransformation.includes('type="number"'), false)
-        assert.equal(productTransformation.includes('id="config-displayName"'), false)
-        assert.ok(productTransformation.includes('href="/admin/production-parameters/1/edit"'))
+        const noOutputHtml = render(RouteFixture, { processedCode: "" })
+        assert.ok(has(noOutputHtml, i18n.t("transformationOperation.route.chooseOutputFirst")))
+        assert.equal(noOutputHtml.includes('id="route-stage-0"'), false)
+        // Mientras se busca la ruta del producto no se muestran etapas (se crearía una ruta repetida).
+        const searchingHtml = render(RouteFixture, { ready: false })
+        assert.ok(has(searchingHtml, i18n.t("transformationOperation.route.searching")))
+        assert.equal(searchingHtml.includes('id="route-stage-0"'), false)
+        const routeHtml = render(RouteFixture, {})
+        assert.ok(routeHtml.includes('id="route-stage-0"') && routeHtml.includes('id="route-stage-1"'))
+        assert.equal(routeHtml.includes('id="route-stage-2"'), false)
+        assert.ok(routeHtml.includes('id="targetState"'))
+        for (const stage of ["reception", "washing", "trimming", "processing", "freezing"]) {
+            assert.ok(has(routeHtml, i18n.t("transformationOperation.addStage", { stage: i18n.t(`transformationOperation.stages.${stage}`) })), stage)
+        }
+        assert.ok(has(routeHtml, i18n.t("transformationOperation.route.repeatHint")))
+        assert.equal(has(routeHtml, i18n.t("transformationOperation.route.newRoute")), false)
+        assert.equal(has(routeHtml, i18n.t("transformationOperation.route.routeDiffers")), false)
+        assert.ok(routeHtml.includes('href="/admin/exchange-rate"'))
+        // Costo por etapa en vivo: Q/h ÷ lb/h de la línea con el SKU (RMP con BAN-FROZEN = 800 lb/h, B = Q1,454, tasa 8) y la Σ de referencia.
+        assert.ok(has(routeHtml, i18n.t("transformationOperation.route.stageCost", { hourly: money(1454), capacity: fmt(800, 2), gtq: fmt(1454 / 800, 4) })))
+        assert.ok(routeHtml.includes(`≈ USD ${fmt(1454 / 800 / 8, 6)}`))
+        assert.ok(has(routeHtml, i18n.t("transformationOperation.route.referenceTotal", { gtq: fmt(2 * 1454 / 800, 4) })))
+        assert.ok(has(routeHtml, i18n.t("lineCapacity.inline.value", { value: fmt(800, 4), sku: "BAN-FROZEN" })))
+        // Producto nuevo sin rendimiento para la línea con su SKU: se captura en la misma etapa y la ruta se crea al guardar.
+        client.setQueryData(["lineCapacities", "sku", "BAN-NEW"], [])
+        const missingHtml = render(RouteFixture, { processedCode: "ban-new", route: null })
+        assert.ok(has(missingHtml, i18n.t("transformationOperation.route.newRoute")))
+        assert.ok(has(missingHtml, i18n.t("lineCapacity.missingShort")))
+        assert.ok(has(missingHtml, i18n.t("lineCapacity.inline.save")))
+        assert.ok(/<input[^>]*type="number"[^>]*name="capacityLbPerHour"/.test(missingHtml))
+        assert.ok(has(missingHtml, i18n.t("transformationOperation.route.stageCostPending")))
+        assert.equal(missingHtml.includes('href="/admin/line-capacities/create?'), false)
+        // La ruta del producto sale de otro origen: avisa el cambio; otras rutas activas del producto se desactivan al guardar.
+        const otherSourceHtml = render(RouteFixture, { route: { ...configuration, sourceCode: "OLD-RAW" }, replacedRoutes: 2 })
+        assert.ok(has(otherSourceHtml, i18n.t("transformationOperation.route.otherSource", { from: "OLD-RAW", to: configuration.sourceCode })))
+        assert.ok(has(otherSourceHtml, i18n.t("transformationOperation.route.replacedRoutes", { count: 2 })))
+        // Al editar: si la ruta guardada tiene otras etapas que el costo, se ofrece usar las de la ruta.
+        const differsHtml = render(RouteFixture, { stages: [twoStages[0]], savedStages: [twoStages[0]] })
+        assert.ok(has(differsHtml, i18n.t("transformationOperation.route.routeDiffers")))
+        assert.ok(has(differsHtml, i18n.t("transformationOperation.route.useRouteStages")))
+        // Hasta 10 etapas: al llegar al máximo los botones de etapa se deshabilitan.
+        const fullHtml = render(RouteFixture, { stages: Array.from({ length: 10 }, (_, index) => ({ stage: "trimming", templateId: index + 1 })) })
+        assert.ok(fullHtml.includes('id="route-stage-9"'))
+        assert.ok(has(fullHtml, i18n.t("transformationOperation.route.maxStages", { count: 10 })))
+        assert.ok((fullHtml.match(/<button[^>]*disabled=""/g) ?? []).length >= 5)
         const GeneralSection = componentLoad("src/feature/rawMaterialTransformation/component/transformationGeneralSection.component.tsx").TransformationGeneralSection
         function GeneralFormFixture() {
             const form = useForm({ defaultValues: { unprocessedCode: "RAW", processedCode: "OUT", costs: [] } })
@@ -546,6 +486,16 @@ for (const language of ["es", "en"]) {
         const noSourceHtml = render(NoSourceFixture, {})
         assert.ok(noSourceHtml.includes(i18n.t("rawMaterialTransformation.form.outputChooseSourceFirst")))
         assert.equal(noSourceHtml.includes('id="outputProduct"'), false)
+        // Al editar: el código de salida queda fijo (la ruta y el costo se guardan sobre esa materia prima procesada); nombre editable.
+        function EditGeneralFixture() {
+            const form = useForm({ defaultValues: { unprocessedCode: source.code, processedCode: "BAN-FROZEN", processedName: "FROZEN BANANA", costs: [] } })
+            return React.createElement(GeneralSection, { control: form.control, register: form.register, setValue: form.setValue, errors: {}, currentSourceId: 3, currentTransformationId: 7 })
+        }
+        const editGeneralHtml = render(EditGeneralFixture, {})
+        assert.equal(editGeneralHtml.includes('id="outputProduct"'), false)
+        assert.match(editGeneralHtml, /<input[^>]*id="processedCode"[^>]*readonly=""/i)
+        assert.ok(has(editGeneralHtml, i18n.t("rawMaterialTransformation.form.codeLocked")))
+        assert.doesNotMatch(editGeneralHtml, /<input[^>]*id="processedName"[^>]*readonly=""/i)
         // Catálogo de orígenes: listado y edición con código fijo.
         client.setQueryData(["unprocessedRawMaterials", "paginated", 1, ""], { data: [source], meta: { page: 1, limit: 10, total: 1, totalPages: 1 } })
         const sourcesPage = componentLoad("src/feature/rawMaterialTransformation/page/unprocessedRawMaterials.page.tsx").UnprocessedRawMaterialsPage
@@ -559,6 +509,31 @@ for (const language of ["es", "en"]) {
         assert.ok(sourcesHtml.includes(percent(45)))
         client.setQueryData(["unprocessedRawMaterials", "paginated", 1, ""], { data: [{ ...source, yieldPercentage: null }], meta: { page: 1, limit: 10, total: 1, totalPages: 1 } })
         assert.ok(render(sourcesPage, {}, "/admin/raw-material-sources").includes(i18n.t("unprocessedRawMaterial.yieldNotSet")))
+        // Carga de Producción: tres pasos numerados (orígenes → rendimientos → transformaciones), cada uno con su Excel.
+        const productionPage = componentLoad("src/feature/rawMaterialTransformation/page/productionImport.page.tsx").ProductionImportPage
+        const productionHtml = render(productionPage, {}, "/admin/production-import")
+        const stepTitles = ["sources", "capacities", "transformations"].map(key => i18n.t(`productionImport.steps.${key}.title`))
+        // Los títulos se buscan desde la primera tarjeta: los enlaces de arriba repiten «Rendimientos por línea».
+        const stepsHtml = productionHtml.slice(productionHtml.indexOf("aria-expanded"))
+        const positions = stepTitles.map(title => stepsHtml.indexOf(escapeHtml(title)))
+        assert.ok(positions.every(position => position >= 0))
+        assert.deepEqual(positions, positions.toSorted((a, b) => a - b))
+        for (const url of ["/admin/labor-templates", "/admin/exchange-rate", "/admin/raw-material-sources", "/admin/line-capacities", "/admin/raw-material-transformations"]) assert.ok(productionHtml.includes(`href="${url}"`), url)
+        assert.equal(has(productionHtml, i18n.t("productionImport.noPermission")), false)
+        assert.equal(/productionImport\.|rawMaterialTransformation\.bulk\./.test(productionHtml), false)
+        // Quien solo administra parámetros de producción carga rendimientos; orígenes y transformaciones piden crear y editar
+        // transformaciones, y el paso lo dice en lugar del panel.
+        allowed = permission => permission.startsWith("transformationSettings:")
+        const limitedHtml = render(productionPage, {}, "/admin/production-import")
+        allowed = () => true
+        assert.equal(limitedHtml.split(escapeHtml(i18n.t("productionImport.noPermission"))).length - 1, 2)
+        assert.ok(has(limitedHtml, i18n.t("productionImport.steps.capacities.help")))
+        // Panel de Transformaciones abierto: instrucciones, descargar, elegir archivo y revisar; la vista previa llega al revisar.
+        globalThis.localStorage = { getItem: () => "1", setItem() {} }
+        const transformationImportHtml = render(componentLoad("src/feature/rawMaterialTransformation/component/transformationImportPanel.component.tsx").TransformationImportPanel, {})
+        delete globalThis.localStorage
+        for (const key of ["title", "subtitle", "description", "download", "validate"]) assert.ok(has(transformationImportHtml, i18n.t(`rawMaterialTransformation.bulk.${key}`)), key)
+        assert.equal(transformationImportHtml.includes('role="alert"'), false)
         const sourceForm = componentLoad("src/feature/rawMaterialTransformation/page/editUnprocessedRawMaterial.page.tsx").UnprocessedRawMaterialForm
         const sourceFormHtml = render(sourceForm, { source, isSaving: false, onSubmit() {} })
         assert.match(sourceFormHtml, /<input[^>]*id="code"[^>]*readonly=""/i)
@@ -571,55 +546,67 @@ for (const language of ["es", "en"]) {
         assert.doesNotMatch(render(sourceForm, { isSaving: false, onSubmit() {} }), /readonly=""/i)
         assert.equal(sourceFormHtml.includes("unprocessedRawMaterial."), false)
         const Form = componentLoad("src/feature/rawMaterialTransformation/component/transformationForm.component.tsx").TransformationForm
-        const formValues = { unprocessedCode: configuration.sourceCode, unprocessedName: configuration.sourceName, processedCode: configuration.targetCode, processedName: configuration.targetName,
-            ingredientType: "fruit", inputCostPerPound: 1.5, freightPerPound: 0, yieldPercentage: 45,
+        const transformationValues = { unprocessedCode: configuration.sourceCode, unprocessedName: configuration.sourceName, processedCode: configuration.targetCode, processedName: configuration.targetName,
+            ingredientType: "fruit", targetState: "frozen", stages: [], inputCostPerPound: 1.5, freightPerPound: 0, yieldPercentage: 45,
             costs: [{ category: "packaging", conceptName: "BAG-TEST", amount: 0, costBasis: "per_processed_pound" }, { category: "other", conceptName: "ELECTRICITY-TEST", amount: 0, costBasis: "per_processed_pound" }] }
         const formProps = { submitLabel: "SAVE-TEST", isSubmitting: false, onSubmit() {}, cancelTo: "/admin/raw-material-transformations" }
-        const missingLaborHtml = render(Form, { ...formProps, defaultValues: formValues })
-        assert.ok(missingLaborHtml.includes(i18n.t("transformationOperation.completeLines")))
-        assert.ok(missingLaborHtml.includes('id="operation-line-0"'))
-        assert.ok(missingLaborHtml.includes('id="operation-line-1"'))
-        // La única ruta del producto tiene 2 etapas (recepción y lavado): se proponen exactamente esas.
-        assert.equal(missingLaborHtml.includes('id="operation-line-2"'), false)
-        // Ruta = fuente única de las etapas (2026-12-03): se muestra la ruta y sus etapas, sin agregar ni quitar líneas.
-        assert.equal(missingLaborHtml.includes(i18n.t("transformationOperation.addLine")), false)
-        assert.equal(missingLaborHtml.includes(i18n.t("transformationOperation.removeLine")), false)
-        assert.ok(missingLaborHtml.includes(i18n.t("transformationOperation.routeLabel")))
-        assert.ok(missingLaborHtml.includes(configuration.displayName))
-        assert.equal(missingLaborHtml.includes(`>${i18n.t("rawMaterialTransformation.category.direct_labor")}</h2>`), false)
-        assert.ok(missingLaborHtml.includes('name="costs.1.conceptName"'))
-        assert.ok(missingLaborHtml.includes(`>${i18n.t("rawMaterialTransformation.category.other")}</h2>`))
-        assert.match(missingLaborHtml, /type="submit"[^>]*disabled=""/)
-        const legacyLaborHtml = render(Form, { ...formProps, defaultValues: { ...formValues, costs: [{ category: "direct_labor", conceptName: "LEGACY-LAVADO", amount: 12, costBasis: "per_processed_pound" }, ...formValues.costs] } })
-        assert.ok(legacyLaborHtml.includes(i18n.t("transformationOperation.legacyLaborNotice")))
-        assert.equal(legacyLaborHtml.includes('value="LEGACY-LAVADO"'), false)
-        assert.equal(legacyLaborHtml.includes('name="costs.0.amount"'), false)
+        const formHtml = render(Form, { ...formProps, defaultValues: transformationValues })
+        assert.ok(has(formHtml, i18n.t("transformationOperation.route.title")))
+        assert.ok(has(formHtml, i18n.t("transformationOperation.route.searching")))
+        assert.match(formHtml, /type="submit"[^>]*disabled=""/)
+        assert.equal(formHtml.includes(`>${i18n.t("rawMaterialTransformation.category.direct_labor")}</h2>`), false)
+        assert.ok(formHtml.includes('name="costs.1.conceptName"'))
+        assert.ok(formHtml.includes(`>${i18n.t("rawMaterialTransformation.category.other")}</h2>`))
+        assert.equal(formHtml.includes("production-parameters"), false)
+        assert.equal(has(formHtml, i18n.t("transformationOperation.legacyLaborNotice")), false)
+        // Registro anterior con mano de obra capturada a mano: se avisa que al guardar la reemplaza la de la ruta.
+        const legacyLaborHtml = render(Form, { ...formProps, hadManualLabor: true, defaultValues: transformationValues })
+        assert.ok(has(legacyLaborHtml, i18n.t("transformationOperation.legacyLaborNotice")))
         assert.match(legacyLaborHtml, /type="submit"[^>]*disabled=""/)
-        const appliedValues = { ...formValues, operation: operationFromConfiguration(configuration, options) }
-        const calculation = { rawMaterialCostUsd: 3.333333333333, directLaborCostUsd: 0.247381944444, packagingCostUsd: 0, otherCostUsd: 0, processedCostUsd: 3.580715277778, catalogCostPerPound: 3.5807,
-            operationSnapshot: snapshot, lines: [{ costUsdPerProcessedPound: 0 }, { costUsdPerProcessedPound: 0 }],
-            // Registro anterior: el servidor aún puede mandar la estimación de un lote; la pantalla ya no la muestra.
-            quantitySnapshot: { formulaVersion: 1, inputQuantityPounds: 10000, expectedOutputPounds: 4500, expectedLossPounds: 5500, totalCostUsd: 16113.21875, stages: [{ stage: "reception", estimatedHours: 0.5 }] } }
-        client.setQueryData(["rawMaterialTransformationPreview", JSON.stringify(transformation.toPreviewPayload(appliedValues))], { data: calculation })
-        const automaticLaborHtml = render(Form, { ...formProps, defaultValues: appliedValues })
-        assert.ok(automaticLaborHtml.includes(i18n.t("transformationOperation.automaticLaborHint")))
-        assert.ok(automaticLaborHtml.includes(i18n.t("transformationOperation.hourlyCost")))
-        assert.equal(automaticLaborHtml.includes(`>${i18n.t("rawMaterialTransformation.category.direct_labor")}</h2>`), false)
-        assert.ok(automaticLaborHtml.includes('name="costs.1.conceptName"'))
-        assert.equal(automaticLaborHtml.includes("16,113.22"), false)
-        assert.doesNotMatch(automaticLaborHtml, /type="submit"[^>]*disabled=""/)
         if (process.env.LEGUMEX_OPERATION_REVIEW) {
             const directory = path.resolve(process.env.LEGUMEX_OPERATION_REVIEW)
             fs.mkdirSync(directory, { recursive: true })
             const assets = path.resolve("dist/assets")
             const css = require("node:url").pathToFileURL(path.join(assets, fs.readdirSync(assets).find(name => /^index-.*\.css$/.test(name)))).href
-            for (const [name, html] of [["maintenance", pageHtml], ["editor", editHtml], ["empty", emptyEditor], ["summary", summaryHtml], ["rate", rateHtml], ["transformation", productTransformation], ["general-form", generalFormHtml], ["labor-missing", missingLaborHtml], ["labor-legacy", legacyLaborHtml], ["labor-automatic", automaticLaborHtml]]) {
+            for (const [name, html] of [["rate", rateHtml], ["summary", summaryHtml], ["route", routeHtml], ["route-missing", missingHtml], ["route-full", fullHtml], ["general-form", generalFormHtml], ["form", formHtml], ["labor-legacy", legacyLaborHtml]]) {
                 fs.writeFileSync(path.join(directory, `${language}-${name}.html`), `<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${css}"><body class="bg-canvas text-ink-900"><main class="mx-auto max-w-6xl p-4"><h1 class="mb-4 text-xl font-semibold">${i18n.t("transformationOperation.title")}</h1>${html}</main></body></html>`)
             }
         }
         client.clear()
     })
 }
+
+test("transformation bulk API: download the workbook, preview the file and confirm the same file with its hash", async () => {
+    const calls = []
+    const item = { row: 2, outputCode: "PINA-REC", outputName: "Piña recortada", sourceCode: "PINA-MD2",
+        stages: [{ stage: "reception", templateCode: "T-REC" }, { stage: "trimming", templateCode: "T-RECORTE" }, { stage: "trimming", templateCode: "T-RECORTE2" }],
+        before: null, after: 0.512345678901, percent: null, warning: false, newRoute: true, routeChanged: true, previousSourceCode: null, linked: false, replacedRoutes: 0, legacyLabor: false, renamed: false }
+    const summary = { rows: 2, created: 1, updated: 0, unchanged: 1, skipped: 0, newRoutes: 1, linked: 0, replacedRoutes: 0, warnings: 0 }
+    let preview = { previewHash: "a".repeat(64), summary, created: [item], updated: [], skipped: [], issues: [] }
+    const api = loader({
+        "@/shared/api/api": { __esModule: true, default: {
+            get: async (url, request) => { calls.push(["get", url, request]); return { data: "xlsx" } },
+            post: async (url, form) => { calls.push(["post", url, form.get("file").name, form.get("previewHash")])
+                return { data: url.endsWith("/preview") ? { data: preview } : { message: "ok", data: { created: 1, updated: 0, unchanged: 1, skipped: 0 } } } },
+        } },
+        "@/shared/api/handleApiError": { handleApiError(error) { throw error }, apiErrorMessage: () => "error" },
+    })("src/feature/rawMaterialTransformation/api/rawMaterialTransformation.api.ts")
+    const file = new File(["xlsx"], "transformaciones.xlsx")
+    assert.equal(await api.downloadTransformationsWorkbookAPI(), "xlsx")
+    assert.deepEqual(calls[0], ["get", "/raw-material-transformations/bulk/export", { responseType: "blob" }])
+    const parsed = await api.previewTransformationsBulkAPI(file)
+    assert.deepEqual(calls[1], ["post", "/raw-material-transformations/bulk/preview", "transformaciones.xlsx", null])
+    // Dos líneas de Recorte llegan en su orden.
+    assert.deepEqual(parsed.created[0].stages.map(row => `${row.stage}:${row.templateCode}`), ["reception:T-REC", "trimming:T-RECORTE", "trimming:T-RECORTE2"])
+    const saved = await api.confirmTransformationsBulkAPI(file, "a".repeat(64))
+    assert.deepEqual(calls[2], ["post", "/raw-material-transformations/bulk/confirm", "transformaciones.xlsx", "a".repeat(64)])
+    assert.deepEqual(saved.data, { created: 1, updated: 0, unchanged: 1, skipped: 0 })
+    // Con errores no hay hash (no se puede confirmar) y una etapa desconocida no pasa el esquema.
+    preview = { ...preview, previewHash: null, issues: [{ row: 3, field: "Recorte", message: "No existe" }] }
+    assert.equal((await api.previewTransformationsBulkAPI(file)).previewHash, null)
+    preview = { ...preview, created: [{ ...item, stages: [{ stage: "cooking", templateCode: "T-REC" }] }] }
+    await assert.rejects(api.previewTransformationsBulkAPI(file))
+})
 
 test("source search sends the code-or-name term with pagination and never a cost", async () => {
     const calls = []
@@ -645,9 +632,8 @@ test("source search sends the code-or-name term with pagination and never a cost
 })
 
 test("edits carry the revision read when the form opened; template forms never send the usage count", () => {
-    const parsed = transformation.toTransformationPayload({ unprocessedCode: "RAW", unprocessedName: "Raw", processedCode: "OUT", processedName: "Out", ingredientType: "fruit",
-        inputCostPerPound: 0.3, freightPerPound: 0, yieldPercentage: 50, costs: [], expectedRevision: 3 })
-    assert.equal(parsed.expectedRevision, 3)
+    const parsed = transformation.toRouteOutputSaveRequest(formValues({ expectedRevision: 3 }))
+    assert.equal(parsed.payload.output.expectedTransformationRevision, 3)
     const labor = load("src/feature/rawMaterialTransformation/schema/laborTemplate.schema.ts")
     assert.equal("transformationCount" in labor.laborTemplateDetailSchema.shape, true)
     assert.equal("transformationCount" in labor.laborTemplateFormSchema.shape, false)

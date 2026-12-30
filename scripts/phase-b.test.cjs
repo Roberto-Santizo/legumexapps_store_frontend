@@ -82,12 +82,6 @@ test("template copy resets identity/reason/version/date and preserves labor/equi
     const equipment = copyLaborTemplate({ ...sourceTemplate, resourceType: "equipment", positions: [] }, " (copy)")
     assert.equal(equipment.resourceType, "equipment"); assert.deepEqual(equipment.positions, [])
 })
-test("route copy keeps stage references but strips IDs, revisions and source-specific capacities", () => {
-    const { copyOperationConfiguration } = load(prefix + "util/productionCopies.ts")
-    const copy = copyOperationConfiguration({ id: 4, revision: 9, displayName: "Route", sourceCode: "RAW", sourceName: "Raw", targetCode: "FROZEN", targetName: "Frozen", targetState: "frozen", isActive: true,
-        stages: [{ stage: "washing", templateId: 3, conversionPercentage: 80, capacityId: 1, capacityRevision: 9, capacityLbPerHour: 2000, inputState: "washed" }] }, " (copy)")
-    assert.deepEqual(copy, { displayName: "Route (copy)", sourceCode: "RAW", sourceName: "Raw", targetCode: "FROZEN", targetName: "Frozen", targetState: "frozen", isActive: true, expectedVersion: 0, stages: [{ stage: "washing", templateId: 3, conversionPercentage: 80 }] })
-})
 test("copy names fit schema limits while retaining the localized suffix", () => {
     const { copyName } = load("src/shared/utils/copyName.ts")
     for (const max of [120, 160]) for (const suffix of [" (copia)", " (copy)"]) { const name = copyName("x".repeat(max), suffix, max); assert.equal(name.length, max); assert.ok(name.endsWith(suffix)) }

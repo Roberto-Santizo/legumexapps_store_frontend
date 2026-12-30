@@ -5,8 +5,10 @@ import { MAX_GTQ_PER_USD, MAX_GTQ_PER_USD_DECIMALS, MIN_GTQ_PER_USD } from "@/fe
 
 // freezing = túnel de congelado (la energía viene de la plantilla del túnel).
 export const OPERATION_STAGES = ["reception", "washing", "trimming", "processing", "freezing"] as const
-export const DEFAULT_OPERATION_STAGES = ["reception", "washing", "trimming"] as const
-export const MAX_OPERATION_LINES = 20
+// Una ruta puede repetir una etapa con otra línea (p. ej. dos líneas de Recorte), nunca la misma línea dos veces en la
+// misma etapa; hasta 10 etapas (mismo límite que el servidor y la CHECK de la base, 2026-12-29).
+export const MAX_ROUTE_STAGES = 10
+export const stageLineKey = (row: { stage: string; templateId?: number }) => `${row.stage}:${row.templateId ?? ""}`
 export const PRODUCT_STATES = ["raw_material", "washed", "trimmed", "frozen", "semi_processed"] as const
 const positive = z.number().finite().positive().max(1_000_000_000)
 const conversion = z.number().finite().gt(0).lte(100)
@@ -23,7 +25,7 @@ const operationStageSchema = z.object({ stage: z.enum(OPERATION_STAGES), templat
 export const operationConfigurationSchema = z.object({
     displayName: name, sourceCode: code, sourceName: name, targetCode: code, targetName: name,
     targetState: z.enum(PRODUCT_STATES), isActive: z.boolean(), expectedVersion: z.number().int().nonnegative(),
-    stages: z.array(operationStageSchema).min(1).max(OPERATION_STAGES.length).refine(rows => new Set(rows.map(row => row.stage)).size === rows.length),
+    stages: z.array(operationStageSchema).min(1).max(MAX_ROUTE_STAGES).refine(rows => new Set(rows.map(stageLineKey)).size === rows.length),
 }).refine(value => value.sourceCode.toLowerCase() !== value.targetCode.toLowerCase(), { path: ["targetCode"] })
 // Etapa tal como la devuelve el servidor: con el rendimiento vigente del catálogo (null si falta).
 const resolvedOperationStageSchema = operationStageSchema.extend({
@@ -39,18 +41,6 @@ export const operationRateSchema = rateFieldsSchema.extend({
     expectedVersion: z.number().int().nonnegative(),
     confirmLargeChange: z.boolean().optional(),
 })
-const operationOverrideSchema = z.object({ stage: z.enum(OPERATION_STAGES), templateRevision: z.number().int().positive(), capacityLbPerHour: positive, conversionPercentage: conversion.optional(),
-    configurationId: z.number().int().positive().optional(), configurationRevision: z.number().int().positive().optional(), templateId: z.number().int().positive().optional(),
-}).refine(row => [row.configurationId, row.configurationRevision, row.templateId].every(value => value === undefined)
-    || [row.configurationId, row.configurationRevision, row.templateId].every(value => value !== undefined))
-export const transformationOperationSchema = z.object({
-    mode: z.enum(["current", "saved"]), configurationId: z.number().int().positive(), configurationRevision: z.number().int().positive(),
-    rateRevision: z.number().int().positive(), sourceCode: code, targetCode: code, savedTransformationId: z.number().int().positive().optional(),
-    stages: z.array(operationOverrideSchema).min(1).max(MAX_OPERATION_LINES).refine(rows => {
-        const keys = rows.map(row => row.configurationId == null ? row.stage : `${row.configurationId}:${row.stage}`)
-        return new Set(keys).size === rows.length && (rows.every(row => row.configurationId == null) || rows.every(row => row.configurationId != null))
-    }),
-}).refine(value => (value.mode === "saved") === (value.savedTransformationId !== undefined))
 export const operationConfigurationResultSchema = z.object(operationConfigurationSchema.shape).omit({ expectedVersion: true, stages: true })
     .extend({ id: z.number().int(), revision: z.number().int(), stages: z.array(resolvedOperationStageSchema) })
 export const operationRateResultSchema = rateFieldsSchema.extend({ gtqPerUsd: positive, revision: z.number().int() })
@@ -87,11 +77,8 @@ export type TransformationOutput = z.infer<typeof transformationOutputSchema>
 export type OperationConfigurationValues = z.infer<typeof operationConfigurationSchema>
 export type OperationConfiguration = z.infer<typeof operationConfigurationResultSchema>
 export type OperationTemplate = z.infer<typeof operationTemplateSchema>
-export type OperationOptions = z.infer<typeof operationOptionsSchema>
-export type TransformationOperation = z.infer<typeof transformationOperationSchema>
 export type OperationSnapshot = z.infer<typeof operationSnapshotSchema>
 export type OperationRate = z.infer<typeof operationRateResultSchema>
-export type ResolvedOperationStage = z.infer<typeof resolvedOperationStageSchema>
 export type ProductStateValue = ProductState
 
 // Rendimientos por línea (2026-12-14): lb/h de una línea (plantilla) con un SKU de salida, medidas en libras de ese

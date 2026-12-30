@@ -47,7 +47,7 @@ export function StageCapacityInlineEditor({ skuCode, templateId, capacity, onSav
             : createLineCapacityAPI({ ...values, skuCode: sku, templateId, isPrimary: false, isActive: true }),
         onSuccess: async response => {
             if (!response) return
-            await Promise.all(["lineCapacities", "operationOptions", "operationConfigurations", "rawMaterialTransformations", "rawMaterials", "rawMaterial"]
+            await Promise.all(["lineCapacities", "operationOptions", "routeOutputPreview", "rawMaterialTransformations", "rawMaterials", "rawMaterial"]
                 .map(key => queryClient.invalidateQueries({ queryKey: [key] })))
             setEditing(false)
             setFailure(null)

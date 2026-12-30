@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { Boxes, Calculator, ClipboardCheck, Carrot, FlaskConical, ClipboardList, Cog, Factory, Contact, FileClock, FolderTree, LayoutDashboard, Layers, MapPin, Package, PackageOpen, Ruler, ShieldCheck, ShoppingBag, GlassWater, UserCog, Users, SlidersHorizontal, Wheat, Gauge, FileSpreadsheet } from "lucide-react"
+import { Boxes, Calculator, ClipboardCheck, Carrot, FlaskConical, ClipboardList, Cog, Factory, Contact, FileClock, FolderTree, LayoutDashboard, Layers, MapPin, Package, PackageOpen, Ruler, ShieldCheck, ShoppingBag, GlassWater, UserCog, Users, Wheat, Gauge, FileSpreadsheet } from "lucide-react"
 
 export type NavItem = {
     url: string
@@ -31,7 +31,6 @@ export const NAV_GROUPS: NavGroup[] = [
         id: "production",
         labelKey: "nav.groups.production",
         items: [
-            { url: "/admin/production-parameters", labelKey: "transformationOperation.settingsTitle", icon: SlidersHorizontal, permission: "transformationSettings:view" },
             { url: "/admin/line-capacities", labelKey: "lineCapacity.title", icon: Gauge, permission: "transformationSettings:view" },
             { url: "/admin/raw-material-sources", labelKey: "unprocessedRawMaterial.title", icon: Wheat, permission: "rawMaterialTransformations:view" },
             { url: "/admin/raw-material-transformations", labelKey: "rawMaterialTransformation.navTitle", icon: Factory, permission: "rawMaterialTransformations:view" },
@@ -79,6 +78,8 @@ export const NAV_GROUPS: NavGroup[] = [
 
 export function getLayoutTitleKey(pathname: string): string | undefined {
     if (pathname === "/admin/custom-quotes" || pathname.startsWith("/admin/custom-quotes/")) return "adminQuote.list.title"
+    // Tipo de cambio compartido: página propia enlazada desde Transformación de MP y Rendimientos (no va en el menú).
+    if (pathname === "/admin/exchange-rate") return "transformationOperation.rateTitle"
     return [DASHBOARD_ITEM, ...NAV_GROUPS.flatMap(group => group.items)]
         .filter(item => pathname === item.url || pathname.startsWith(`${item.url}/`))
         .sort((a, b) => b.url.length - a.url.length)[0]?.labelKey

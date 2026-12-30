@@ -12,7 +12,7 @@ import type { SourceBulkPreview } from "@/feature/rawMaterialTransformation/sche
 import { formatSourceCost } from "@/feature/rawMaterialTransformation/util/formatSourceCost"
 import { BulkImportApiError } from "@/shared/api/bulkImport.api"
 import { Button } from "@/shared/component/button.component"
-import { CollapsibleImportCard } from "@/shared/component/bulkImportPanel.component"
+import { CollapsibleImportCard, type ImportStepHeading } from "@/shared/component/bulkImportPanel.component"
 import { ImportFilePicker } from "@/shared/component/importFilePicker.component"
 import { ImportInstructions } from "@/shared/component/importInstructions.component"
 import { Table, TableBody, TableContainer, TableHead, TableRow, Td, Th } from "@/shared/component/table.component"
@@ -50,7 +50,8 @@ function Percent({ change }: Readonly<{ change: FieldChange }>) {
 
 // Carga masiva de Materias primas de origen: descargar el Excel con los orígenes de hoy, agregar filas (crear) o cambiar
 // datos (actualizar), revisar la vista previa con el costo recalculado de cada transformación y guardar todo o nada.
-export function SourceBulkUpdatePanel() {
+// Con heading se muestra como un paso de la Carga de Producción.
+export function SourceBulkUpdatePanel({ heading }: Readonly<{ heading?: ImportStepHeading }>) {
     const { t, i18n } = useTranslation()
     const queryClient = useQueryClient()
     const input = useRef<HTMLInputElement>(null)
@@ -93,7 +94,9 @@ export function SourceBulkUpdatePanel() {
         { key: "errors", value: preview.issues.length, tone: preview.issues.length ? "border-danger-border bg-danger-bg text-danger" : "border-line bg-canvas text-ink-900" },
     ] : []
 
-    return <CollapsibleImportCard title={t("unprocessedRawMaterial.bulk.title")} subtitle={t("unprocessedRawMaterial.bulk.subtitle")} storageKey="legumex.sourceBulkUpdate">
+    const card = heading ?? { title: t("unprocessedRawMaterial.bulk.title"), subtitle: t("unprocessedRawMaterial.bulk.subtitle"), storageKey: "legumex.sourceBulkUpdate" }
+
+    return <CollapsibleImportCard {...card}>
         <div className="space-y-4">
             <ImportInstructions>{t("unprocessedRawMaterial.bulk.description")}</ImportInstructions>
             <div className="flex flex-col gap-3 md:flex-row md:items-end">

@@ -146,10 +146,16 @@ function writeOpen(storageKey: string, open: boolean) {
     try { localStorage.setItem(storageKey, open ? "1" : "0") } catch { /* sin almacenamiento: solo no se recuerda */ }
 }
 
-export function CollapsibleImportCard({ title, subtitle, storageKey, children }: Readonly<{
+// Encabezado de una carga mostrada como paso numerado (Carga de Producción): reemplaza el título, la ayuda y la clave con
+// la que se recuerda si está abierta.
+export type ImportStepHeading = Readonly<{ step: number; title: string; subtitle: string; storageKey: string }>
+
+export function CollapsibleImportCard({ title, subtitle, storageKey, step, children }: Readonly<{
     title: string
     subtitle?: string
     storageKey: string
+    // Número de paso en lugar del ícono de Excel.
+    step?: number
     children: React.ReactNode
 }>) {
     const { t } = useTranslation()
@@ -168,7 +174,7 @@ export function CollapsibleImportCard({ title, subtitle, storageKey, children }:
             <button type="button" onClick={toggle} aria-expanded={isOpen} aria-controls={contentId}
                 className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus sm:px-5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-brand-300/25 text-focus">
-                    <FileSpreadsheet size={20} aria-hidden />
+                    {step ? <span className="text-base font-semibold tabular-nums">{step}</span> : <FileSpreadsheet size={20} aria-hidden />}
                 </span>
                 <span className="min-w-0 flex-1">
                     <span className="block text-base font-semibold text-ink-900">{title}</span>

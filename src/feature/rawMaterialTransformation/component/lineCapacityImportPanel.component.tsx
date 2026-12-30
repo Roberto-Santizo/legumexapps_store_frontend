@@ -7,7 +7,7 @@ import { confirmLineCapacitiesBulkAPI, downloadLineCapacitiesWorkbookAPI, previe
 import type { LineCapacityImportPreview } from "@/feature/rawMaterialTransformation/schema/lineCapacityImport.schema"
 import { BulkImportApiError } from "@/shared/api/bulkImport.api"
 import { Button } from "@/shared/component/button.component"
-import { CollapsibleImportCard } from "@/shared/component/bulkImportPanel.component"
+import { CollapsibleImportCard, type ImportStepHeading } from "@/shared/component/bulkImportPanel.component"
 import { ImportFilePicker } from "@/shared/component/importFilePicker.component"
 import { ImportInstructions } from "@/shared/component/importInstructions.component"
 import { Table, TableBody, TableContainer, TableHead, TableRow, Td, Th } from "@/shared/component/table.component"
@@ -18,11 +18,12 @@ import { showErrorToast } from "@/shared/i18n/showErrorToast"
 
 const FILENAME = "rendimientos-por-linea.xlsx"
 // Pantallas que muestran rendimientos, rutas, transformaciones o el costo de las materias primas procesadas.
-const INVALIDATED = ["lineCapacities", "operationOptions", "operationConfigurations", "rawMaterialTransformations", "rawMaterials", "rawMaterial", "productSetup"]
+const INVALIDATED = ["lineCapacities", "operationOptions", "routeOutputPreview", "rawMaterialTransformations", "rawMaterials", "rawMaterial", "productSetup"]
 
 // Carga del archivo de rendimientos que entrega planta (LINEA | CODIGO LINEA | CODIGO SKU | PRODUCTO | RENDIMIENTO), tal
 // cual: vista previa con lo nuevo, lo que cambia y las líneas que no existen en el sistema; luego guardar todo o nada.
-export function LineCapacityImportPanel() {
+// Con heading se muestra como un paso de la Carga de Producción.
+export function LineCapacityImportPanel({ heading }: Readonly<{ heading?: ImportStepHeading }>) {
     const { t, i18n } = useTranslation()
     const queryClient = useQueryClient()
     const input = useRef<HTMLInputElement>(null)
@@ -69,7 +70,9 @@ export function LineCapacityImportPanel() {
     ] : []
     const line = (row: { lineCode: string; templateCode: string }) => row.lineCode === row.templateCode ? row.lineCode : `${row.lineCode} · ${row.templateCode}`
 
-    return <CollapsibleImportCard title={t("lineCapacity.bulk.title")} subtitle={t("lineCapacity.bulk.subtitle")} storageKey="legumex.lineCapacityImport">
+    const card = heading ?? { title: t("lineCapacity.bulk.title"), subtitle: t("lineCapacity.bulk.subtitle"), storageKey: "legumex.lineCapacityImport" }
+
+    return <CollapsibleImportCard {...card}>
         <div className="space-y-4">
             <ImportInstructions>{t("lineCapacity.bulk.description")}</ImportInstructions>
             <div className="flex flex-col gap-3 md:flex-row md:items-end">

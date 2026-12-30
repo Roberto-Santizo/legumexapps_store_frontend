@@ -1,21 +1,16 @@
 import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { DefaultValues } from "react-hook-form"
-import { toast } from "sonner"
-import { createTransformationAPI } from "@/feature/rawMaterialTransformation/api/rawMaterialTransformation.api"
 import type { TransformationFormValues } from "@/feature/rawMaterialTransformation/schema/rawMaterialTransformation.schema"
 import { TransformationForm } from "@/feature/rawMaterialTransformation/component/transformationForm.component"
 import { TransformationPageHeader } from "@/feature/rawMaterialTransformation/component/transformationPageHeader.component"
+import { useSaveRouteOutput } from "@/feature/rawMaterialTransformation/hook/useSaveRouteOutput"
 import { PageContainer } from "@/shared/component/pageContainer.component"
 import { buttonClassName } from "@/shared/utils/buttonClassName"
-import { showErrorToast } from "@/shared/i18n/showErrorToast"
 
 export function CreateRawMaterialTransformationPage() {
     const { t } = useTranslation()
-    const navigate = useNavigate()
-    const queryClient = useQueryClient()
 
     // Solo al montar: cambiar el idioma después no debe reiniciar lo que el admin ya escribió.
     const [defaultValues] = useState<DefaultValues<TransformationFormValues>>(() => ({
@@ -25,23 +20,15 @@ export function CreateRawMaterialTransformationPage() {
         processedName: "",
         processedNameEn: "",
         ingredientType: "" as TransformationFormValues["ingredientType"],
+        targetState: "" as TransformationFormValues["targetState"],
+        stages: [],
         freightPerPound: 0,
         // Sin conceptos sugeridos: electricidad ya la trae la plantilla del túnel y la sanitización es CF-002
         // en cada cotización; prellenarlos invitaba a cobrarlos dos veces. Se agregan solo si aplican.
         costs: [],
     }))
 
-    const mutation = useMutation({
-        mutationFn: createTransformationAPI,
-        onSuccess: (response) => {
-            if (!response) return
-            queryClient.invalidateQueries({ queryKey: ["rawMaterialTransformations"] })
-            queryClient.invalidateQueries({ queryKey: ["rawMaterials"] })
-            toast.success(response.message)
-            navigate(`/admin/raw-material-transformations/${response.data.id}`)
-        },
-        onError: (error) => showErrorToast(error),
-    })
+    const mutation = useSaveRouteOutput()
 
     return (
         <PageContainer wide>

@@ -15,7 +15,7 @@ import { createLineCapacityAPI, getLineCapacityAPI, updateLineCapacityAPI } from
 import { getOperationMaintenanceOptionsAPI } from "@/feature/rawMaterialTransformation/api/transformationConfiguration.api"
 import { SKU_CODE_MAX, lineCapacityFormSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 import type { LineCapacity, LineCapacityFormValues, LineCapacityInput } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
-import { LINE_CAPACITIES_PATH, OPERATION_SETTINGS_PATH } from "@/feature/rawMaterialTransformation/constant/transformationOperation.constant"
+import { LINE_CAPACITIES_PATH } from "@/feature/rawMaterialTransformation/constant/transformationOperation.constant"
 import { transformationFieldError } from "@/feature/rawMaterialTransformation/util/transformationFieldError"
 import { Button } from "@/shared/component/button.component"
 import { Card } from "@/shared/component/card.component"
@@ -138,7 +138,7 @@ export function EditLineCapacityPage() {
                 }
             }
             // Un rendimiento nuevo o cambiado recalcula transformaciones y el costo del catálogo.
-            for (const key of ["lineCapacities", "operationOptions", "operationConfigurations", "rawMaterialTransformations", "rawMaterials", "rawMaterial"]) queryClient.invalidateQueries({ queryKey: [key] })
+            for (const key of ["lineCapacities", "operationOptions", "routeOutputPreview", "rawMaterialTransformations", "rawMaterials", "rawMaterial"]) queryClient.invalidateQueries({ queryKey: [key] })
             toast.success(response.message)
             navigate(LINE_CAPACITIES_PATH)
         },
@@ -155,7 +155,7 @@ export function EditLineCapacityPage() {
                 {detail.isError && <p className="text-danger">{t("common.loadError")}</p>}
                 {failure && <div role="alert" className="mb-5 rounded-control border border-danger p-3 text-sm text-ink-900">
                     <p className="break-words">{failure}</p>
-                    <Link to={OPERATION_SETTINGS_PATH} className="mt-1 inline-block py-1 font-medium underline">{t("lineCapacity.openRoutes")}</Link>
+                    <Link to="/admin/raw-material-transformations" className="mt-1 inline-block py-1 font-medium underline">{t("lineCapacity.openRoutes")}</Link>
                 </div>}
                 {(id == null || capacity) && <LineCapacityForm key={capacity ? `${capacity.id}:${capacity.revision}` : "new"} capacity={capacity} isSaving={mutation.isPending} onSubmit={values => mutation.mutateAsync(values)} />}
             </Card>

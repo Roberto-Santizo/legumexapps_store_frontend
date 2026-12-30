@@ -101,7 +101,7 @@ test("the repacking action matches what is missing and the summary never says co
     const step = read("src/feature/product/component/productRepackingStep.component.tsx")
     // Sin tipo de cambio se va a capturarlo; elegir otra línea no lo resuelve.
     assert.match(step, /repacking\.code === "repacking_rate_required"/)
-    assert.match(step, /to="\/admin\/production-parameters\/exchange-rate">\{t\("productSetup\.repacking\.setRate"\)\}/)
+    assert.match(step, /to=\{EXCHANGE_RATE_PATH\}>\{t\("productSetup\.repacking\.setRate"\)\}/)
     assert.match(step, /LINE_ISSUES = new Set\(\["repacking_capacity_missing", "repacking_line_ambiguous", "repacking_template_unavailable"\]\)/)
     // La línea que ya es principal no ofrece un Guardar deshabilitado: solo Cerrar.
     assert.match(step, /alreadyPrimary\s*\?\s*<Button type="button" variant="secondary" onClick=\{onClose\}>\{t\("common\.close"\)\}/)

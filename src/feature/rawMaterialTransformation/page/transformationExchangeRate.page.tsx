@@ -12,7 +12,7 @@ export function TransformationExchangeRatePage() {
     const { hasPermission } = usePermission()
     const rate = useQuery({ queryKey: ["operationRate"], queryFn: getOperationRateAPI, retry: false })
     return <PageContainer wide>
-        <h1 className="mb-6 text-2xl font-semibold text-ink-900">{t("transformationOperation.settingsTitle")}</h1>
+        <h1 className="mb-6 text-2xl font-semibold text-ink-900">{t("transformationOperation.rateTitle")}</h1>
         <OperationSettingsNavigation />
         {rate.isLoading && <p role="status">{t("common.loading")}</p>}
         {rate.isError && <p role="alert" className="text-danger">{t("common.loadError")}</p>}

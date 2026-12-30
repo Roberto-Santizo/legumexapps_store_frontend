@@ -203,7 +203,7 @@ test("inline create validates lb/h, sends the SKU (uppercase) and template, inva
     assert.equal(h.errors[0], failure)
     assert.ok(h.render().some(node => node.props?.role === "alert" && node.props.children === failure.message))
     await h.mutation.onSuccess({ message: "Saved" })
-    assert.deepEqual(h.invalidations, ["lineCapacities", "operationOptions", "operationConfigurations", "rawMaterialTransformations", "rawMaterials", "rawMaterial"].map(key => [key]))
+    assert.deepEqual(h.invalidations, ["lineCapacities", "operationOptions", "routeOutputPreview", "rawMaterialTransformations", "rawMaterials", "rawMaterial"].map(key => [key]))
     assert.equal(h.saved, 1)
     assert.deepEqual(h.toasts, ["Saved"])
 })

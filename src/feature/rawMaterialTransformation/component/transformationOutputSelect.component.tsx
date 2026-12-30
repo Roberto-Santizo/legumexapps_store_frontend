@@ -29,19 +29,21 @@ type Props = {
 
 const outputKey = (code: string) => code.trim().toLowerCase()
 
-// Después de elegir el origen se listan sus salidas: las configuraciones ACTIVAS de parámetros de
-// producción de ese origen. Al elegir una se llenan código, nombre y (si ya existe en el catálogo)
-// nombre en inglés y tipo; las líneas de operación se proponen solas en la sección de operación.
-// "Nueva salida" permite capturar a mano un producto que todavía no tiene parámetros.
+// Después de elegir el origen se listan sus salidas: los productos con ruta activa desde ese origen. Al elegir uno
+// se llenan código, nombre y (si ya existe en el catálogo) nombre en inglés y tipo; la sección de ruta carga sus
+// etapas. "Nueva salida" permite capturar a mano un producto que todavía no tiene ruta.
+// Al editar, el código queda fijo: la ruta y su costo se guardan sobre ESTA materia prima procesada; otro código
+// crearía otra transformación.
 export function TransformationOutputSelect({ control, register, setValue, errors, currentTransformationId }: Readonly<Props>) {
     const { t } = useTranslation()
     const navigate = useNavigate()
+    const editing = currentTransformationId != null
     const sourceCode = (useWatch({ control, name: "unprocessedCode" }) ?? "").trim()
     const processedCode = useWatch({ control, name: "processedCode" }) ?? ""
     const outputsQuery = useQuery({
         queryKey: ["transformationOutputs", sourceCode.toLowerCase()],
         queryFn: () => getTransformationOutputsAPI(sourceCode),
-        enabled: !!sourceCode,
+        enabled: !!sourceCode && !editing,
         retry: false,
     })
     const outputs = outputsQuery.data ?? []
@@ -111,14 +113,17 @@ export function TransformationOutputSelect({ control, register, setValue, errors
         return `${output.targetCode} · ${output.targetName} (${states})${suffix}`
     }
 
-    if (!sourceCode) {
+    if (!sourceCode && !editing) {
         return <p className="mb-5 text-sm text-ink-600 md:col-span-2">{t("rawMaterialTransformation.form.outputChooseSourceFirst")}</p>
     }
 
     const manual = selectedKey === NEW_OUTPUT
+    // Al editar: código fijo; nombre, inglés y tipo se pueden corregir (actualizan la MP procesada al guardar).
+    const codeReadOnly = editing || !manual
+    const namesReadOnly = !editing && !!catalog
     return (
         <>
-            <div className="md:col-span-2">
+            {!editing && <div className="md:col-span-2">
                 <FormField label={t("rawMaterialTransformation.form.outputProduct")} htmlFor="outputProduct" error={!manual && !selected ? error("processedCode") : undefined} required>
                     <Select id="outputProduct" value={selectedKey} onChange={event => choose(event.target.value)} hasError={!manual && !selected && !!errors.processedCode}>
                         <option value="" disabled>{outputsQuery.isLoading ? t("common.loading") : t("rawMaterialTransformation.form.outputPlaceholder")}</option>
@@ -142,18 +147,19 @@ export function TransformationOutputSelect({ control, register, setValue, errors
                         )}
                     </div>
                 )}
-            </div>
+            </div>}
 
-            {(manual || selected) && <>
+            {(editing || manual || selected) && <>
                 <FormField label={t("rawMaterialTransformation.form.processedCode")} htmlFor="processedCode" error={error("processedCode")} required>
-                    <Input id="processedCode" readOnly={!manual} aria-readonly={!manual} hasError={!!errors.processedCode} {...register("processedCode")} />
+                    <Input id="processedCode" readOnly={codeReadOnly} aria-readonly={codeReadOnly} hasError={!!errors.processedCode} {...register("processedCode")} />
+                    {editing && <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-600"><Lock size={12} aria-hidden="true" />{t("rawMaterialTransformation.form.codeLocked")}</p>}
                 </FormField>
                 <FormField label={t("rawMaterialTransformation.form.processedName")} htmlFor="processedName" error={error("processedName")} required>
-                    <Input id="processedName" readOnly={!!catalog} aria-readonly={!!catalog} hasError={!!errors.processedName} {...register("processedName")} />
+                    <Input id="processedName" readOnly={namesReadOnly} aria-readonly={namesReadOnly} hasError={!!errors.processedName} {...register("processedName")} />
                 </FormField>
                 {/* Si la salida ya existe en el catálogo, nombre en inglés y tipo se toman de ahí. */}
                 <FormField label={t("rawMaterialTransformation.form.processedNameEn")} htmlFor="processedNameEn" error={error("processedNameEn")}>
-                    <Input id="processedNameEn" readOnly={!!catalog} aria-readonly={!!catalog} hasError={!!errors.processedNameEn} {...register("processedNameEn")} />
+                    <Input id="processedNameEn" readOnly={namesReadOnly} aria-readonly={namesReadOnly} hasError={!!errors.processedNameEn} {...register("processedNameEn")} />
                 </FormField>
                 <FormField label={t("rawMaterialTransformation.form.ingredientType")} htmlFor="ingredientType" error={error("ingredientType")} required>
                     {sourceType

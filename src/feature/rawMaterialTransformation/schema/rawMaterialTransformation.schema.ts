@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { decimalInputSchema } from "@/shared/schema/costPrecision"
-import { operationSnapshotSchema, transformationOperationSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
+import { MAX_ROUTE_STAGES, OPERATION_STAGES, PRODUCT_STATES, operationConfigurationResultSchema, operationSnapshotSchema, stageLineKey } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
+import type { OperationConfigurationValues } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 
 export const TRANSFORMATION_COST_CATEGORIES = ["direct_labor", "packaging", "other"] as const
 export const ADDITIONAL_COST_CATEGORIES = ["packaging", "other"] as const
@@ -20,7 +21,8 @@ export function basisNeedsPounds(basis: TransformationCostBasis): boolean {
 export const CUSTOM_RULE_MESSAGES = {
     codesMustDiffer: "rawMaterialTransformation.validation.codesMustDiffer",
     poundsRequired: "rawMaterialTransformation.validation.poundsRequired",
-    operationRequired: "transformationOperation.laborParametersRequired",
+    stagesRequired: "transformationOperation.route.stagesRequired",
+    duplicateLine: "transformationOperation.route.duplicateLine",
 } as const
 
 const costLineFormSchema = z.object({
@@ -36,12 +38,20 @@ const costLineFormSchema = z.object({
     }
 })
 
-// Espejo del contrato del backend (saveRawMaterialTransformationSchema). Todos los importes en USD.
-// El costo final NUNCA se envía: el servidor lo calcula.
-// Sin cantidad a transformar (decisión del dueño, 2026-12-28): el costo por libra no depende de ella y las libras de
-// cada pedido las calcula su cotización (ficha de Reportes para producción). El backend la sigue aceptando opcional.
+// Etapa de la ruta: qué línea (plantilla) la hace. Las lb/h salen de Rendimientos por línea (línea + SKU de salida).
+const routeStageSchema = z.object({ stage: z.enum(OPERATION_STAGES), templateId: z.number().int().positive() })
+// Ruta guardada del producto (una por producto, 2026-12-29): su id y revisión deciden si el guardado la crea o la
+// actualiza; sus nombres se conservan para no crear una versión nueva solo por el nombre.
+const existingRouteSchema = z.object({ id: z.number().int().positive(), revision: z.number().int().positive(), displayName: z.string(), targetName: z.string(), sourceCode: z.string() })
+
+// Transformación de MP = ruta + costo en un solo paso (2026-12-29): el formulario captura las etapas de la ruta del
+// producto y los datos de la MP procesada, y se guardan juntos (POST/PUT /transformation-configurations/.../with-output).
+// El costo del origen y su recuperación se muestran del catálogo de orígenes: el servidor los toma de allí, no se envían.
+// Sin cantidad a transformar (decisión del dueño, 2026-12-28): el costo por libra no depende de ella.
 const transformationBaseSchema = z.object({
-    operation: transformationOperationSchema.nullable().optional(),
+    route: existingRouteSchema.optional(),
+    targetState: z.enum(PRODUCT_STATES),
+    stages: z.array(routeStageSchema).min(1, CUSTOM_RULE_MESSAGES.stagesRequired).max(MAX_ROUTE_STAGES),
     unprocessedCode: z.string().trim().min(1).max(60),
     unprocessedName: z.string().trim().min(1).max(120),
     processedCode: z.string().trim().min(1).max(60),
@@ -58,48 +68,63 @@ const transformationBaseSchema = z.object({
     costs: z.array(costLineFormSchema).max(MAX_TRANSFORMATION_COST_LINES),
 })
 
-export const transformationFormSchema = transformationBaseSchema.refine((values) => values.unprocessedCode.trim().toLowerCase() !== values.processedCode.trim().toLowerCase(), {
-    path: ["processedCode"],
-    message: CUSTOM_RULE_MESSAGES.codesMustDiffer,
-}).refine(values => !!values.operation, {
-    path: ["operation"], message: CUSTOM_RULE_MESSAGES.operationRequired,
-})
+type RouteRules = { unprocessedCode: string; processedCode: string; stages: { stage: string; templateId: number }[] }
+function withRouteRules<T extends z.ZodType<RouteRules>>(schema: T) {
+    return schema.refine(values => values.unprocessedCode.trim().toLowerCase() !== values.processedCode.trim().toLowerCase(), {
+        path: ["processedCode"], message: CUSTOM_RULE_MESSAGES.codesMustDiffer,
+    }).refine(values => new Set(values.stages.map(stageLineKey)).size === values.stages.length, {
+        path: ["stages"], message: CUSTOM_RULE_MESSAGES.duplicateLine,
+    })
+}
+
+export const transformationFormSchema = withRouteRules(transformationBaseSchema)
 
 export type TransformationFormValues = z.infer<typeof transformationFormSchema>
+export type RouteStageValues = TransformationFormValues["stages"][number]
 
 type TransformationCostLineValues = TransformationFormValues["costs"][number]
 
-const previewSchema = transformationBaseSchema.pick({
-    operation: true,
-    inputCostPerPound: true,
-    freightPerPound: true,
-    yieldPercentage: true,
-    costs: true,
-})
-export type TransformationPreviewInput = z.infer<typeof previewSchema>
+// Lo que necesita la vista previa: lo mismo que el guardado, sin el costo ni la recuperación del origen.
+const routeOutputDraftSchema = withRouteRules(transformationBaseSchema.omit({ inputCostPerPound: true, yieldPercentage: true }))
+type RouteOutputDraft = z.infer<typeof routeOutputDraftSchema>
 
 function normalizeCost(cost: TransformationCostLineValues): TransformationCostLineValues {
     return { ...cost, poundsPerUnit: basisNeedsPounds(cost.costBasis) ? cost.poundsPerUnit ?? null : null }
 }
 
-export function toTransformationPayload(values: TransformationFormValues): TransformationFormValues {
+export type RouteOutputPayload = {
+    route: OperationConfigurationValues
+    output: { processedName: string; processedNameEn?: string; ingredientType: TransformationFormValues["ingredientType"]; linkExistingRawMaterial?: boolean
+        freightPerPound: number; costs: TransformationCostLineValues[]; expectedTransformationRevision?: number }
+}
+export type RouteOutputRequest = { routeId?: number; payload: RouteOutputPayload }
+
+function routeOutputRequest(values: RouteOutputDraft): RouteOutputRequest {
+    const name = values.processedName.trim()
     return {
-        ...values,
-        processedNameEn: values.processedNameEn?.trim() ? values.processedNameEn.trim() : undefined,
-        costs: values.costs.map(normalizeCost),
+        routeId: values.route?.id,
+        payload: {
+            // Una ruta por producto: se llama como el producto (las rutas que ya existen conservan su nombre).
+            route: { displayName: values.route?.displayName || name, sourceCode: values.unprocessedCode.trim(), sourceName: values.unprocessedName.trim(),
+                targetCode: values.processedCode.trim(), targetName: values.route?.targetName || name, targetState: values.targetState, isActive: true,
+                expectedVersion: values.route?.revision ?? 0, stages: values.stages.map(({ stage, templateId }) => ({ stage, templateId })) },
+            output: { processedName: name, processedNameEn: values.processedNameEn?.trim() || undefined, ingredientType: values.ingredientType,
+                linkExistingRawMaterial: values.linkExistingRawMaterial, freightPerPound: values.freightPerPound,
+                // La mano de obra la calcula la ruta: un concepto manual de mano de obra (registros anteriores) ya no se envía.
+                costs: values.costs.filter(cost => cost.category !== "direct_labor").map(normalizeCost),
+                expectedTransformationRevision: values.expectedRevision },
+        },
     }
 }
 
-// Vista previa: solo si los datos de cálculo ya son válidos (si no, no se consulta al servidor).
-export function toPreviewPayload(values: unknown): TransformationPreviewInput | null {
-    const parsed = previewSchema.safeParse(values)
-    if (!parsed.success || !parsed.data.operation) return null
-    if (parsed.data.operation) {
-        const identity = transformationBaseSchema.pick({ unprocessedCode: true, processedCode: true }).safeParse(values)
-        if (!identity.success || identity.data.unprocessedCode.toLowerCase() !== parsed.data.operation.sourceCode.toLowerCase()
-            || identity.data.processedCode.toLowerCase() !== parsed.data.operation.targetCode.toLowerCase()) return null
-    }
-    return { ...parsed.data, costs: parsed.data.costs.map(normalizeCost) }
+export function toRouteOutputSaveRequest(values: TransformationFormValues): RouteOutputRequest {
+    return routeOutputRequest(values)
+}
+
+// Vista previa: solo si los datos ya son válidos (si no, no se consulta al servidor).
+export function toRouteOutputPreviewRequest(values: unknown): RouteOutputRequest | null {
+    const parsed = routeOutputDraftSchema.safeParse(values)
+    return parsed.success ? routeOutputRequest(parsed.data) : null
 }
 
 const listItemSchema = z.object({
@@ -177,3 +202,19 @@ export const transformationPreviewResultSchema = z.object({
     lines: z.array(z.object({ costUsdPerProcessedPound: z.number() })),
 })
 export type TransformationPreviewResult = z.infer<typeof transformationPreviewResultSchema>
+
+// Vista previa de ruta + costo: el mismo camino del guardado, revertido. Trae el costo de catálogo actual (antes → después),
+// cuántas rutas activas anteriores del producto se desactivarían y la transformación que ya existe para esa salida.
+export const routeOutputPreviewSchema = z.object({
+    calculation: transformationPreviewResultSchema,
+    previousCatalogCostPerPound: z.number().nullable(),
+    replacedRoutes: z.number().int().nonnegative(),
+    existingTransformation: z.object({ id: z.number().int(), revision: z.number().int() }).nullable(),
+})
+export const routeOutputSavedSchema = z.object({
+    route: operationConfigurationResultSchema,
+    transformation: transformationDetailSchema,
+    previousCatalogCostPerPound: z.number().nullable(),
+    replacedRoutes: z.number().int().nonnegative(),
+    unchanged: z.boolean(),
+})

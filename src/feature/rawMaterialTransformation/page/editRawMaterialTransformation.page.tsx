@@ -1,21 +1,23 @@
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { Link, useParams } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import type { DefaultValues } from "react-hook-form"
-import { toast } from "sonner"
-import { getTransformationByIdAPI, updateTransformationAPI } from "@/feature/rawMaterialTransformation/api/rawMaterialTransformation.api"
+import { getTransformationByIdAPI } from "@/feature/rawMaterialTransformation/api/rawMaterialTransformation.api"
 import type { TransformationDetail, TransformationFormValues } from "@/feature/rawMaterialTransformation/schema/rawMaterialTransformation.schema"
 import { TransformationForm } from "@/feature/rawMaterialTransformation/component/transformationForm.component"
 import { TransformationPageHeader } from "@/feature/rawMaterialTransformation/component/transformationPageHeader.component"
+import { useSaveRouteOutput } from "@/feature/rawMaterialTransformation/hook/useSaveRouteOutput"
+import { routeStagesOf } from "@/feature/rawMaterialTransformation/util/transformationOperation"
 import { PageContainer } from "@/shared/component/pageContainer.component"
 import { buttonClassName } from "@/shared/utils/buttonClassName"
-import { showErrorToast } from "@/shared/i18n/showErrorToast"
-import { operationFromSnapshot } from "@/feature/rawMaterialTransformation/util/transformationOperation"
 
+// La mano de obra la calcula la ruta: los importes capturados a mano en registros anteriores se reemplazan al guardar.
 function toFormValues(detail: TransformationDetail): DefaultValues<TransformationFormValues> {
+    const snapshot = detail.operationSnapshot
     return {
         expectedRevision: detail.revision ?? 0,
-        operation: detail.operationSnapshot ? operationFromSnapshot(detail.operationSnapshot, detail.id) : null,
+        stages: snapshot ? routeStagesOf(snapshot) : [],
+        targetState: (snapshot?.configuration.targetState ?? "") as TransformationFormValues["targetState"],
         unprocessedCode: detail.unprocessedCode,
         unprocessedName: detail.unprocessedName,
         processedCode: detail.processedCode,
@@ -25,7 +27,7 @@ function toFormValues(detail: TransformationDetail): DefaultValues<Transformatio
         inputCostPerPound: detail.inputCostPerPound,
         freightPerPound: detail.freightPerPound,
         yieldPercentage: detail.yieldPercentage,
-        costs: detail.costs.map((cost) => ({
+        costs: detail.costs.filter(cost => cost.category !== "direct_labor").map((cost) => ({
             category: cost.category,
             conceptName: cost.conceptName,
             amount: cost.amount,
@@ -37,8 +39,6 @@ function toFormValues(detail: TransformationDetail): DefaultValues<Transformatio
 
 export function EditRawMaterialTransformationPage() {
     const { t } = useTranslation()
-    const navigate = useNavigate()
-    const queryClient = useQueryClient()
     const transformationId = Number(useParams().transformationId)
 
     const detailQuery = useQuery({
@@ -47,18 +47,7 @@ export function EditRawMaterialTransformationPage() {
         retry: false,
     })
 
-    const mutation = useMutation({
-        mutationFn: (values: TransformationFormValues) => updateTransformationAPI(transformationId, values),
-        onSuccess: (response) => {
-            if (!response) return
-            queryClient.invalidateQueries({ queryKey: ["rawMaterialTransformations"] })
-            queryClient.invalidateQueries({ queryKey: ["rawMaterials"] })
-            queryClient.invalidateQueries({ queryKey: ["rawMaterial"] })
-            toast.success(response.message)
-            navigate(`/admin/raw-material-transformations/${transformationId}`)
-        },
-        onError: (error) => showErrorToast(error),
-    })
+    const mutation = useSaveRouteOutput()
 
     const detail = detailQuery.data?.data
 
@@ -83,6 +72,7 @@ export function EditRawMaterialTransformationPage() {
                     currentSourceId={detail.unprocessedRawMaterialId}
                     currentTransformationId={detail.id}
                     savedSnapshot={detail.operationSnapshot}
+                    hadManualLabor={detail.costs.some(cost => cost.category === "direct_labor")}
                 />
             )}
             </div>

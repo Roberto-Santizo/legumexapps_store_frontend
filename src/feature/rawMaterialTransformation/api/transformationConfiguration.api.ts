@@ -1,14 +1,16 @@
 import api from "@/shared/api/api"
 import { handleApiError } from "@/shared/api/handleApiError"
 import { isAxiosError } from "axios"
-import { apiItemResponseSchema, apiPaginatedListResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
-import { operationConfigurationResultSchema, operationOptionsSchema, operationRateResultSchema, transformationOutputSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
-import type { OperationConfigurationValues } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
+import { apiItemResponseSchema, apiMutationResponseSchema } from "@/shared/schema/apiResponse.schema"
+import { operationOptionsSchema, operationRateResultSchema, transformationOutputSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
+import { routeOutputPreviewSchema, routeOutputSavedSchema } from "@/feature/rawMaterialTransformation/schema/rawMaterialTransformation.schema"
+import type { RouteOutputPayload } from "@/feature/rawMaterialTransformation/schema/rawMaterialTransformation.schema"
 import type { z } from "zod"
 import type { operationRateSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 
 const BASE = "/transformation-configurations"
-export async function getOperationOptionsAPI(identity?: { sourceCode: string; targetCode: string }) {
+// Ruta de un producto: se busca por su código de salida (una ruta por producto); el origen es opcional.
+export async function getOperationOptionsAPI(identity: { sourceCode?: string; targetCode: string }) {
     try { return apiItemResponseSchema(operationOptionsSchema).parse((await api.get(`${BASE}/options`, { params: identity })).data).data }
     catch (error) { handleApiError(error) }
 }
@@ -20,16 +22,14 @@ export async function getOperationMaintenanceOptionsAPI() {
     try { return apiItemResponseSchema(operationOptionsSchema).parse((await api.get(`${BASE}/maintenance-options`)).data).data }
     catch (error) { handleApiError(error) }
 }
-export async function getOperationConfigurationsPaginatedAPI(params: { page: number; search: string }) {
-    try { return apiPaginatedListResponseSchema(operationConfigurationResultSchema).parse((await api.get(BASE, { params })).data) }
+// Ruta + MP procesada en un solo paso (2026-12-29): la vista previa recorre el mismo camino del guardado y lo revierte.
+const withOutputPath = (routeId?: number) => `${BASE}${routeId ? `/${routeId}` : ""}/with-output`
+export async function previewRouteOutputAPI(payload: RouteOutputPayload, routeId?: number) {
+    try { return apiItemResponseSchema(routeOutputPreviewSchema).parse((await api.post(`${withOutputPath(routeId)}/preview`, payload)).data).data }
     catch (error) { handleApiError(error) }
 }
-export async function getOperationConfigurationAPI(id: number) {
-    try { return apiItemResponseSchema(operationConfigurationResultSchema).parse((await api.get(`${BASE}/${id}`)).data).data }
-    catch (error) { handleApiError(error) }
-}
-export async function saveOperationConfigurationAPI(values: OperationConfigurationValues, id?: number) {
-    try { return apiMutationResponseSchema(operationConfigurationResultSchema).parse((await (id ? api.put(`${BASE}/${id}`, values) : api.post(BASE, values))).data) }
+export async function saveRouteOutputAPI(payload: RouteOutputPayload, routeId?: number) {
+    try { return apiMutationResponseSchema(routeOutputSavedSchema).parse((await (routeId ? api.put(withOutputPath(routeId), payload) : api.post(withOutputPath(), payload))).data) }
     catch (error) { handleApiError(error) }
 }
 export async function getOperationRateAPI() {
@@ -49,4 +49,3 @@ export async function saveOperationRateAPI(values: z.infer<typeof operationRateS
         handleApiError(error)
     }
 }
-

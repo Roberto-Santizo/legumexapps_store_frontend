@@ -5,6 +5,7 @@ import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { createLineCapacityAPI, getLineCapacitiesForSkuAPI, updateLineCapacityAPI } from "@/feature/rawMaterialTransformation/api/lineCapacity.api"
 import { getOperationMaintenanceOptionsAPI } from "@/feature/rawMaterialTransformation/api/transformationConfiguration.api"
+import { EXCHANGE_RATE_PATH } from "@/feature/rawMaterialTransformation/constant/transformationOperation.constant"
 import { lineCapacityFormSchema } from "@/feature/rawMaterialTransformation/schema/transformationOperation.schema"
 import type { ProductSetup, ProductSetupVariant } from "@/feature/product/schema/productSetup.schema"
 import { usePermission } from "@/shared/auth/usePermission"
@@ -131,7 +132,7 @@ export function ProductRepackingStep({ setup }: Readonly<{ setup: ProductSetup }
         if (repacking.status === "not_applicable") return null
         if (repacking.status === "missing" && repacking.code === "repacking_rate_required") {
             return canEditRate
-                ? <Link className={buttonClassName("secondary")} to="/admin/production-parameters/exchange-rate">{t("productSetup.repacking.setRate")}</Link>
+                ? <Link className={buttonClassName("secondary")} to={EXCHANGE_RATE_PATH}>{t("productSetup.repacking.setRate")}</Link>
                 : <span className="text-sm text-ink-600">{t("productSetup.repacking.askConfigure")}</span>
         }
         if (repacking.status === "missing" && !LINE_ISSUES.has(repacking.code)) return null

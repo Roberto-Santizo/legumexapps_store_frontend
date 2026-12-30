@@ -2,8 +2,10 @@ import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { ArrowRight } from "lucide-react"
 import { getTransformationsPaginatedAPI } from "@/feature/rawMaterialTransformation/api/rawMaterialTransformation.api"
+import { TransformationImportPanel } from "@/feature/rawMaterialTransformation/component/transformationImportPanel.component"
 import type { TransformationListItem } from "@/feature/rawMaterialTransformation/schema/rawMaterialTransformation.schema"
 import { formatAmount, formatUsdPerPound } from "@/feature/rawMaterialTransformation/constant/rawMaterialTransformation.constant"
+import { EXCHANGE_RATE_PATH, LINE_CAPACITIES_PATH } from "@/feature/rawMaterialTransformation/constant/transformationOperation.constant"
 import { usePermission } from "@/shared/auth/usePermission"
 import { PageContainer } from "@/shared/component/pageContainer.component"
 import { PaginatedAdminTable } from "@/shared/component/paginatedAdminTable.component"
@@ -16,6 +18,8 @@ const linkClassName = "rounded-action font-medium text-ink-900 underline decorat
 export function RawMaterialTransformationListPage() {
     const { t, i18n } = useTranslation()
     const { hasPermission } = usePermission()
+    // La carga por Excel crea y actualiza rutas con su transformación: pide crear y editar ambas.
+    const canBulk = ["transformationSettings:create", "transformationSettings:edit", "rawMaterialTransformations:create", "rawMaterialTransformations:edit"].every(permission => hasPermission(permission))
 
     return (
         <PageContainer wide>
@@ -25,7 +29,11 @@ export function RawMaterialTransformationListPage() {
                     <p className="mt-1 max-w-2xl text-sm text-ink-600">{t("rawMaterialTransformation.description")}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                {hasPermission("transformationSettings:view") && <Link to="/admin/production-parameters" className={buttonClassName("secondary")}>{t("transformationOperation.settingsTitle")}</Link>}
+                {/* La ruta de cada producto se edita en su transformación; aquí quedan los datos que usan todas las rutas. */}
+                {hasPermission("transformationSettings:view") && <>
+                    <Link to={LINE_CAPACITIES_PATH} className={buttonClassName("secondary")}>{t("lineCapacity.title")}</Link>
+                    <Link to={EXCHANGE_RATE_PATH} className={buttonClassName("secondary")}>{t("transformationOperation.rateTitle")}</Link>
+                </>}
                 {hasPermission("rawMaterialTransformations:create") && (
                     <Link to="/admin/raw-material-transformations/create" className={buttonClassName("primary")}>
                         {t("rawMaterialTransformation.list.createLink")}
@@ -33,6 +41,7 @@ export function RawMaterialTransformationListPage() {
                 )}
                 </div>
             </div>
+            {canBulk && <TransformationImportPanel />}
             <PaginatedAdminTable<TransformationListItem>
                 queryKey={["rawMaterialTransformations", "paginated"]}
                 queryFn={getTransformationsPaginatedAPI}

@@ -24,7 +24,7 @@ const NEUTRAL = "border-line bg-canvas text-ink-900"
 const BRAND = "border-brand-200 bg-brand-50 text-brand-800"
 const WARNING = "border-warning-border bg-warning-bg text-warning-fg"
 
-// Líneas de la ruta agrupadas por etapa, en el orden del proceso: «Recorte: MOD-1REM2A, MOD-1REM2B».
+// Líneas de la ruta agrupadas por etapa, en el orden del proceso: «Recorte: MOD-1LDCFA, MOD-1URSZA».
 function StageLines({ stages }: Readonly<{ stages: TransformationImportItem["stages"] }>) {
     const { t } = useTranslation()
     return <ul className="space-y-0.5 text-xs">{OPERATION_STAGES.map(stage => {

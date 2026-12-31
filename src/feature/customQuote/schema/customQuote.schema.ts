@@ -9,7 +9,8 @@ import { catalogSnapshotSchema } from "./catalogSnapshot.schema"
 // Persisted configuration shared by legacy requests and catalog-based quotes.
 
 const packagingConfigurationSchema = z.object({
-    packagingOptionId: z.number().int(),
+    // null: tarima, esquinero y stretch del kit estándar de palet; vienen del catálogo, no de una opción de la configuración.
+    packagingOptionId: z.number().int().nullable(),
     packagingId: z.number().int(),
     optionGroup: z.string().nullable(),
     quantity: z.number().nullable(),

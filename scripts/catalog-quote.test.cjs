@@ -807,3 +807,12 @@ test("saved pallet rules stay listed for everyone, and pending changes are marke
     assert.match(after, /palletKit\.rules\.undo/)
     assert.match(after, /palletKit\.rules\.unsaved/)
 })
+test("a new-product configuration accepts the standard pallet kit rows, which have no packaging option", () => {
+    const { customQuoteConfigurationSchema } = loader()("src/feature/customQuote/schema/customQuote.schema.ts")
+    const row = (packagingOptionId, optionGroup) => ({ packagingOptionId, packagingId: 10, optionGroup, quantity: 1, quantityBasis: "per_pallet" })
+    const configuration = { subCategoryId: 1, presentationId: 2, requestedPallets: 1, destinationId: null, rawMaterialMix: [{ rawMaterialId: 6, percentage: 100 }], ingredients: [],
+        pallet: { boxesPerPallet: 180, bagsPerBox: 10, unitsPerIntermediatePackage: null }, packaging: { unit: [row(11, null)], intermediate: [], pallet: [row(31, "CAJAS (BOX)"), row(null, "Kit de palet")] } }
+    assert.equal(customQuoteConfigurationSchema.safeParse(configuration).success, true)
+    configuration.packaging.pallet[1].packagingOptionId = "x"
+    assert.equal(customQuoteConfigurationSchema.safeParse(configuration).success, false)
+})
